@@ -24,12 +24,12 @@
 - 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
 
 ## 인프라 (비밀값은 적지 않는다 — 위치·이름만)
-- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0004 원격 적용 완료 (0004 = user_profiles.auth_provider).
-- Edge Function `naver-auth` 배포됨. 시크릿 `NAVER_CLIENT_ID`/`NAVER_CLIENT_SECRET`/`APP_REDIRECT_ORIGINS`는 Supabase에만 저장.
+- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0004 원격 적용 완료 (0004 = user_profiles.auth_provider). 0005(카카오 가상 이메일 판별)는 작성만, 원격 미적용.
+- Edge Function `naver-auth` 배포됨, `kakao-auth` 신규(verify_jwt=true, 공용 로직 `_shared/session.ts`). 시크릿 `NAVER_CLIENT_ID`/`NAVER_CLIENT_SECRET`/`APP_REDIRECT_ORIGINS`는 Supabase에만 저장.
 
 ## 소셜 로그인 현황
 - Apple: iOS 네이티브 `signInWithIdToken` (Supabase client_id=com.yksoon.gatjidolbom). 웹 Apple은 Services ID 없어 비활성.
-- 카카오: 비즈 앱 전환, 이메일 필수 동의. **iOS/Android 네이티브는 카카오 SDK**(`@react-native-seoul/kakao-login`, 카카오톡 앱 로그인 우선·미설치 시 카카오계정) → OIDC `idToken` → Supabase `signInWithIdToken({provider:'kakao'})` (`src/auth/kakaoNative.ts`, 분기 `platformSignIn.ts`). nonce: 카카오에는 SHA-256 hex, Supabase에는 원문. 웹은 기존 Supabase OAuth 유지(scope account_email profile_image profile_nickname → 프로필 사진 동의항목 필요). 앱 ID 1682834, 네이티브 앱 키는 공개값으로 app.json 플러그인에 고정.
+- 카카오: 비즈 앱 전환, 이메일 필수 동의. **iOS/Android 네이티브는 카카오 SDK**(`@react-native-seoul/kakao-login`, 카카오톡 앱 로그인 우선·미설치 시 카카오계정) → accessToken → Edge Function `kakao-auth`(app_id 1682834 검증·가상 이메일 `kakao_<id>@kakao.gatjidolbom.invalid`) → `setSession` (id_token 에 email_verified 가 없어 signInWithIdToken 은 422) (`src/auth/kakaoNative.ts`, 분기 `platformSignIn.ts`). nonce: 카카오에는 SHA-256 hex, Supabase에는 원문. 웹은 기존 Supabase OAuth 유지(scope account_email profile_image profile_nickname → 프로필 사진 동의항목 필요). 앱 ID 1682834, 네이티브 앱 키는 공개값으로 app.json 플러그인에 고정.
   - iOS 보정: SDK 58 템플릿은 scene 기반이라 라이브러리 플러그인이 AppDelegate URL 핸들러를 못 넣음 → `plugins/withKakaoOpenUrl.js`가 `application(_:open:options:)` override 주입.
   - Supabase 필요 설정: Auth > Providers > Kakao Client ID 를 `<REST API 키>,<네이티브 앱 키>` 쉼표 구분으로(id_token aud 검증용, 두 키 모두 허용).
   - 카카오 콘솔 필수: OpenID Connect 활성화, 네이티브 앱 키에 iOS 번들 ID `com.yksoon.gatjidolbom` 등록, Android 패키지 `com.yksoon.gatjidolbom` + 키 해시(EAS 서명 인증서 SHA-1 → base64) 등록, 카카오 로그인 활성화·동의항목(이메일 필수).
