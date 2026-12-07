@@ -1,0 +1,83 @@
+import React from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { LocalMockRepository, type KeyValueStore } from '@/data/localMock';
+import { setRepositoryForTest } from '@/data';
+import { useApp } from '@/store/useApp';
+import { useAuth } from '@/store/useAuth';
+import LoginScreen from '@/app/login';
+import SettingsScreen from '@/app/(tabs)/settings';
+import { router } from 'expo-router';
+
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  SafeAreaProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+function memStore(): KeyValueStore {
+  const data = new Map<string, string>();
+  return { getItem: async (k) => data.get(k) ?? null, setItem: async (k, v) => void data.set(k, v), removeItem: async (k) => void data.delete(k) };
+}
+
+describe('로그인 화면 (Supabase/키 미설정)', () => {
+  it('버튼 4종이 보이고, 눌러도 크래시 없이 안내가 뜬다', async () => {
+    await render(<LoginScreen />);
+    for (const id of ['apple', 'kakao', 'naver', 'google']) expect(screen.getByTestId(`login-${id}`)).toBeTruthy();
+    expect(screen.getByText('Apple로 계속하기')).toBeTruthy();
+    expect(screen.getByText('카카오로 계속하기')).toBeTruthy();
+    expect(screen.getByText('네이버로 계속하기')).toBeTruthy();
+    expect(screen.getByText('Google로 계속하기')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('login-kakao'));
+    expect(screen.getByTestId('login-notice')).toBeTruthy();
+    expect(screen.getByText(/아직 서버가 연결되지 않았어요/)).toBeTruthy();
+  });
+  it('데모로 둘러보기 / 이메일 접이식', async () => {
+    await render(<LoginScreen />);
+    expect(screen.queryByTestId('email-input')).toBeNull();
+    await fireEvent.press(screen.getByTestId('email-toggle'));
+    expect(screen.getByTestId('email-input')).toBeTruthy();
+    expect(screen.getByText('로그인 없이 데모로 둘러보기')).toBeTruthy();
+  });
+});
+
+describe('설정: 로그아웃/회원 탈퇴', () => {
+  beforeEach(async () => {
+    setRepositoryForTest(new LocalMockRepository(memStore()));
+    await act(async () => { await useApp.getState().init(); });
+    (router.replace as jest.Mock).mockClear();
+  });
+
+  it('회원 탈퇴는 2단계 확인 후 RPC 호출 -> /login', async () => {
+    const deleteAccount = jest.fn().mockResolvedValue(undefined);
+    useApp.setState({ repoKind: 'supabase' });
+    useAuth.setState({ status: 'authed', hasSpace: true, email: 'me@test.dev', deleteAccount });
+    await render(<SettingsScreen />);
+    expect(screen.queryByTestId('exit-demo')).toBeNull();
+    await fireEvent.press(screen.getByTestId('delete-account'));
+    expect(deleteAccount).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('delete-next'));
+    expect(deleteAccount).not.toHaveBeenCalled();
+    await act(async () => { await fireEvent.press(screen.getByTestId('delete-final')); });
+    expect(deleteAccount).toHaveBeenCalledTimes(1);
+    expect(router.replace).toHaveBeenCalledWith('/login');
+  });
+
+  it('취소하면 호출하지 않는다', async () => {
+    const deleteAccount = jest.fn();
+    useApp.setState({ repoKind: 'supabase' });
+    useAuth.setState({ status: 'authed', hasSpace: true, deleteAccount });
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('delete-account'));
+    await fireEvent.press(screen.getByTestId('delete-cancel'));
+    expect(screen.getByTestId('delete-account')).toBeTruthy();
+    expect(deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it('데모 모드에서는 "데모 종료"가 보이고 탈퇴는 없다', async () => {
+    useAuth.setState({ status: 'demo' });
+    await render(<SettingsScreen />);
+    expect(screen.getByTestId('exit-demo')).toBeTruthy();
+    expect(screen.queryByTestId('delete-account')).toBeNull();
+    expect(screen.queryByTestId('logout')).toBeNull();
+  });
+});
