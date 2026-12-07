@@ -2,6 +2,15 @@
 
 부부 공동육아 일정 공유·기여도 확인 앱. Expo SDK 58 + Expo Router(src/app) + Zustand + Supabase.
 
+## 작업 시작 규칙 (필수 — graphify 먼저)
+- **모든 작업(버그 수정·기능·리팩터·조사)은 파일을 열거나 grep 하기 전에 graphify로 먼저 관련 코드를 찾는다.**
+  1. `graphify query "<코드 식별자·키워드>"` — 관련 파일·심볼·위치 파악 (한글보다 함수·컴포넌트 이름이 잘 맞는다. 결과가 잘리면 `--budget N`)
+  2. 필요하면 `graphify explain "<심볼>"`(연결 관계), `graphify path "<A>" "<B>"`(호출 경로)
+  3. 그래프가 알려준 파일·줄만 Read로 연다. 그래프에 없거나 부족할 때만 grep/전체 탐색.
+- `graphify-out/graph.json`이 없거나 오래됐으면 먼저 `graphify update .`(AST 전용, 로컬·무료)로 갱신한다.
+- 코드 수정 후에도 `graphify update .`로 그래프를 최신화한다(커밋 시 git 훅이 자동 갱신도 함).
+- 하위 에이전트에게 코드 탐색을 맡길 때도 이 규칙을 프롬프트에 넣는다. 상세 운영은 아래 'graphify' 섹션.
+
 ## 식별자 (변경 금지)
 앱 `같이돌봄` · `com.yksoon.gatjidolbom` · 위젯 `com.yksoon.gatjidolbom.widget` · App Group `group.com.yksoon.gatjidolbom` · Team `JJ2PDB3Q6S`
 
