@@ -1,7 +1,10 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius } from '@/theme';
+import { colors, radius, shadow, touch } from '@/theme';
+
+export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
 export function Screen({ children, header, scroll = true }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean }) {
@@ -34,18 +37,20 @@ export function Soft({ children, style }: { children: React.ReactNode; style?: o
   return <Text style={[styles.soft, style]}>{children}</Text>;
 }
 
-export function Badge({ label, tone = 'sage' }: { label: string; tone?: 'sage' | 'coral' | 'sand' }) {
-  const bg = tone === 'sage' ? colors.sageSoft : tone === 'coral' ? colors.coralSoft : colors.sand;
-  const fg = tone === 'sage' ? colors.sageDark : tone === 'coral' ? colors.coralDark : colors.textSoft;
+export type BadgeTone = 'sage' | 'coral' | 'sand' | 'solid';
+export function Badge({ label, tone = 'sage', icon }: { label: string; tone?: BadgeTone; icon?: IconName }) {
+  const bg = tone === 'sage' ? colors.sageSoft : tone === 'coral' ? colors.coralSoft : tone === 'solid' ? colors.primary : colors.sand;
+  const fg = tone === 'sage' ? colors.sageDark : tone === 'coral' ? colors.coralDark : tone === 'solid' ? '#fff' : colors.textSoft;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
+      {icon ? <Ionicons name={icon} size={12} color={fg} /> : null}
       <Text style={[styles.badgeText, { color: fg }]}>{label}</Text>
     </View>
   );
 }
 
-export function Chip({ label, selected, onPress, testID, tone = 'sage' }: { label: string; selected?: boolean; onPress?: () => void; testID?: string; tone?: 'sage' | 'coral' }) {
-  const on = tone === 'sage' ? colors.sage : colors.coral;
+export function Chip({ label, selected, onPress, testID, tone = 'sage', icon }: { label: string; selected?: boolean; onPress?: () => void; testID?: string; tone?: 'sage' | 'coral'; icon?: IconName }) {
+  const on = tone === 'sage' ? colors.primary : colors.coral;
   return (
     <Pressable
       testID={testID}
@@ -54,14 +59,15 @@ export function Chip({ label, selected, onPress, testID, tone = 'sage' }: { labe
       onPress={onPress}
       style={[styles.chip, selected && { backgroundColor: on, borderColor: on }]}
     >
+      {icon ? <Ionicons name={icon} size={15} color={selected ? '#fff' : colors.textSoft} /> : null}
       <Text style={[styles.chipText, selected && { color: '#fff' }]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function Button({ label, onPress, tone = 'sage', testID, disabled }: { label: string; onPress?: () => void; tone?: 'sage' | 'coral' | 'ghost'; testID?: string; disabled?: boolean }) {
-  const bg = tone === 'sage' ? colors.sage : tone === 'coral' ? colors.coral : 'transparent';
-  const fg = tone === 'ghost' ? colors.sageDark : '#fff';
+export function Button({ label, onPress, tone = 'sage', testID, disabled, icon }: { label: string; onPress?: () => void; tone?: 'sage' | 'coral' | 'ghost' | 'danger'; testID?: string; disabled?: boolean; icon?: IconName }) {
+  const bg = tone === 'sage' ? colors.primary : tone === 'coral' ? colors.coral : tone === 'danger' ? colors.coralDark : 'transparent';
+  const fg = tone === 'ghost' ? colors.primary : '#fff';
   return (
     <Pressable
       testID={testID}
@@ -70,22 +76,88 @@ export function Button({ label, onPress, tone = 'sage', testID, disabled }: { la
       onPress={onPress}
       style={({ pressed }) => [styles.btn, { backgroundColor: bg, opacity: pressed || disabled ? 0.7 : 1 }, tone === 'ghost' && { borderWidth: 1, borderColor: colors.border }]}
     >
+      {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
       <Text style={[styles.btnText, { color: fg }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+/** 44px 이상 터치 영역을 보장하는 아이콘 버튼. */
+export function IconButton({ name, label, onPress, testID, color = colors.textSoft, size = 22, bg }: { name: IconName; label: string; onPress?: () => void; testID?: string; color?: string; size?: number; bg?: string }) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [styles.iconBtn, bg ? { backgroundColor: bg } : null, { opacity: pressed ? 0.6 : 1 }]}
+    >
+      <Ionicons name={name} size={size} color={color} />
+    </Pressable>
+  );
+}
+
+/** 부드러운 등장 효과 (웹/네이티브 공통, 네이티브 드라이버는 네이티브에서만). */
+export function FadeIn({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 240, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [v]);
+  return (
+    <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/**
+ * 바텀시트. Modal(transparent) + 페이드 백드롭 + 슬라이드 업.
+ * Edge-to-Edge: 구형 Modal 속성(statusBarTranslucent 등)은 쓰지 않고 인셋은 safe-area-context 로 처리한다.
+ */
+export function BottomSheet({ visible, onClose, children, testID, title }: { visible: boolean; onClose: () => void; children: React.ReactNode; testID?: string; title?: string }) {
+  const insets = useSafeAreaInsets();
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (visible) {
+      v.setValue(0);
+      Animated.timing(v, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
+    }
+  }, [visible, v]);
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="닫기">
+        <Animated.View style={[styles.sheetWrap, { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }]}>
+          <Pressable testID={testID} onPress={() => {}} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
+            <View style={styles.handle} />
+            {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }} style={{ maxHeight: 560 }}>
+              {children}
+            </ScrollView>
+          </Pressable>
+        </Animated.View>
+      </Pressable>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, paddingBottom: 32, gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, gap: 8 },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, gap: 8, ...shadow.card },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
   h2: { fontSize: 17, fontWeight: '700', color: colors.text },
   soft: { fontSize: 13, color: colors.textSoft, lineHeight: 19 },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start' },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start' },
   badgeText: { fontSize: 12, fontWeight: '700' },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
-  chipText: { fontSize: 13, color: colors.text, fontWeight: '600' },
-  btn: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: touch.min, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
+  chipText: { fontSize: 14, color: colors.text, fontWeight: '600' },
+  btn: { flexDirection: 'row', gap: 6, minHeight: touch.comfy, paddingHorizontal: 18, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   btnText: { fontSize: 15, fontWeight: '700' },
+  iconBtn: { width: touch.min, height: touch.min, borderRadius: touch.min / 2, alignItems: 'center', justifyContent: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(58,54,48,0.45)', justifyContent: 'flex-end', alignItems: 'center' },
+  sheetWrap: { width: '100%', maxWidth: 560 },
+  sheet: { backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, gap: 8, borderTopLeftRadius: 26, borderTopRightRadius: 26, width: '100%' },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: 6 },
+  sheetTitle: { fontSize: 18, fontWeight: '800', color: colors.text, marginBottom: 4 },
 });
