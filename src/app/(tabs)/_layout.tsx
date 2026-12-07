@@ -2,9 +2,12 @@ import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
 import { colors } from '@/theme';
 
-const icon = (e: string) => ({ focused }: { focused: boolean }) => (
-  <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{e}</Text>
-);
+function TabIcon({ e, focused }: { e: string; focused: boolean }) {
+  return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{e}</Text>;
+}
+const icon = (e: string) => function Icon({ focused }: { focused: boolean }) {
+  return <TabIcon e={e} focused={focused} />;
+};
 
 export default function TabsLayout() {
   return (

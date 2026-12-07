@@ -32,7 +32,6 @@ export default function ContributionScreen() {
   const target = period === 'recent' || !plan.archiveEnabled ? recent : archive;
   // 기본: "현재 합의 기준" 재계산 -> 설정에서 가중치를 바꾸면 즉시 반영
   const c = useMemo(() => computeContribution(target, members, weights, 'current'), [target, members, weights]);
-  const ids = members.map((m) => m.user_id);
 
   const reactionCounts = useMemo(() => {
     const m: Record<Reaction, number> = { thanks: 0, heart: 0, night_hug: 0 };

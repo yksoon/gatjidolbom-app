@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Badge, Button, Card, Chip, H1, H2, Screen, Soft } from '@/components/ui';
 import { addDaysKey, dateKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
@@ -18,7 +18,7 @@ export default function CalendarScreen() {
 
   const weekStart = addDaysKey(selected, -dowOfKey(selected));
   const week = Array.from({ length: 7 }, (_, i) => addDaysKey(weekStart, i));
-  const items = useMemo(() => itemsForDate(schedule, selected, true), [schedule, selected]);
+  const items = itemsForDate(schedule, selected, true);
 
   return (
     <Screen>
