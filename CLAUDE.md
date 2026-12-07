@@ -86,6 +86,7 @@
 - JS·에셋만 변경 → OTA: `eas update --channel production --environment production --message "<한글 요약>" --non-interactive` (eas update는 --non-interactive와 --environment 필수).
 - **배포 후 push (사용자 지시):** OTA·빌드를 배포(사용자 요청 시)한 뒤에는 이어서 관련 커밋을 `git push origin main` 한다. 순서: 검증 통과 → 커밋 → 배포 → push. 배포를 하지 않은 작업은 기존대로 로컬 커밋까지만.
 - 네이티브 변경 → 새 빌드(`eas build`) 후 제출. 새 빌드가 새 런타임이 된다.
+- **TestFlight 빌드 10 (2026-12-07)**: 빌드 ID `8dba31f8-9ff8-4eab-a2fa-4fca992f2ea3`, 런타임 `df12fa2dc64365b3160accffbaef3067ad1f817e`, 브랜치 feature/push-ads(푸시·전 탭 배너·AdMob 실제 ID·SKAdNetwork 50개·APNs 프로필), 'Team (Expo)' IN_BETA_TESTING. 빌드 10 런타임 = df12fa2d…, OTA는 feature/push-ads → (merge 후) main 기준. 제출은 eas.json submit 에 ascApiKeyPath/Id/IssuerId 를 임시로 넣고 실행한 뒤 git checkout 으로 되돌림(non-interactive 는 ASC 키 설정 불가).
 - 현재 런타임: iOS TestFlight 빌드 9 = `4600fe7f6962…`(production 채널). Android APK는 preview 채널이라 production OTA를 받지 않는다(Android production 런타임 `25f7a3a460ff…`).
 - 최근 OTA(2026-12-07, production): 백그라운드 15초 후 Realtime 해제·복귀 재구독 — iOS 그룹 `a2e96c66-b0f8-414c-80f7-40c467ab816d`(런타임 4600fe7f…), Android 그룹 `afdc428e-14f4-43ea-80d8-f3eec15555a3`(런타임 25f7a3a4…). 직전 OTA(2026-12-07): 감성 스플래시·웰컴, 로그인 개편(데모 제거), 삭제 계정 잔여 세션 정리 — iOS 그룹 `c621ec65-d03a-4afe-b8d1-290bbc371c13`. 실기기 확인 대기.
 - 앱은 시작 시 확인(ON_LOAD)하고 다음 실행에 적용. 설정 탭에 채널·런타임·업데이트 ID와 '업데이트 확인' 버튼(릴리스 네이티브에서만 표시, 웹·개발 숨김). 로직은 `src/utils/ota.ts`.
