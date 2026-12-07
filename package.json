@@ -37,6 +37,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
     "@types/node": "^26.6.11",
@@ -62,7 +63,8 @@
     "preview:web": "node scripts/preview-server.mjs",
     "build:android": "eas build -p android --profile production --non-interactive",
     "build:ios": "eas build -p ios --profile production --non-interactive",
-    "verify:sql": "node scripts/verify-sql.mjs"
+    "verify:sql": "node scripts/verify-sql.mjs",
+    "icons:render": "node scripts/render-icons.mjs"
   },
   "private": true,
   "jest": {
