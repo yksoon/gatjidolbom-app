@@ -92,3 +92,21 @@
 - Supabase 커스텀 SMTP (기본 메일 시간당 2통 제한).
 - 결제(구독)·서버 검증 후 `plan_tier` 컬럼 권한 회수.
 - AdMob SDK 실연동, 푸시 알림, 위젯(App Group 등록).
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+### graphify 설치·운영 메모 (이 NAS 전용)
+- 버전 0.9.112(`graphifyy[sql]`). 설치 위치 `/root/.persist/tools/graphify-lib`(pip --target, 컨테이너 재생성에도 보존). 실행 래퍼 `/root/.persist/tools/bin/graphify` (PATH에는 `/usr/local/bin/graphify` 링크).
+- 컨테이너 재생성 후에는 `/root/.persist/tools/restore-graphify.sh` 1회 실행(PATH 링크·python 경로 복구). 스킬은 `~/.claude/skills/graphify/`(영속).
+- 그래프 빌드는 AST 전용 `graphify update .`(로컬, LLM·외부 API 없음). 문서까지 의미 추출은 Claude Code에서 `/graphify .`.
+- `graphify-out/`은 커밋하지 않는다(`.git/info/exclude`). 루트 `.gitignore`·`package.json`은 fingerprint 소스라 건드리지 않는다.
+- git 훅(post-commit/checkout/merge/rewrite)이 커밋 후 백그라운드로 그래프를 갱신한다(로그 `/root/.cache/graphify-rebuild.log`). Claude Code 훅은 `.claude/settings.json`의 PreToolUse(검색·읽기 전 그래프 안내).
