@@ -6,5 +6,6 @@ project_id = "accsckywjupwnustjtoc"
 verify_jwt = false
 
 [functions.kakao-auth]
-# 앱이 anon 키 Authorization 헤더로 POST 하므로 JWT 검증을 유지한다. 카카오 accessToken 은 함수 내부에서 app_id 까지 검증한다.
-verify_jwt = true
+# 새 Publishable 키(sb_publishable_)는 JWT 가 아니라 게이트웨이 JWT 검증을 통과하지 못한다 -> 끈다.
+# 대신 함수 내부에서 카카오 accessToken 을 access_token_info 로 app_id(1682834)까지 검증한다.
+verify_jwt = false
