@@ -49,7 +49,7 @@
 - 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
 
 ## 인프라 (비밀값은 적지 않는다 — 위치·이름만)
-- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0006 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별, 0006 = keepalive_ping — 2026-12-07 SQL Editor로 수동 적용, CLI 이력(schema_migrations) 미확인이라 `db push` 전 `migration list` 확인 필수). seed.sql은 원격 미적용(로컬 전용).
+- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0006 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별, 0006 = keepalive_ping — 2026-12-07 SQL Editor로 수동 적용, CLI 이력(schema_migrations) 미확인이라 `db push` 전 `migration list` 확인 필수). seed.sql은 원격 미적용(로컬 전용). 0007(푸시)도 Management API로 적용(상세는 아래 푸시 알림 섹션).
 - Edge Function `naver-auth`·`kakao-auth` 둘 다 배포됨. 공용 로직 `_shared/session.ts`: `admin.createUser(email_confirm: true)` → (이미 있으면 `isEmailExistsError`로 통과) → `generateLink(magiclink)` → `verifyOtp`로 세션 발급. createUser를 먼저 하지 않으면 첫 로그인 때 미확인 사용자가 생겨 "세션을 만들지 못했어요"가 난다.
 - **두 함수 모두 `verify_jwt = false`** (`supabase/config.toml`). naver-auth는 네이버 302 리다이렉트라 Authorization 헤더가 없고, kakao-auth는 새 Publishable 키(`sb_publishable_`)가 JWT가 아니라 게이트웨이 검증을 통과 못 함. 대신 함수 내부 검증: 네이버는 state(CSRF 난수 n)·redirect 허용목록(`isAllowedRedirect`: 앱 스킴 `gatjidolbom://auth/callback`, 사설망/Tailscale http, `APP_REDIRECT_ORIGINS`), 카카오는 `access_token_info`로 app_id 1682834 확인.
 - 배포 명령: `npx supabase functions deploy <name> --no-verify-jwt --use-api --yes` (원격 변경은 사용자 승인 후).
@@ -127,9 +127,11 @@ Rules:
 - `graphify-out/`은 커밋하지 않는다(`.git/info/exclude`). 루트 `.gitignore`·`package.json`은 fingerprint 소스라 건드리지 않는다.
 - git 훅(post-commit/checkout/merge/rewrite)이 커밋 후 백그라운드로 그래프를 갱신한다(로그 `/root/.cache/graphify-rebuild.log`). Claude Code 훅은 `.claude/settings.json`의 PreToolUse(검색·읽기 전 그래프 안내).
 
-## 푸시 알림 (feature/push-ads, 원격 미적용)
+## 푸시 알림 (feature/push-ads, 원격 적용 완료 2026-12-07)
 - APNs 키 4GGQ9YGX68 을 EAS(Expo 푸시 서비스)에 등록 완료(2026-12-07, EAS GraphQL API로 applePushKey 생성 후 @yksoon/gatjidolbom 의 iOS 앱 자격증명 `com.yksoon.gatjidolbom`에 연결). Push capability·프로필 재생성 내용은 'iOS 빌드·배포' 참고. 빌드 10 은 새 프로필로 서명된다.
 - 클라이언트: `src/native/push(.native).ts`(expo-notifications, 웹은 스텁) · `src/store/usePush.ts`(권한·토큰·설정) · `src/lib/pushRegistry.ts`(RPC/RLS) · 오늘 탭 `PushPromptCard`(공간 생성·참여 후 설명 카드, 시스템 팝업은 '알림 켜기' 때만) · 설정 탭 `NotificationSettingsCard`(일정/체크인 따로 on/off, 정시|10분 전, 거부 시 기기 설정 안내). 로그아웃·탈퇴 전 `usePush.unregister()`로 토큰 삭제.
 - DB `0007_push_notifications.sql`: `push_tokens`(등록은 `register_push_token` RPC, 본인 select/delete만), `notification_prefs`(본인 all), `notification_log`(service role 전용, unique(schedule_item_id,user_id,occurrence_date,kind)). 모두 auth.users cascade → `delete_my_account` 정합. 원격 전용 `supabase/remote/0007_cron.sql`(pg_cron 매분 + checkin_logs INSERT 트리거, Vault `notify_cron_secret`·`notify_functions_url`).
 - Edge Functions `schedule-notify`·`checkin-notify`: `verify_jwt=false`, `x-notify-secret` == 함수 secret `NOTIFY_CRON_SECRET`. 순수 로직 `supabase/functions/_shared/notifyLogic.ts`(Jest 테스트 `notifyLogic.test.ts`). service role 은 Edge 기본 env만 사용.
 - 일정 알림은 같은 공간 멤버 전원(사용자별 lead 0|10), 체크인 알림은 체크인한 본인 제외. 기준 시간대 Asia/Seoul. 기존 `space_members.push_token` 컬럼은 미사용(레거시).
+- **원격 적용 현황(2026-12-07):** 0007 은 Management API(`POST /v1/projects/{ref}/database/query`)로 적용했다. 원격에 `supabase_migrations.schema_migrations` 가 없어 CLI 이력은 미기록이므로 `db push` 는 쓰지 않는다. 테이블 3개 RLS on, RPC `register_push_token` 확인. 함수 `schedule-notify`·`checkin-notify` 배포 완료. 확장 pg_cron·pg_net·supabase_vault 활성, Vault `notify_cron_secret`·`notify_functions_url` 등록, `supabase/remote/0007_cron.sql` 실행(cron `schedule-notify` 매분 + `notify_checkin_after_insert` 트리거; 트리거 함수는 예외를 삼켜 체크인 INSERT 를 막지 않음). 잘못된 시크릿 401·올바른 시크릿 200 확인, cron 실행 succeeded.
+- **비밀값 위치(값은 적지 않음):** 공유 시크릿 `/root/.persist/secrets/gatjidolbom-notify-cron-secret`(600, 함수 secret `NOTIFY_CRON_SECRET` 과 Vault `notify_cron_secret` 에 동일 값), Supabase 액세스 토큰 `/root/.persist/secrets/supabase-access-token.txt`.
