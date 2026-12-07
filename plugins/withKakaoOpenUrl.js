@@ -13,6 +13,12 @@ const METHOD = `
     if kakao_login.RNKakaoLogins.isKakaoTalkLoginUrl(url) {
       return kakao_login.RNKakaoLogins.handleOpen(url)
     }
+    // 카카오톡에서 취소하면 kakao{키}:// 가 아니라 앱 기본 스킴(gatjidolbom:///oauth?error=…)으로 돌아와 Expo Router 가
+    // 없는 라우트로 열어 버린다. 이 URL 은 SDK 에 넘겨 보고(처리 여부는 무관) Linking 으로는 전달하지 않는다.
+    if url.path == "/oauth" || url.host == "oauth" {
+      _ = kakao_login.RNKakaoLogins.handleOpen(url)
+      return true
+    }
     return super.application(app, open: url, options: options)
   }
 `;
