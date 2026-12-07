@@ -74,6 +74,7 @@
 - eas.json production `credentialsSource: local` — 루트 `credentials.json`·`gdb-dist.p12`·`gdb.mobileprovision` (gitignore). 배포 인증서 HFR9T786N6 (약 1년 후 갱신). 백업: `/root/.persist/secrets/gatjidolbom-ios-cert/`.
 - 프로비저닝 프로필은 capability 변경 시 INVALID → ASC API로 재생성·교체.
 - ASC API 키 Key ID `6WMS7RQ29P` (Issuer·.p8는 `/root/.persist/secrets/`, 커밋 금지). ascAppId `6843891942`, TestFlight 내부 그룹 'Team (Expo)'.
+- 내부 테스터: 아내 계정 초대(역할 MARKETING, 같이돌봄만 접근). 초대 수락 후 'Team (Expo)' 그룹 추가 필요(그룹은 hasAccessToAllBuilds=true).
 - App Group은 Apple 미등록 → entitlements 보류 (위젯 도입 시 등록).
 
 ## OTA 업데이트 (expo-updates)
