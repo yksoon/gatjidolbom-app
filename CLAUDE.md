@@ -16,7 +16,7 @@
 
 ## UX 규칙
 - 모든 메인 탭(오늘·캘린더·돌봄 흐름·설정) 최하단(탭바 바로 위)에 배너 1개, free만. 체크인 버튼과 인접 금지: `Screen banner`가 스크롤 영역 밖에 두고(구분선+여백, 스크롤 콘텐츠 하단 여백 56) 로드 전/실패/키보드 표시 땐 높이 0. 로그인·웰컴·온보딩·바텀시트에는 넣지 않는다. 웹은 숨김. 네이티브 `BannerAdSlot.native.tsx` / 웹 `BannerAdSlot.tsx`.
-- 광고 설정은 `src/config/ads.ts`(배너 unit ID 실제값 기본 고정, EXPO_PUBLIC_ADMOB_BANNER_IOS/ANDROID로 덮어쓰기 가능, __DEV__/Jest는 항상 Google 테스트 ID) + app.json 플러그인 옵션(실제 App ID). `requestNonPersonalizedAdsOnly: true`, SKAdNetworkItems는 `cstr6suwn9.skadnetwork`만 넣음.
+- 광고 설정은 `src/config/ads.ts`(배너 unit ID 실제값 기본 고정, EXPO_PUBLIC_ADMOB_BANNER_IOS/ANDROID로 덮어쓰기 가능, __DEV__/Jest는 항상 Google 테스트 ID) + app.json 플러그인 옵션(실제 App ID). `requestNonPersonalizedAdsOnly: true`, SKAdNetworkItems는 Google 권장 50개 전체(app.json).
 - 기여도는 승패 점수판 아님: 순위/우승/경쟁 표현 금지. 분담 비율·시간대·카테고리·합의 가중치·리액션.
 - 플랜 판정은 `src/utils/plan.ts` 한 곳.
 - ATT 미사용: NSUserTrackingUsageDescription 금지. Edge-to-Edge: StatusBar/NavigationBar 색 강제 금지.
@@ -75,6 +75,7 @@
 - eas.json production `credentialsSource: local` — 루트 `credentials.json`·`gdb-dist.p12`·`gdb.mobileprovision` (gitignore). 배포 인증서 HFR9T786N6 (약 1년 후 갱신). 백업: `/root/.persist/secrets/gatjidolbom-ios-cert/`.
 - 프로비저닝 프로필은 capability 변경 시 INVALID → ASC API로 재생성·교체.
 - ASC API 키 Key ID `6WMS7RQ29P` (Issuer·.p8는 `/root/.persist/secrets/`, 커밋 금지). ascAppId `6843891942`, TestFlight 내부 그룹 'Team (Expo)'.
+- ASC API Issuer ID는 /root/.persist/secrets/asc-api-6WMS7RQ29P.issuer 에 있다(값은 적지 않는다).
 - App Group은 Apple 미등록 → entitlements 보류 (위젯 도입 시 등록).
 - (2026-12-07) App ID `com.yksoon.gatjidolbom`(ASC id Y2RF67HTYY)에 Push Notifications capability 활성화(ASC API). 프로비저닝 프로필 재생성: 새 App Store 프로필 `gatjidolbom-push-20261207`(ID 8XC6UXAJJ3, 만료 2027-12-07, 인증서 HFR9T786N6)로 루트 `gdb.mobileprovision` 교체, `aps-environment`=production. 이전 파일은 `/root/.persist/secrets/gatjidolbom-ios-cert/gdb.mobileprovision.bak-20261207` 백업, INVALID 이던 옛 프로필 X4JSQPM227 은 ASC 에서 삭제. `credentialsSource: local` 유지.
 - APNs 키 Key ID `4GGQ9YGX68`(Team JJ2PDB3Q6S, Sandbox & Production, Team Scoped), 파일 `/root/.persist/secrets/AuthKey_4GGQ9YGX68.p8`(커밋 금지).
@@ -104,7 +105,7 @@
 - Supabase 커스텀 SMTP (기본 메일 시간당 2통 제한).
 - 결제(구독)·서버 검증 후 `plan_tier` 컬럼 권한 회수.
 - **[완료] AdMob 실제 ID 교체**: 실제 App ID는 app.json `react-native-google-mobile-ads` 플러그인 `iosAppId`/`androidAppId`, 실제 배너 unit ID는 `src/config/ads.ts`의 `PROD_BANNER_UNIT_ID`(EAS env 미사용, 공개값). `__DEV__`·Jest에서는 항상 Google 테스트 unit ID, 실제 광고는 release 빌드에서만 요청.
-- **[남은 일] SKAdNetwork 전체 목록 확장 — APNs 설정 후 진행** (현재 `cstr6suwn9.skadnetwork`만).
+- **[완료] SKAdNetwork 전체 목록 확장**: app.json `react-native-google-mobile-ads` 플러그인 `skAdNetworkItems`에 Google AdMob iOS 문서(developers.google.com/admob/ios/quick-start, 'Update your Info.plist')의 권장 목록 50개(중복 없음, 소문자 `xxxx.skadnetwork`)를 넣음 (2026-12-07).
 - 위젯(App Group 등록).
 - 푸시 알림(브랜치 `feature/push-ads`, TestFlight 빌드 10 대상 — main 은 빌드 9 OTA 호환 유지, merge 금지): 아래 '푸시 알림' 참고. 원격 적용·배포 대기.
 
