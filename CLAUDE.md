@@ -23,6 +23,32 @@
 - 로그인: `src/app/login.tsx`, 공간: `src/app/onboarding.tsx`, 가드: `src/lib/routeGuard.ts`. 데모(LocalMock)와 Supabase 모드 공존. 상세·원격 적용 순서는 README.
 - 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
 
+## 인프라 (비밀값은 적지 않는다 — 위치·이름만)
+- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0004 원격 적용 완료 (0004 = user_profiles.auth_provider).
+- Edge Function `naver-auth` 배포됨. 시크릿 `NAVER_CLIENT_ID`/`NAVER_CLIENT_SECRET`/`APP_REDIRECT_ORIGINS`는 Supabase에만 저장.
+
+## 소셜 로그인 현황
+- Apple: iOS 네이티브 `signInWithIdToken` (Supabase client_id=com.yksoon.gatjidolbom). 웹 Apple은 Services ID 없어 비활성.
+- 카카오: 비즈 앱 전환, 이메일 필수 동의. Supabase가 요청하는 scope = account_email profile_image profile_nickname → 프로필 사진 동의항목 필요.
+- 네이버: Edge Function 경유, 가상 이메일 사용. '개발 중' 상태라 테스터만 가능.
+- Google: 테스트 상태라 테스트 사용자만 가능 (출시 시 프로덕션 게시).
+- 버튼 활성화: `EXPO_PUBLIC_AUTH_<KAKAO|NAVER|GOOGLE>_ENABLED` + `EXPO_PUBLIC_NAVER_CLIENT_ID` (.env 및 EAS env preview/production에 등록됨).
+
+## 웹 프리뷰
+- claude-dev 8081. 접속은 반드시 `http://sa6400.tail444962.ts.net:8081` (Supabase 앞단 Cloudflare WAF가 redirect_to의 100.x IP를 403 차단).
+- 재시작: `node preview-server.mjs` 프로세스 kill 후 `setsid nohup npm run preview:web`.
+
+## iOS 빌드·배포
+- eas.json production `credentialsSource: local` — 루트 `credentials.json`·`gdb-dist.p12`·`gdb.mobileprovision` (gitignore). 배포 인증서 HFR9T786N6 (약 1년 후 갱신). 백업: `/root/.persist/secrets/gatjidolbom-ios-cert/`.
+- 프로비저닝 프로필은 capability 변경 시 INVALID → ASC API로 재생성·교체.
+- ASC API 키 Key ID `6WMS7RQ29P` (Issuer·.p8는 `/root/.persist/secrets/`, 커밋 금지). ascAppId `6843891942`, TestFlight 내부 그룹 'Team (Expo)'.
+- App Group은 Apple 미등록 → entitlements 보류 (위젯 도입 시 등록).
+
 ## 남은 일(TODO)
 - 회원 탈퇴 시 Apple 연결 해제(Sign in with Apple token revoke) — App Store 심사 필수(가이드라인 5.1.1(v)). Apple 로그인 키 Key ID T5V3K7UAXX(.p8는 /root/.persist/secrets/, 커밋 금지), Team ID JJ2PDB3Q6S, client_id com.yksoon.gatjidolbom. 구현 방향: 로그인 시 authorizationCode 저장 또는 탈퇴 시 재인증으로 code 획득 -> Edge Function에서 client_secret(JWT) 생성 -> https://appleid.apple.com/auth/revoke 호출 -> 이후 delete_my_account.
-- 웹 Apple OAuth는 Services ID 미설정으로 비활성(`EXPO_PUBLIC_AUTH_APPLE_ENABLED` 플래그 기준).
+- 네이버 출시: PC 웹 서비스 URL을 개발용 `http://sa6400.tail444962.ts.net:8081` → `https://yksoon.github.io/gatjidolbom/` 로 변경, 앱 로그인 재확인, 검수 요청(필요시 iOS/Android 환경 추가).
+- Google OAuth 앱 프로덕션 게시, 카카오 출시 전 점검.
+- 비밀값 재발급(대화 기록 노출): Supabase secret key·DB 비밀번호·sbp_ 토큰, 카카오/네이버 Client Secret → 재등록.
+- Supabase 커스텀 SMTP (기본 메일 시간당 2통 제한).
+- 결제(구독)·서버 검증 후 `plan_tier` 컬럼 권한 회수.
+- AdMob SDK 실연동, 푸시 알림, expo-updates(OTA), 위젯(App Group 등록).
