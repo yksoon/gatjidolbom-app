@@ -11,7 +11,7 @@
 // 필요한 시크릿(supabase secrets set): NAVER_CLIENT_ID, NAVER_CLIENT_SECRET, (선택) APP_REDIRECT_ORIGINS
 // SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY 는 함수 런타임이 자동 주입한다. 코드에 하드코딩하지 않는다.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { buildRedirect, decodeState, isAllowedRedirect, MSG_NOT_CONFIGURED, syntheticEmail } from './helpers.ts';
+import { buildRedirect, decodeState, isAllowedRedirect, isEmailExistsError, MSG_NOT_CONFIGURED, syntheticEmail } from './helpers.ts';
 
 declare const Deno: { env: { get(k: string): string | undefined }; serve(h: (req: Request) => Response | Promise<Response>): void };
 
@@ -47,19 +47,53 @@ async function issueSession(code: string, state: string, naverId: string, secret
 
   const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
   const email = syntheticEmail(String(profile.id));
-  // magic link 는 가입돼 있지 않은 이메일이면 사용자를 자동 생성한다.
+  const app_metadata = {
+    // 가입 계정 유형(user_profiles.auth_provider)은 app_metadata.provider 로 판별한다.
+    provider: 'naver', providers: ['naver'],
+  };
+  const user_metadata = { provider: 'naver', naver_id: String(profile.id), full_name: profile.name ?? profile.nickname ?? null, naver_email: profile.email ?? null };
+
+  // 1) 사용자를 "이메일 확인 완료" 상태로 보장한다. (미확인 사용자에게는 magiclink 토큰이 가입 확인용이라 verifyOtp 가 실패한다)
+  let userId: string | undefined;
+  const created = await admin.auth.admin.createUser({ email, email_confirm: true, app_metadata, user_metadata });
+  if (!created.error && created.data.user) {
+    userId = created.data.user.id;
+  } else if (isEmailExistsError(created.error)) {
+    // 이미 있는 사용자(미확인 상태 포함): generateLink 응답으로 id 를 찾아 확인 처리한다.
+    const existing = await admin.auth.admin.generateLink({ type: 'magiclink', email });
+    userId = existing.data?.user?.id;
+    if (userId) {
+      const upd = await admin.auth.admin.updateUserById(userId, { email_confirm: true, app_metadata, user_metadata });
+      if (upd.error) {
+        console.error('[naver-auth] step=updateUser', upd.error.code ?? upd.error.status);
+        throw new HttpError(500, '세션을 만들지 못했어요.');
+      }
+    } else {
+      console.error('[naver-auth] step=findUser', existing.error?.code ?? existing.error?.status);
+    }
+  } else {
+    console.error('[naver-auth] step=createUser', created.error?.code ?? created.error?.status);
+  }
+  if (!userId) throw new HttpError(500, '세션을 만들지 못했어요.');
+
+  // 2) 확인된 사용자에 대해 magic link 토큰 발급 -> verifyOtp
   const link = await admin.auth.admin.generateLink({ type: 'magiclink', email });
   const hashed = link.data?.properties?.hashed_token;
-  if (link.error || !hashed || !link.data.user) throw new HttpError(500, '로그인 링크를 만들지 못했어요.');
-  await admin.auth.admin.updateUserById(link.data.user.id, {
-    // 가입 계정 유형(user_profiles.auth_provider)은 app_metadata.provider 로 판별한다.
-    app_metadata: { provider: 'naver', providers: ['naver'] },
-    user_metadata: { provider: 'naver', naver_id: String(profile.id), full_name: profile.name ?? profile.nickname ?? null, naver_email: profile.email ?? null },
-  });
+  if (link.error || !hashed) {
+    console.error('[naver-auth] step=generateLink', link.error?.code ?? link.error?.status);
+    throw new HttpError(500, '로그인 링크를 만들지 못했어요.');
+  }
 
   const anonClient = createClient(url, anon, { auth: { autoRefreshToken: false, persistSession: false } });
-  const verified = await anonClient.auth.verifyOtp({ token_hash: hashed, type: 'magiclink' });
-  if (verified.error || !verified.data.session) throw new HttpError(500, '세션을 만들지 못했어요.');
+  let verified = await anonClient.auth.verifyOtp({ token_hash: hashed, type: 'magiclink' });
+  if (verified.error || !verified.data.session) {
+    console.error('[naver-auth] step=verifyOtp(magiclink)', verified.error?.code ?? verified.error?.status);
+    verified = await anonClient.auth.verifyOtp({ token_hash: hashed, type: 'email' });
+  }
+  if (verified.error || !verified.data.session) {
+    console.error('[naver-auth] step=verifyOtp(email)', verified.error?.code ?? verified.error?.status);
+    throw new HttpError(500, '세션을 만들지 못했어요.');
+  }
   return verified.data.session;
 }
 

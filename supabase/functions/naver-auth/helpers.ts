@@ -57,3 +57,10 @@ export function buildRedirect(redirect: string, params: Record<string, string>):
 }
 
 export const MSG_NOT_CONFIGURED = '네이버 로그인 키가 아직 서버에 연결되지 않았어요. 잠시 후 다시 시도해 주세요.';
+
+/** admin.createUser 가 "이미 있는 이메일" 로 실패했는지 판별한다. */
+export function isEmailExistsError(err: { code?: string; status?: number; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  if (err.code === 'email_exists' || err.code === 'user_already_exists') return true;
+  return err.status === 422 && /already|registered|exists/i.test(err.message ?? '');
+}

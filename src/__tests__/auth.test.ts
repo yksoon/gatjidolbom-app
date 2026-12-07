@@ -7,7 +7,7 @@ import { mapAuthError, previewOrigin } from '@/auth/errors';
 import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
 import { buildNaverAuthorizeUrl, encodeNaverState, naverFunctionUrl } from '@/auth/naver';
 import { applyRealtimeEvent, backoffMs, type RtEvent } from '@/data/realtime';
-import { buildRedirect, decodeState, isAllowedRedirect, syntheticEmail } from '../../supabase/functions/naver-auth/helpers';
+import { buildRedirect, decodeState, isAllowedRedirect, isEmailExistsError, syntheticEmail } from '../../supabase/functions/naver-auth/helpers';
 import type { CheckinLog, ScheduleItem, SpaceMember, TaskWeight } from '@/domain/types';
 
 describe('flowType 자동 분기', () => {
@@ -218,5 +218,14 @@ describe('Realtime 이벤트 반영 (순수 함수)', () => {
     expect(previewOrigin('https://a.ts.net:8081/')).toBe('https://a.ts.net:8081');
     expect(namedAddressUrl('a.ts.net:8081', '/login', '?x=1')).toBe('http://a.ts.net:8081/login?x=1');
     expect(namedAddressUrl(undefined, '/login')).toBeNull();
+  });
+});
+
+describe('isEmailExistsError', () => {
+  it('이미 존재하는 이메일 오류만 true', () => {
+    expect(isEmailExistsError({ code: 'email_exists' })).toBe(true);
+    expect(isEmailExistsError({ status: 422, message: 'A user with this email address has already been registered' })).toBe(true);
+    expect(isEmailExistsError({ status: 500, message: 'boom' })).toBe(false);
+    expect(isEmailExistsError(null)).toBe(false);
   });
 });
