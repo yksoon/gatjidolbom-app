@@ -1,0 +1,105 @@
+export type Category = 'feeding' | 'nap' | 'medicine' | 'outing' | 'hygiene' | 'other';
+export type TimeSlot = 'weekday_day' | 'weekday_evening' | 'night' | 'weekend';
+export type WeightSlot = TimeSlot | 'all';
+export type Reaction = 'thanks' | 'heart' | 'night_hug';
+export type PlanTier = 'free' | 'paid';
+export type Role = 'parent' | 'caregiver';
+export type ScheduleType = 'recurring' | 'one_off';
+
+export interface CareSpace {
+  id: string;
+  name: string;
+  plan_tier: PlanTier;
+  ads_removed: boolean;
+  archive_retention_days: number;
+  subscription_expires_at: string | null;
+  created_at: string;
+}
+
+export interface SpaceMember {
+  id: string;
+  space_id: string;
+  user_id: string;
+  display_name: string;
+  role: Role;
+  push_token: string | null;
+  joined_at: string;
+}
+
+export interface TaskWeight {
+  id: string;
+  space_id: string;
+  category: Category;
+  time_slot: WeightSlot;
+  weight: number;
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export interface ScheduleItem {
+  id: string;
+  space_id: string;
+  title: string;
+  category: Category;
+  schedule_type: ScheduleType;
+  /** 'HH:mm' */
+  scheduled_time: string;
+  /** 'YYYY-MM-DD' (one_off) */
+  scheduled_date: string | null;
+  /** 0=일 .. 6=토 (recurring) */
+  recurrence_days: number[] | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface CheckinLog {
+  id: string;
+  space_id: string;
+  schedule_item_id: string | null;
+  actor_user_id: string;
+  category: Category;
+  time_slot: TimeSlot;
+  checked_at: string;
+  note: string | null;
+  reaction: Reaction | null;
+  /** 체크인 시점의 가중치 스냅샷 (로그 배지 표시용) */
+  applied_weight: number;
+}
+
+export const CATEGORIES: Category[] = ['feeding', 'nap', 'medicine', 'outing', 'hygiene', 'other'];
+export const TIME_SLOTS: TimeSlot[] = ['weekday_day', 'weekday_evening', 'night', 'weekend'];
+
+export const CATEGORY_LABEL: Record<Category, string> = {
+  feeding: '수유·식사',
+  nap: '낮잠·재우기',
+  medicine: '약·병원',
+  outing: '외출(등·하원)',
+  hygiene: '위생·목욕',
+  other: '기타',
+};
+export const CATEGORY_EMOJI: Record<Category, string> = {
+  feeding: '🍼',
+  nap: '🌙',
+  medicine: '💊',
+  outing: '🎒',
+  hygiene: '🛁',
+  other: '🧸',
+};
+// 야간은 주말 밤도 포함하지만 표기는 정해진 라벨 '평일 야간'을 따른다.
+export const SLOT_LABEL: Record<WeightSlot, string> = {
+  weekday_day: '평일 주간',
+  weekday_evening: '평일 저녁',
+  night: '평일 야간',
+  weekend: '주말',
+  all: '모든 시간대',
+};
+export const REACTION_LABEL: Record<Reaction, string> = {
+  thanks: '고마워요',
+  heart: '하트',
+  night_hug: '야간 수고했어요',
+};
+export const REACTION_EMOJI: Record<Reaction, string> = {
+  thanks: '🙏',
+  heart: '💛',
+  night_hug: '🫂',
+};
