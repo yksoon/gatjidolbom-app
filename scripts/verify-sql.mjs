@@ -25,7 +25,8 @@ for (const f of files) await db.exec(sql(f));
 await db.exec(sql('0003_auth_spaces_realtime.sql'));
 await db.exec(sql('0004_user_profiles_auth_provider.sql'));
 await db.exec(sql('0005_user_profiles_kakao_synthetic.sql'));
-console.log('applied (0003, 0004, 0005 twice):', files.join(', '));
+await db.exec(sql('0006_keepalive_ping.sql'));
+console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
 const B = '00000000-0000-0000-0000-00000000000b';
@@ -53,6 +54,14 @@ assert.deepEqual(kp.map((r) => r.email), [null, null]);
 await db.exec(`delete from auth.users where id::text like '%f_'`);
 await db.exec(`delete from auth.users where id::text like '%e_'`);
 assert.equal((await db.query(`select count(*)::int n from public.user_profiles where user_id::text like '%e_'`)).rows[0].n, 0);
+// 0006: keepalive_ping 은 anon/authenticated 가 호출 가능하고 timestamptz 를 돌려준다
+for (const role of ['anon', 'authenticated']) {
+  await db.exec(`set role ${role}`);
+  try {
+    const r = (await db.query(`select public.keepalive_ping() as t`)).rows[0];
+    assert.ok(r.t instanceof Date, `keepalive_ping(${role}) should return timestamptz`);
+  } finally { await db.exec('reset role'); }
+}
 const as = async (uid, sql, params) => {
   await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${uid}', false)`);
   try { return await db.query(sql, params); } finally { await db.exec('reset role'); }

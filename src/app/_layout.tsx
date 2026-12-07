@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BootSplash } from '@/components/BootSplash';
+import { attachRealtimeLifecycle } from '@/lib/realtimeLifecycle';
 import { resolveRoute } from '@/lib/routeGuard';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
@@ -31,13 +32,12 @@ function useRealtimeSync() {
   useEffect(() => {
     if (!live) return;
     void useApp.getState().startRealtime();
-    const sub = AppState.addEventListener('change', (st) => {
-      if (st === 'active') void useApp.getState().resync();
+    // 15초 넘게 백그라운드면 채널 해제, 복귀 시 재구독 + silent refresh. 정리 시 타이머·채널 모두 해제.
+    return attachRealtimeLifecycle({
+      start: () => useApp.getState().startRealtime(),
+      stop: () => useApp.getState().stopRealtime(),
+      refresh: () => useApp.getState().resync(),
     });
-    return () => {
-      sub.remove();
-      useApp.getState().stopRealtime();
-    };
   }, [live]);
 }
 
