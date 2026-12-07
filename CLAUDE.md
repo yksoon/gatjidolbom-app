@@ -31,8 +31,12 @@
 - 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
 
 ## 인프라 (비밀값은 적지 않는다 — 위치·이름만)
-- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0004 원격 적용 완료 (0004 = user_profiles.auth_provider). 0005(카카오 가상 이메일 판별)는 작성만, 원격 미적용.
-- Edge Function `naver-auth` 배포됨, `kakao-auth` 신규(verify_jwt=true, 공용 로직 `_shared/session.ts`). 시크릿 `NAVER_CLIENT_ID`/`NAVER_CLIENT_SECRET`/`APP_REDIRECT_ORIGINS`는 Supabase에만 저장.
+- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0005 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별). seed.sql은 원격 미적용(로컬 전용).
+- Edge Function `naver-auth`·`kakao-auth` 둘 다 배포됨. 공용 로직 `_shared/session.ts`: `admin.createUser(email_confirm: true)` → (이미 있으면 `isEmailExistsError`로 통과) → `generateLink(magiclink)` → `verifyOtp`로 세션 발급. createUser를 먼저 하지 않으면 첫 로그인 때 미확인 사용자가 생겨 "세션을 만들지 못했어요"가 난다.
+- **두 함수 모두 `verify_jwt = false`** (`supabase/config.toml`). naver-auth는 네이버 302 리다이렉트라 Authorization 헤더가 없고, kakao-auth는 새 Publishable 키(`sb_publishable_`)가 JWT가 아니라 게이트웨이 검증을 통과 못 함. 대신 함수 내부 검증: 네이버는 state(CSRF 난수 n)·redirect 허용목록(`isAllowedRedirect`: 앱 스킴 `gatjidolbom://auth/callback`, 사설망/Tailscale http, `APP_REDIRECT_ORIGINS`), 카카오는 `access_token_info`로 app_id 1682834 확인.
+- 배포 명령: `npx supabase functions deploy <name> --no-verify-jwt --use-api --yes` (원격 변경은 사용자 승인 후).
+- 시크릿 `NAVER_CLIENT_ID`/`NAVER_CLIENT_SECRET`/`APP_REDIRECT_ORIGINS`(현재 `http://sa6400.tail444962.ts.net:8081,https://sa6400.tail444962.ts.net`)는 Supabase에만 저장. 출시 시 `https://yksoon.github.io` 등 실제 origin 추가 필요.
+- 오류 조사: Management API analytics `/logs`(source `logs`/`function_logs`)로 Auth·함수 로그 확인 (예: 카카오 422 `provider_email_needs_verification` 원인 추적). `mailer_autoconfirm`은 계정 선점 위험으로 켜지 않는다.
 
 ## 소셜 로그인 현황
 - Apple: iOS 네이티브 `signInWithIdToken` (Supabase client_id=com.yksoon.gatjidolbom). 웹 Apple은 Services ID 없어 비활성.
@@ -40,7 +44,8 @@
   - iOS 보정: SDK 58 템플릿은 scene 기반이라 라이브러리 플러그인이 AppDelegate URL 핸들러를 못 넣음 → `plugins/withKakaoOpenUrl.js`가 `application(_:open:options:)` override 주입.
   - Supabase 필요 설정: Auth > Providers > Kakao Client ID 를 `<REST API 키>,<네이티브 앱 키>` 쉼표 구분으로(id_token aud 검증용, 두 키 모두 허용).
   - 카카오 콘솔 필수: OpenID Connect 활성화, 네이티브 앱 키에 iOS 번들 ID `com.yksoon.gatjidolbom` 등록, Android 패키지 `com.yksoon.gatjidolbom` + 키 해시(EAS 서명 인증서 SHA-1 → base64) 등록, 카카오 로그인 활성화·동의항목(이메일 필수).
-- 네이버: Edge Function 경유, 가상 이메일 사용. '개발 중' 상태라 테스터만 가능.
+- 네이버: Edge Function 경유, 가상 이메일 `naver_<id>@naver.gatjidolbom.invalid` 사용(네이버 이메일 동의와 무관하게 설정 화면엔 '이메일 비공개'로 표시됨). '개발 중' 상태라 테스터만 가능. PC 웹 서비스 URL은 현재 `http://sa6400.tail444962.ts.net:8081`(Referer 불일치 시 '등록되지 않은 사이트').
+- 실기기 확인: Apple·카카오(네이티브)·네이버·Google 4종 모두 TestFlight에서 정상 동작 확인(2026-12-07).
 - Google: 테스트 상태라 테스트 사용자만 가능 (출시 시 프로덕션 게시).
 - 버튼 활성화: `EXPO_PUBLIC_AUTH_<KAKAO|NAVER|GOOGLE>_ENABLED` + `EXPO_PUBLIC_NAVER_CLIENT_ID` (.env 및 EAS env preview/production에 등록됨).
 
@@ -59,10 +64,13 @@
 - 채널: development / preview / production (eas.json 프로필과 동일).
 - JS·에셋만 변경 → OTA: `eas update --channel production --environment production --message "<한글 요약>" --non-interactive` (eas update는 --non-interactive와 --environment 필수).
 - 네이티브 변경 → 새 빌드(`eas build`) 후 제출. 새 빌드가 새 런타임이 된다.
+- 현재 런타임: iOS TestFlight 빌드 9 = `4600fe7f6962…`(production 채널). Android APK는 preview 채널이라 production OTA를 받지 않는다(Android production 런타임 `25f7a3a460ff…`).
+- 최근 OTA(2026-12-07, production): 감성 스플래시·웰컴, 로그인 개편(데모 제거), 삭제 계정 잔여 세션 정리 — iOS 그룹 `c621ec65-d03a-4afe-b8d1-290bbc371c13`. 실기기 확인 대기.
 - 앱은 시작 시 확인(ON_LOAD)하고 다음 실행에 적용. 설정 탭에 채널·런타임·업데이트 ID와 '업데이트 확인' 버튼(릴리스 네이티브에서만 표시, 웹·개발 숨김). 로직은 `src/utils/ota.ts`.
 
 ## 남은 일(TODO)
-- 웹 카카오 OAuth는 iCloud 비공개 릴레이 사용 시 카카오 2단계 인증에서 차단될 수 있음(웹은 제한 안내). 네이티브 카카오 SDK 로그인은 TestFlight/Android 빌드로 실기기 확인 필요.
+- 웹 카카오 OAuth는 iCloud 비공개 릴레이 사용 시 카카오 2단계 인증에서 차단될 수 있음(웹은 제한 안내). 네이티브 카카오 SDK 로그인은 iOS 실기기 확인 완료, Android 실기기는 미확인.
+- Expo(EAS Update)를 개인정보처리방침 처리위탁 항목에 추가할지 검토.
 - 회원 탈퇴 시 Apple 연결 해제(Sign in with Apple token revoke) — App Store 심사 필수(가이드라인 5.1.1(v)). Apple 로그인 키 Key ID T5V3K7UAXX(.p8는 /root/.persist/secrets/, 커밋 금지), Team ID JJ2PDB3Q6S, client_id com.yksoon.gatjidolbom. 구현 방향: 로그인 시 authorizationCode 저장 또는 탈퇴 시 재인증으로 code 획득 -> Edge Function에서 client_secret(JWT) 생성 -> https://appleid.apple.com/auth/revoke 호출 -> 이후 delete_my_account.
 - 네이버 출시: PC 웹 서비스 URL을 개발용 `http://sa6400.tail444962.ts.net:8081` → `https://yksoon.github.io/gatjidolbom/` 로 변경, 앱 로그인 재확인, 검수 요청(필요시 iOS/Android 환경 추가).
 - Google OAuth 앱 프로덕션 게시, 카카오 출시 전 점검.
