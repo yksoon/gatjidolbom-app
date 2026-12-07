@@ -29,7 +29,10 @@
 
 ## 소셜 로그인 현황
 - Apple: iOS 네이티브 `signInWithIdToken` (Supabase client_id=com.yksoon.gatjidolbom). 웹 Apple은 Services ID 없어 비활성.
-- 카카오: 비즈 앱 전환, 이메일 필수 동의. Supabase가 요청하는 scope = account_email profile_image profile_nickname → 프로필 사진 동의항목 필요.
+- 카카오: 비즈 앱 전환, 이메일 필수 동의. **iOS/Android 네이티브는 카카오 SDK**(`@react-native-seoul/kakao-login`, 카카오톡 앱 로그인 우선·미설치 시 카카오계정) → OIDC `idToken` → Supabase `signInWithIdToken({provider:'kakao'})` (`src/auth/kakaoNative.ts`, 분기 `platformSignIn.ts`). nonce: 카카오에는 SHA-256 hex, Supabase에는 원문. 웹은 기존 Supabase OAuth 유지(scope account_email profile_image profile_nickname → 프로필 사진 동의항목 필요). 앱 ID 1682834, 네이티브 앱 키는 공개값으로 app.json 플러그인에 고정.
+  - iOS 보정: SDK 58 템플릿은 scene 기반이라 라이브러리 플러그인이 AppDelegate URL 핸들러를 못 넣음 → `plugins/withKakaoOpenUrl.js`가 `application(_:open:options:)` override 주입.
+  - Supabase 필요 설정: Auth > Providers > Kakao Client ID 를 `<REST API 키>,<네이티브 앱 키>` 쉼표 구분으로(id_token aud 검증용, 두 키 모두 허용).
+  - 카카오 콘솔 필수: OpenID Connect 활성화, 네이티브 앱 키에 iOS 번들 ID `com.yksoon.gatjidolbom` 등록, Android 패키지 `com.yksoon.gatjidolbom` + 키 해시(EAS 서명 인증서 SHA-1 → base64) 등록, 카카오 로그인 활성화·동의항목(이메일 필수).
 - 네이버: Edge Function 경유, 가상 이메일 사용. '개발 중' 상태라 테스터만 가능.
 - Google: 테스트 상태라 테스트 사용자만 가능 (출시 시 프로덕션 게시).
 - 버튼 활성화: `EXPO_PUBLIC_AUTH_<KAKAO|NAVER|GOOGLE>_ENABLED` + `EXPO_PUBLIC_NAVER_CLIENT_ID` (.env 및 EAS env preview/production에 등록됨).
@@ -45,6 +48,7 @@
 - App Group은 Apple 미등록 → entitlements 보류 (위젯 도입 시 등록).
 
 ## 남은 일(TODO)
+- 웹 카카오 OAuth는 iCloud 비공개 릴레이 사용 시 카카오 2단계 인증에서 차단될 수 있음(웹은 제한 안내). 네이티브 카카오 SDK 로그인은 TestFlight/Android 빌드로 실기기 확인 필요.
 - 회원 탈퇴 시 Apple 연결 해제(Sign in with Apple token revoke) — App Store 심사 필수(가이드라인 5.1.1(v)). Apple 로그인 키 Key ID T5V3K7UAXX(.p8는 /root/.persist/secrets/, 커밋 금지), Team ID JJ2PDB3Q6S, client_id com.yksoon.gatjidolbom. 구현 방향: 로그인 시 authorizationCode 저장 또는 탈퇴 시 재인증으로 code 획득 -> Edge Function에서 client_secret(JWT) 생성 -> https://appleid.apple.com/auth/revoke 호출 -> 이후 delete_my_account.
 - 네이버 출시: PC 웹 서비스 URL을 개발용 `http://sa6400.tail444962.ts.net:8081` → `https://yksoon.github.io/gatjidolbom/` 로 변경, 앱 로그인 재확인, 검수 요청(필요시 iOS/Android 환경 추가).
 - Google OAuth 앱 프로덕션 게시, 카카오 출시 전 점검.

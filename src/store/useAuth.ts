@@ -6,6 +6,7 @@ import { mapAuthError } from '@/auth/errors';
 import { detectAuthProvider, type AuthProviderKind } from '@/auth/account';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import type { AuthStatus } from '@/lib/routeGuard';
+import { kakaoNativeLogout } from '@/auth/kakaoNative';
 import { useApp } from './useApp';
 
 export const DEMO_KEY = 'gatjidolbom.mode.v1';
@@ -108,6 +109,7 @@ export const useAuth = create<AuthState>((set, get) => {
       app().stopRealtime();
       const client = getSupabase();
       if (client) await client.auth.signOut().catch(() => undefined);
+      await kakaoNativeLogout(); // 카카오 SDK 세션 정리(실패·웹 무시)
       toSignedOut();
     },
     deleteAccount: async () => {
@@ -116,6 +118,7 @@ export const useAuth = create<AuthState>((set, get) => {
       app().stopRealtime();
       await deleteMyAccount(client);
       await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+      await kakaoNativeLogout();
       toSignedOut();
     },
   };

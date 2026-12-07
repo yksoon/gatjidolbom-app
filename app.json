@@ -46,7 +46,14 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }
-      ]
+      ],
+      [
+        "@react-native-seoul/kakao-login",
+        {
+          "kakaoAppKey": "ceb10cdbb9121cca3a570f7a1aad0e7f"
+        }
+      ],
+      "./plugins/withKakaoOpenUrl"
     ],
     "experiments": {
       "typedRoutes": true,
