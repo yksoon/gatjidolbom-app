@@ -46,11 +46,17 @@ describe('데이터 레이어', () => {
   it('원탭 체크인이 로그를 만들고 applied_weight 스냅샷과 영속화가 된다', async () => {
     const key = dateKey(new Date());
     const item = itemsForDate(useApp.getState().schedule!, key).find((i) => i.id === 's-ped')!; // 오늘 단발
-    const before = useApp.getState().logs!.length;
+    const beforeLogs = useApp.getState().logs!;
+    const before = beforeLogs.length;
+    const beforeIds = new Set(beforeLogs.map((l) => l.id));
     await act(async () => { await useApp.getState().checkIn(item.id, '  잘 다녀왔어요 '); });
     const logs = useApp.getState().logs!;
     expect(logs.length).toBe(before + 1);
-    const last = logs.find((l) => l.schedule_item_id === 's-ped' && l.note)!;
+    // 시드 로그(시각에 따라 note 가 있을 수 있음)와 무관하게 이번에 새로 생긴 로그만 검증
+    const added = logs.filter((l) => !beforeIds.has(l.id));
+    expect(added.length).toBe(1);
+    const last = added[0];
+    expect(last.schedule_item_id).toBe('s-ped');
     expect(last.note).toBe('잘 다녀왔어요');
     expect(last.applied_weight).toBeGreaterThanOrEqual(1);
     // 새 인스턴스(새로고침 모사)에서도 유지
