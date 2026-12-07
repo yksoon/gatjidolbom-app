@@ -38,6 +38,21 @@ describe('로그인 화면 (Supabase/키 미설정)', () => {
     expect(screen.getByTestId('email-input')).toBeTruthy();
     expect(screen.getByText('로그인 없이 데모로 둘러보기')).toBeTruthy();
   });
+  it('키보드 관련 props: 이메일/비밀번호 입력', async () => {
+    await render(<LoginScreen />);
+    await fireEvent.press(screen.getByTestId('email-toggle'));
+    const em = screen.getByTestId('email-input');
+    expect(em.props.keyboardType).toBe('email-address');
+    expect(em.props.autoCapitalize).toBe('none');
+    expect(em.props.textContentType).toBe('emailAddress');
+    expect(em.props.returnKeyType).toBe('next');
+    const pw = screen.getByTestId('password-input');
+    expect(pw.props.secureTextEntry).toBe(true);
+    expect(pw.props.textContentType).toBe('password');
+    expect(pw.props.returnKeyType).toBe('done');
+    await fireEvent.press(screen.getByTestId('email-signup'));
+    expect(screen.getByTestId('password-input').props.textContentType).toBe('newPassword');
+  });
 });
 
 describe('설정: 로그아웃/회원 탈퇴', () => {

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthButtons } from '@/components/AuthButtons';
 import { Button, Card, H1, Screen, Soft } from '@/components/ui';
@@ -36,6 +36,8 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [emailBusy, setEmailBusy] = useState(false);
+  const [intent, setIntent] = useState<'in' | 'up'>('in'); // 비밀번호 자동완성 구분용
+  const pwRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const onProvider = async (id: ProviderId) => {
     const client = getSupabase();
@@ -54,6 +56,8 @@ export default function LoginScreen() {
   };
 
   const onEmail = async (mode: 'in' | 'up') => {
+    Keyboard.dismiss();
+    setIntent(mode);
     const client = getSupabase();
     if (!client) return setNotice(MSG_SERVER_OFF);
     if (!email.trim() || pw.length < 6) return setNotice('이메일과 6자 이상의 비밀번호를 적어 주세요.');
@@ -96,8 +100,8 @@ export default function LoginScreen() {
         </Pressable>
         {emailOpen ? (
           <View style={{ gap: 8 }}>
-            <TextInput testID="email-input" value={email} onChangeText={setEmail} placeholder="이메일" autoCapitalize="none" keyboardType="email-address" autoComplete="email" style={styles.input} />
-            <TextInput testID="password-input" value={pw} onChangeText={setPw} placeholder="비밀번호 (6자 이상)" secureTextEntry autoComplete="password" style={styles.input} />
+            <TextInput testID="email-input" value={email} onChangeText={setEmail} placeholder="이메일" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => pwRef.current?.focus()} style={styles.input} />
+            <TextInput ref={pwRef} testID="password-input" value={pw} onChangeText={setPw} placeholder="비밀번호 (6자 이상)" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete={intent === 'up' ? 'new-password' : 'current-password'} textContentType={intent === 'up' ? 'newPassword' : 'password'} returnKeyType="done" onSubmitEditing={() => void onEmail('in')} style={styles.input} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}><Button label="로그인" onPress={() => onEmail('in')} disabled={emailBusy} testID="email-signin" /></View>
               <View style={{ flex: 1 }}><Button label="가입하기" tone="ghost" onPress={() => onEmail('up')} disabled={emailBusy} testID="email-signup" /></View>

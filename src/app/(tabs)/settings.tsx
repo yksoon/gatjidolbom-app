@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Keyboard, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { CopyButton } from '@/components/CopyButton';
@@ -24,6 +24,7 @@ function EditableName({ value, onSave, testID, big }: { value: string; onSave: (
   const [text, setText] = useState(value);
   const [err, setErr] = useState<string | null>(null);
   const save = async () => {
+    Keyboard.dismiss();
     const v = text.trim();
     if (!v) return setErr('이름을 적어 주세요.');
     if (v.length > NAME_MAX) return setErr(`${NAME_MAX}자 이내로 적어 주세요.`);

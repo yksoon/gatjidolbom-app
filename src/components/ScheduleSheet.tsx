@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BottomSheet, Button, Chip, Soft } from './ui';
 import { DOW_LABEL } from '@/domain/kst';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, type Category, type ScheduleItem, type ScheduleType } from '@/domain/types';
@@ -35,7 +35,11 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   const [err, setErr] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
 
+  const timeRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const dateRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
   const save = () => {
+    Keyboard.dismiss();
     if (!title.trim()) return setErr('일정 이름을 적어 주세요.');
     if (!TIME_RE.test(time)) return setErr('시각은 09:30 처럼 24시간 형식으로 적어 주세요.');
     if (type === 'recurring' && days.length === 0) return setErr('반복할 요일을 하나 이상 골라 주세요.');
@@ -47,7 +51,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
 
   return (
     <>
-      <TextInput testID="schedule-title" value={title} onChangeText={setTitle} placeholder="예) 저녁 이유식" placeholderTextColor={colors.textSoft} style={styles.input} />
+      <TextInput testID="schedule-title" value={title} onChangeText={setTitle} placeholder="예) 저녁 이유식" placeholderTextColor={colors.textSoft} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => timeRef.current?.focus()} style={styles.input} />
       <Soft>카테고리</Soft>
       <View style={styles.wrap}>{CATEGORIES.map((c) => <Chip key={c} label={`${CATEGORY_EMOJI[c]} ${CATEGORY_LABEL[c]}`} selected={category === c} onPress={() => setCategory(c)} />)}</View>
       {!editing ? (
@@ -60,7 +64,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
         </>
       ) : null}
       <Soft>시각 (HH:mm)</Soft>
-      <TextInput testID="schedule-time" value={time} onChangeText={setTime} style={styles.input} maxLength={5} />
+      <TextInput ref={timeRef} testID="schedule-time" value={time} onChangeText={setTime} style={styles.input} maxLength={5} keyboardType="numbers-and-punctuation" returnKeyType={type === 'one_off' ? 'next' : 'done'} blurOnSubmit={type !== 'one_off'} onSubmitEditing={() => (type === 'one_off' ? dateRef.current?.focus() : Keyboard.dismiss())} />
       {type === 'recurring' ? (
         <>
           <Soft>반복 요일</Soft>
@@ -71,7 +75,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
       ) : (
         <>
           <Soft>날짜 (YYYY-MM-DD)</Soft>
-          <TextInput testID="schedule-date" value={date} onChangeText={setDate} style={styles.input} maxLength={10} />
+          <TextInput ref={dateRef} testID="schedule-date" value={date} onChangeText={setDate} style={styles.input} maxLength={10} keyboardType="numbers-and-punctuation" returnKeyType="done" onSubmitEditing={save} />
         </>
       )}
       {err ? <Text style={{ color: colors.coralDark }}>{err}</Text> : null}

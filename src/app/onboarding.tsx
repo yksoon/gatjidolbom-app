@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Keyboard, StyleSheet, Text, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { CopyButton } from '@/components/CopyButton';
 import { Button, Card, H1, H2, Screen, Soft } from '@/components/ui';
@@ -22,8 +22,11 @@ export default function OnboardingScreen() {
   const [issued, setIssued] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const nameRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const joinNameRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const run = async (fn: () => Promise<void>) => {
+    Keyboard.dismiss();
     setBusy(true);
     setErr(null);
     try {
@@ -77,8 +80,8 @@ export default function OnboardingScreen() {
         <Card>
           <H2>우리 가족 공간 만들기</H2>
           <Soft>공간 이름과, 이 공간에서 나를 부를 호칭을 정해 주세요. 나중에 설정에서 바꿀 수 있어요.</Soft>
-          <TextInput testID="space-name-input" value={spaceName} onChangeText={setSpaceName} placeholder="공간 이름 (예: 우리 가족)" maxLength={20} style={styles.input} />
-          <TextInput testID="my-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 엄마)" maxLength={12} style={styles.input} />
+          <TextInput testID="space-name-input" value={spaceName} onChangeText={setSpaceName} placeholder="공간 이름 (예: 우리 가족)" maxLength={20} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => nameRef.current?.focus()} style={styles.input} />
+          <TextInput ref={nameRef} testID="my-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 엄마)" maxLength={12} returnKeyType="done" onSubmitEditing={() => void create()} style={styles.input} />
           <Button label={busy ? '만드는 중…' : '공간 만들기'} onPress={create} disabled={busy} testID="onb-create-submit" />
           <Button label="뒤로" tone="ghost" onPress={() => { setMode('choose'); setErr(null); }} />
         </Card>
@@ -88,8 +91,8 @@ export default function OnboardingScreen() {
         <Card>
           <H2>초대 코드로 합류하기</H2>
           <Soft>배우자의 설정 화면에 있는 초대 코드를 입력해 주세요. 대소문자·하이픈은 상관없어요.</Soft>
-          <TextInput testID="join-code-input" value={code} onChangeText={(t) => setCode(formatInviteCode(normalizeInviteCode(t).slice(0, 8)))} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect={false} style={[styles.input, styles.codeInput]} />
-          <TextInput testID="join-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 아빠)" maxLength={12} style={styles.input} />
+          <TextInput testID="join-code-input" value={code} onChangeText={(t) => setCode(formatInviteCode(normalizeInviteCode(t).slice(0, 8)))} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => joinNameRef.current?.focus()} style={[styles.input, styles.codeInput]} />
+          <TextInput ref={joinNameRef} testID="join-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 아빠)" maxLength={12} returnKeyType="done" onSubmitEditing={() => void join()} style={styles.input} />
           <Button label={busy ? '합류하는 중…' : '합류하기'} onPress={join} disabled={busy} testID="onb-join-submit" />
           <Button label="뒤로" tone="ghost" onPress={() => { setMode('choose'); setErr(null); }} />
         </Card>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, FadeIn } from './ui';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem } from '@/domain/types';
@@ -35,7 +35,7 @@ export function CheckinCard({ item, isNext, onCheck }: { item: ScheduleItem; isN
               accessibilityLabel={`${item.title} 체크인`}
               onPressIn={() => press(0.95)}
               onPressOut={() => press(1)}
-              onPress={() => { onCheck(note); setNote(''); setOpen(false); }}
+              onPress={() => { Keyboard.dismiss(); onCheck(note); setNote(''); setOpen(false); }}
               style={styles.checkBtn}
             >
               <Ionicons name="checkmark" size={20} color="#fff" />
@@ -43,7 +43,7 @@ export function CheckinCard({ item, isNext, onCheck }: { item: ScheduleItem; isN
             </Pressable>
           </Animated.View>
         </View>
-        {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder="한 줄 메모 (선택)" placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} /> : null}
+        {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder="한 줄 메모 (선택)" placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} /> : null}
       </View>
     </FadeIn>
   );

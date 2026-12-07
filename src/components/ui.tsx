@@ -1,25 +1,38 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, shadow, touch } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
+/**
+ * 키보드 회피 방식.
+ * - iOS: ScrollView.automaticallyAdjustKeyboardInsets 가 인셋과 포커스 스크롤을 처리하므로 KAV 는 끈다(중복 방지).
+ * - Android(Edge-to-Edge): adjustResize 가 동작하지 않으므로 KAV padding 으로 키보드 높이만큼 비운다.
+ * - 웹: 브라우저가 처리한다.
+ */
+export const screenAvoidProps = { enabled: Platform.OS === 'android', behavior: 'padding' as const };
+
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
 export function Screen({ children, header, scroll = true }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} {...screenAvoidProps}>
       {header}
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+        >
           {children}
         </ScrollView>
       ) : (
         <View style={styles.content}>{children}</View>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -126,16 +139,18 @@ export function BottomSheet({ visible, onClose, children, testID, title }: { vis
   }, [visible, v]);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="닫기">
+      <Pressable style={styles.backdropFill} onPress={onClose} accessibilityLabel="닫기">
+        <KeyboardAvoidingView style={styles.backdrop} behavior="padding" enabled={Platform.OS !== 'web'} pointerEvents="box-none">
         <Animated.View style={[styles.sheetWrap, { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }]}>
           <Pressable testID={testID} onPress={() => {}} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
             <View style={styles.handle} />
             {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }} style={{ maxHeight: 560 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 8 }} style={{ maxHeight: 560 }}>
               {children}
             </ScrollView>
           </Pressable>
         </Animated.View>
+        </KeyboardAvoidingView>
       </Pressable>
     </Modal>
   );
@@ -155,9 +170,10 @@ const styles = StyleSheet.create({
   btn: { flexDirection: 'row', gap: 6, minHeight: touch.comfy, paddingHorizontal: 18, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   btnText: { fontSize: 15, fontWeight: '700' },
   iconBtn: { width: touch.min, height: touch.min, borderRadius: touch.min / 2, alignItems: 'center', justifyContent: 'center' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(58,54,48,0.45)', justifyContent: 'flex-end', alignItems: 'center' },
-  sheetWrap: { width: '100%', maxWidth: 560 },
-  sheet: { backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, gap: 8, borderTopLeftRadius: 26, borderTopRightRadius: 26, width: '100%' },
+  backdropFill: { flex: 1, backgroundColor: 'rgba(58,54,48,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
+  sheetWrap: { width: '100%', maxWidth: 560, flexShrink: 1 },
+  sheet: { backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, gap: 8, borderTopLeftRadius: 26, borderTopRightRadius: 26, width: '100%', flexShrink: 1 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: 6 },
   sheetTitle: { fontSize: 18, fontWeight: '800', color: colors.text, marginBottom: 4 },
 });
