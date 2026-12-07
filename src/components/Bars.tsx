@@ -2,7 +2,8 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/theme';
 
-export const MEMBER_COLORS = [colors.sage, colors.coral, '#E8C26B', '#8DB4D6'];
+/** 구성원 고정 순서 색: 첫 번째=파스텔 코랄, 두 번째=파스텔 블루 (승패 뉘앙스 없는 중립 파스텔) */
+export const MEMBER_COLORS = [colors.pastelA, colors.pastelB, '#E8C26B', '#9DBFA8'];
 
 /** 구성원별 분담을 한 줄로 쌓아 보여 주는 바. 순위 정렬 없이 구성원 고정 순서. */
 export function SplitBar({ parts, height = 14 }: { parts: { id: string; percent: number }[]; height?: number }) {
@@ -10,6 +11,29 @@ export function SplitBar({ parts, height = 14 }: { parts: { id: string; percent:
   return (
     <View style={[styles.track, { height }]}>
       {empty ? null : parts.map((p, i) => (p.percent > 0 ? <View key={p.id} style={{ flex: p.percent, backgroundColor: MEMBER_COLORS[i % MEMBER_COLORS.length] }} /> : null))}
+    </View>
+  );
+}
+
+/** 통합 밸런스 게이지: 좌(첫 구성원) % ↔ 우(둘째 구성원) %. 굵고 선명한 파스텔 바. */
+export function BalanceGauge({ parts, empty }: { parts: { id: string; name: string; percent: number }[]; empty?: boolean }) {
+  return (
+    <View style={{ gap: 8 }} testID="balance-gauge">
+      <View style={styles.names}>
+        {parts.map((p, i) => (
+          <View key={p.id} style={styles.nameItem}>
+            <View style={[styles.dot, { backgroundColor: MEMBER_COLORS[i % MEMBER_COLORS.length] }]} />
+            <Text style={styles.name}>{p.name}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={styles.gauge}>
+        {empty ? <View style={{ flex: 1, backgroundColor: colors.sand }} /> : parts.map((p, i) => (p.percent > 0 ? (
+          <View key={p.id} style={{ flex: p.percent, backgroundColor: MEMBER_COLORS[i % MEMBER_COLORS.length], justifyContent: 'center', alignItems: 'center' }}>
+            {p.percent >= 14 ? <Text style={styles.pct}>{p.percent}%</Text> : null}
+          </View>
+        ) : null))}
+      </View>
     </View>
   );
 }
@@ -29,6 +53,11 @@ export function Legend({ items }: { items: { name: string; percent: number }[] }
 
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', borderRadius: 999, overflow: 'hidden', backgroundColor: colors.sand },
+  gauge: { flexDirection: 'row', height: 36, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.sand },
+  pct: { fontSize: 15, fontWeight: '800', color: '#3A3630' },
+  names: { flexDirection: 'row', justifyContent: 'space-between' },
+  nameItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { fontSize: 15, fontWeight: '800', color: colors.text },
   legend: { flexDirection: 'row', gap: 14, flexWrap: 'wrap' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 5 },
