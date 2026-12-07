@@ -1,6 +1,6 @@
 /**
  * 색상 팔레트. 라이트·다크는 반드시 같은 키를 가진다(테스트로 검증).
- * 다크 원칙: 차갑지 않게 - 따뜻한 차콜/브라운 바탕 + 크림 글자 + 밝힌 세이지/산호. 순수 검정·순수 흰색 금지.
+ * 다크 원칙: 표면 단계(bg<card<cardWarm)를 분명히, 허니 액센트·세이지 완료 틴트로 색감을 살린다. 차갑지 않게 - 따뜻한 차콜/브라운 바탕 + 크림 글자 + 밝힌 세이지/산호. 순수 검정·순수 흰색 금지.
  * on* 토큰은 해당 색(primary/coral/coralDark) 위에 올리는 글자·아이콘 색.
  */
 export interface Palette {
@@ -33,6 +33,17 @@ export interface Palette {
   pastelD: string;
   /** 파스텔 게이지 위 글자 */
   onPastel: string;
+  /** 완료 카드 테두리(sageSoft 위) */
+  sageLine: string;
+  /** 축하·하이라이트용 허니/앰버 */
+  accent: string;
+  accentSoft: string;
+  /** accentSoft 위 테두리 */
+  accentLine: string;
+  /** accent 위 글자·아이콘 */
+  onAccent: string;
+  /** accentSoft 위 글자 */
+  accentText: string;
   /** 바텀시트·모달 뒤 어둡게 깔리는 막 */
   scrim: string;
 }
@@ -43,7 +54,7 @@ export const lightColors: Palette = {
   cardWarm: '#FFF4E8',
   border: '#EADFCE',
   text: '#3A3630',
-  textSoft: '#7A7367',
+  textSoft: '#746D61',
   warmGray: '#A39A8C',
   sage: '#7FA48A',
   sageDark: '#4F7A5F',
@@ -61,32 +72,44 @@ export const lightColors: Palette = {
   pastelC: '#E8C26B',
   pastelD: '#9DBFA8',
   onPastel: '#3A3630',
+  sageLine: '#C5D6BF',
+  accent: '#E0A33A',
+  accentSoft: '#FFF0D0',
+  accentLine: '#EBCB8E',
+  onAccent: '#3A2A08',
+  accentText: '#855608',
   scrim: 'rgba(58,54,48,0.45)',
 };
 
 export const darkColors: Palette = {
-  bg: '#1C1814',
-  card: '#26211C',
-  cardWarm: '#2E2721',
-  border: '#3A322A',
-  text: '#F3EADF',
-  textSoft: '#C4B8A8',
-  warmGray: '#9A8F80',
-  sage: '#8DBFA2',
-  sageDark: '#A9D1B8',
-  sageSoft: '#2F3A31',
-  primary: '#8DBFA2',
-  primaryPress: '#79AB8E',
-  onPrimary: '#16241C',
-  coral: '#E9876F',
-  coralDark: '#F2A08C',
-  coralSoft: '#3D2A25',
+  bg: '#17130F',
+  card: '#2A231D',
+  cardWarm: '#352C24',
+  border: '#4B3F33',
+  text: '#F5ECE0',
+  textSoft: '#CDBFAE',
+  warmGray: '#A89C8C',
+  sage: '#93C9A8',
+  sageDark: '#A9DABD',
+  sageSoft: '#26382D',
+  primary: '#93C9A8',
+  primaryPress: '#7FB794',
+  onPrimary: '#14231A',
+  coral: '#F08A70',
+  coralDark: '#F5A08A',
+  coralSoft: '#432823',
   onCoral: '#2A1511',
-  sand: '#332B23',
-  pastelA: '#D9988B',
-  pastelB: '#7FA6C0',
-  pastelC: '#C9A35A',
-  pastelD: '#7FA38C',
+  sand: '#3A3128',
+  pastelA: '#E8998A',
+  pastelB: '#76AAD2',
+  pastelC: '#DBB056',
+  pastelD: '#86B898',
   onPastel: '#241410',
+  sageLine: '#3F5C49',
+  accent: '#E8B86A',
+  accentSoft: '#3A2D1A',
+  accentLine: '#6B5530',
+  onAccent: '#2A1C08',
+  accentText: '#F0C987',
   scrim: 'rgba(12,9,6,0.66)',
 };

@@ -21,8 +21,8 @@ export function CheckinCard({ item, isNext, onCheck }: { item: ScheduleItem; isN
           <View style={{ flex: 1, gap: 4 }}>
             <View style={styles.meta}>
               <Text style={[styles.time, isNext && { color: colors.primary }]}>{item.scheduled_time}</Text>
-              {isNext ? <Badge tone="solid" label="다음 순서" icon="flag" /> : null}
-              <Badge label={`${CATEGORY_EMOJI[item.category]} ${CATEGORY_LABEL[item.category]}`} tone="sand" />
+              {isNext ? <Badge tone="accent" label="다음 순서" icon="flag" /> : null}
+              <Badge label={`${CATEGORY_EMOJI[item.category]} ${CATEGORY_LABEL[item.category]}`} tone="honey" />
             </View>
             <Text style={styles.title}>{item.title}</Text>
             <Pressable testID={`memo-toggle-${item.id}`} accessibilityRole="button" onPress={() => setOpen((o) => !o)} style={styles.memoLink} hitSlop={6}>

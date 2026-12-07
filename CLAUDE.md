@@ -31,7 +31,8 @@
 ## 테마 (라이트/다크)
 - **색·그림자·키보드 모양은 반드시 `useTheme()` 토큰으로만 쓴다. 하드코딩(#fff, 'white', rgba 등) 금지.** 스타일은 모듈 최상위 `makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create(...)` + 컴포넌트에서 `useThemedStyles(makeStyles)`. 예외는 브랜드 색 고정물(`ProviderIcon`/`auth/providers`의 로그인 버튼, `BrandMark`)뿐이다(Apple 버튼은 다크에서 흰 배경 허용: `providerBrandFor`).
 - 팔레트는 `src/theme/palettes.ts`(light/dark는 같은 키, 테스트로 검증). 새 색이 필요하면 두 팔레트에 함께 추가한다. 버튼 위 글자는 `onPrimary`/`onCoral`/`onPastel`, 막은 `scrim`.
-- 다크 원칙: 따뜻한 차콜·브라운 바탕(#1C1814 계열) + 크림 글자, 밝힌 세이지(primary)·산호. **차가운 회색·남색 금지, 순수 검정/흰색 금지.** 본문·버튼 글자 대비 4.5:1 이상(`theme.test.tsx`가 계산). 그림자는 다크에서 없애고 테두리(border)로 경계를 만든다.
+- 다크 원칙: 따뜻한 차콜·브라운 바탕(#17130F 계열) + 크림 글자, 밝힌 세이지(primary)·산호. **차가운 회색·남색 금지, 순수 검정/흰색 금지.** 본문·버튼 글자 대비 4.5:1 이상(`theme.test.tsx`가 계산). 그림자는 다크에서 없애고 테두리(border)로 경계를 만든다.
+- 다크 색감(빌드 12~): ① 표면 단계 bg(#17130F) < card(#2A231D) < cardWarm(#352C24), 탭바=card+상단 border. ② 축하·하이라이트·카테고리 칩·'다음 순서'는 허니 `accent/accentSoft/accentLine/onAccent/accentText`(라이트에도 대응값 있음). ③ 완료 상태는 선명한 세이지 틴트 `sageSoft` + `sageLine` 테두리, 체크 원은 primary. 구성원 토글 선택색은 pastel(구성원 색).
 - 선택: 설정 탭 `ThemeCard`(시스템/라이트/다크), 기기 AsyncStorage `gatjidolbom.theme.v1`에만 저장(서버 저장 없음). 상태바는 글자색(style)만 테마에 맞추고 배경은 강제하지 않는다(Edge-to-Edge). BootSplash는 네이티브 스플래시(크림)에서 시작해 저장된 테마가 다크면 배경을 부드럽게 전환한다.
 - app.json `userInterfaceStyle`은 `automatic`(빌드 11부터 시스템 연동). 네이티브에서도 '시스템' 선택지가 보이고, 저장값이 없으면 '시스템'이다. 기본값은 저장하지 않고 사용자가 명시적으로 고른 값만 `gatjidolbom.theme.v1`에 저장한다. 상태바·키보드·BootSplash는 `useTheme()`(useColorScheme 반영)을 따른다.
 

@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, H2, Screen, Soft } from '@/components/ui';
+import { H2, Screen, Soft } from '@/components/ui';
 import { CheckinCard } from '@/components/CheckinCard';
+import { memberColors } from '@/components/Bars';
 import { DoneCard } from '@/components/DoneCard';
 import { PushPromptCard } from '@/components/PushPromptCard';
 import { QuickLogSheet } from '@/components/QuickLogSheet';
@@ -69,11 +70,12 @@ export default function TodayScreen() {
           <Text style={styles.progress} testID="progress-label">오늘 {rate.done}/{rate.total} · {rate.percent}%</Text>
         </View>
         <View style={styles.segment} accessibilityRole="radiogroup">
-          {members.filter((m) => m.role === 'parent').map((m) => {
+          {members.filter((m) => m.role === 'parent').map((m, i) => {
             const on = m.user_id === currentUserId;
+            const tint = memberColors(colors)[i % 4];
             return (
-              <Pressable key={m.user_id} testID={`switch-${m.user_id}`} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => switchUser(m.user_id)} hitSlop={{ top: 4, bottom: 4 }} style={[styles.seg, on && styles.segOn]}>
-                <Text style={[styles.segText, on && { color: colors.onPrimary }]}>{m.display_name}</Text>
+              <Pressable key={m.user_id} testID={`switch-${m.user_id}`} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => switchUser(m.user_id)} hitSlop={{ top: 4, bottom: 4 }} style={[styles.seg, on && { backgroundColor: tint }]}>
+                <Text style={[styles.segText, on && { color: colors.onPastel }]}>{m.display_name}</Text>
               </Pressable>
             );
           })}
@@ -90,12 +92,10 @@ export default function TodayScreen() {
         </Pressable>
       </View>
       {view.pending.length === 0 ? (
-        <Card warm>
-          <View style={styles.emptyRow}>
-            <Ionicons name="leaf" size={22} color={colors.primary} />
-            <Text style={styles.emptyText}>{rate.total === 0 ? '오늘은 쉬어가는 날이에요' : '오늘 챙길 돌봄을 모두 함께 해냈어요'}</Text>
-          </View>
-        </Card>
+        <View style={styles.celebrate} testID="celebrate-banner">
+          <Ionicons name={rate.total === 0 ? 'leaf' : 'sparkles'} size={22} color={colors.accent} />
+          <Text style={styles.emptyText}>{rate.total === 0 ? '오늘은 쉬어가는 날이에요' : '오늘 챙길 돌봄을 모두 함께 해냈어요'}</Text>
+        </View>
       ) : null}
       {view.pending.map((it) => (
         <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} onCheck={(note) => { smooth(); void checkIn(it.id, note); }} />
@@ -130,12 +130,11 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   progress: { fontSize: 12, color: colors.textSoft, fontWeight: '600' },
   segment: { flexDirection: 'row', backgroundColor: colors.sand, borderRadius: radius.pill, padding: 3 },
   seg: { minHeight: 38, minWidth: 52, paddingHorizontal: 12, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: colors.primary },
   segText: { fontSize: 14, fontWeight: '700', color: colors.textSoft },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
-  quickBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: touch.min, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.sageSoft },
+  quickBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: touch.min, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.sageSoft, borderWidth: 1, borderColor: colors.sageLine },
   quickText: { color: colors.primary, fontWeight: '800', fontSize: 14 },
-  emptyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  celebrate: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16, borderRadius: radius.lg, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentLine },
   emptyText: { fontSize: 15, fontWeight: '700', color: colors.text },
   moreBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: touch.min },
   moreText: { color: colors.primary, fontWeight: '700', fontSize: 14 },

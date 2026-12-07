@@ -27,7 +27,7 @@ export function ScheduleRow({ item: it, onEdit, onToggle }: { item: ScheduleItem
             <Text style={styles.time}>{it.scheduled_time}</Text>
             <Text style={styles.title}>{it.title}</Text>
             <View style={styles.badges}>
-              <Badge tone="sand" label={`${CATEGORY_EMOJI[it.category]} ${CATEGORY_LABEL[it.category]}`} />
+              <Badge tone="honey" label={`${CATEGORY_EMOJI[it.category]} ${CATEGORY_LABEL[it.category]}`} />
               {it.schedule_type === 'recurring'
                 ? <Badge tone="sage" icon="repeat" label={formatRecurrence(it.recurrence_days)} />
                 : <Badge tone="coral" icon="flag" label={`단발 · ${(it.scheduled_date ?? '').slice(5).replace('-', '/')}`} />}

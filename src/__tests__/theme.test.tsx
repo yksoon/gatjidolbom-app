@@ -4,7 +4,7 @@ import * as RN from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { ThemeCard } from '@/components/ThemeCard';
-import { THEME_KEY, contrastRatio, darkColors, lightColors, parseThemeMode, resolveScheme, useTheme, useThemeStore } from '@/theme';
+import { THEME_KEY, contrastRatio, luminance, darkColors, lightColors, parseThemeMode, resolveScheme, useTheme, useThemeStore } from '@/theme';
 
 function Probe() {
   const t = useTheme();
@@ -41,10 +41,36 @@ describe('팔레트', () => {
     ['다크 배지 coral', darkColors.coralDark, darkColors.coralSoft],
     ['다크 비활성 아이콘/카드', darkColors.warmGray, darkColors.bg],
     ['다크 게이지 글자', darkColors.onPastel, darkColors.pastelA],
+    ['다크 본문/cardWarm', darkColors.text, darkColors.cardWarm],
+    ['다크 보조글자/cardWarm', darkColors.textSoft, darkColors.cardWarm],
+    ['다크 본문/완료 틴트', darkColors.text, darkColors.sageSoft],
+    ['다크 보조글자/완료 틴트', darkColors.textSoft, darkColors.sageSoft],
+    ['다크 primary/완료 틴트(빠른 기록)', darkColors.primary, darkColors.sageSoft],
+    ['다크 본문/축하 배너', darkColors.text, darkColors.accentSoft],
+    ['다크 accentText/accentSoft', darkColors.accentText, darkColors.accentSoft],
+    ['다크 accent 배지 글자', darkColors.onAccent, darkColors.accent],
+    ['다크 구성원 토글 A', darkColors.onPastel, darkColors.pastelA],
+    ['다크 구성원 토글 B', darkColors.onPastel, darkColors.pastelB],
+    ['다크 구성원 토글 C', darkColors.onPastel, darkColors.pastelC],
+    ['다크 구성원 토글 D', darkColors.onPastel, darkColors.pastelD],
+    ['다크 비선택 토글 글자/sand', darkColors.textSoft, darkColors.sand],
+    ['다크 탭 비활성/card', darkColors.warmGray, darkColors.card],
     ['라이트 본문/배경', lightColors.text, lightColors.bg],
+    ['라이트 보조글자/배경', lightColors.textSoft, lightColors.bg],
+    ['라이트 보조글자/카드', lightColors.textSoft, lightColors.card],
+    ['라이트 accentText/accentSoft', lightColors.accentText, lightColors.accentSoft],
+    ['라이트 accent 배지 글자', lightColors.onAccent, lightColors.accent],
     ['라이트 버튼 글자/primary', lightColors.onPrimary, lightColors.primary],
   ])('대비 4.5:1 이상 - %s', (_n, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('다크 표면은 bg < card < cardWarm 순으로 밝아진다', () => {
+    const l = (h: string) => luminance(h);
+    expect(l(darkColors.bg)).toBeLessThan(l(darkColors.card));
+    expect(l(darkColors.card)).toBeLessThan(l(darkColors.cardWarm));
+  });
+  it('라이트도 순수 검정을 쓰지 않는다(새 토큰 포함)', () => {
+    for (const v of Object.values(lightColors)) expect(v.toUpperCase()).not.toBe('#000000');
   });
   it('대비 함수 기준값', () => {
     expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 0);

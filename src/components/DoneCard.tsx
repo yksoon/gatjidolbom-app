@@ -18,7 +18,7 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
   return (
     <View style={styles.card} testID={`log-${log.id}`}>
       <View style={styles.row}>
-        <Ionicons name="checkmark-circle" size={24} color={colors.sage} />
+        <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.sub}>{who} · {timeLabel(new Date(log.checked_at))} 완료{log.note && log.schedule_item_id ? ` · “${log.note}”` : ''}</Text>
@@ -50,7 +50,7 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
 }
 
 const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
-  card: { backgroundColor: colors.sageSoft, borderRadius: radius.md, padding: 12, gap: 8 },
+  card: { backgroundColor: colors.sageSoft, borderWidth: 1, borderColor: colors.sageLine, borderRadius: radius.md, padding: 12, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
   sub: { fontSize: 12, color: colors.textSoft },
