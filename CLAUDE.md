@@ -15,7 +15,8 @@
 앱 `같이돌봄` · `com.yksoon.gatjidolbom` · 위젯 `com.yksoon.gatjidolbom.widget` · App Group `group.com.yksoon.gatjidolbom` · Team `JJ2PDB3Q6S`
 
 ## UX 규칙
-- 체크인 버튼 주변에는 광고 금지 (오늘 탭에 광고 없음). 배너는 기여도 탭 최하단 1개, free만.
+- 모든 메인 탭(오늘·캘린더·돌봄 흐름·설정) 최하단(탭바 바로 위)에 배너 1개, free만. 체크인 버튼과 인접 금지: `Screen banner`가 스크롤 영역 밖에 두고(구분선+여백, 스크롤 콘텐츠 하단 여백 56) 로드 전/실패/키보드 표시 땐 높이 0. 로그인·웰컴·온보딩·바텀시트에는 넣지 않는다. 웹은 숨김. 네이티브 `BannerAdSlot.native.tsx` / 웹 `BannerAdSlot.tsx`.
+- 광고 설정은 `src/config/ads.ts`(배너 unit ID 실제값 기본 고정, EXPO_PUBLIC_ADMOB_BANNER_IOS/ANDROID로 덮어쓰기 가능, __DEV__/Jest는 항상 Google 테스트 ID) + app.json 플러그인 옵션(실제 App ID). `requestNonPersonalizedAdsOnly: true`, SKAdNetworkItems는 Google 권장 50개 전체(app.json).
 - 기여도는 승패 점수판 아님: 순위/우승/경쟁 표현 금지. 분담 비율·시간대·카테고리·합의 가중치·리액션.
 - 플랜 판정은 `src/utils/plan.ts` 한 곳.
 - ATT 미사용: NSUserTrackingUsageDescription 금지. Edge-to-Edge: StatusBar/NavigationBar 색 강제 금지.
@@ -48,7 +49,7 @@
 - 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
 
 ## 인프라 (비밀값은 적지 않는다 — 위치·이름만)
-- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0006 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별, 0006 = keepalive_ping — 2026-12-07 SQL Editor로 수동 적용, CLI 이력(schema_migrations) 미확인이라 `db push` 전 `migration list` 확인 필수). seed.sql은 원격 미적용(로컬 전용).
+- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0006 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별, 0006 = keepalive_ping — 2026-12-07 SQL Editor로 수동 적용, CLI 이력(schema_migrations) 미확인이라 `db push` 전 `migration list` 확인 필수). seed.sql은 원격 미적용(로컬 전용). 0007(푸시)도 Management API로 적용(상세는 아래 푸시 알림 섹션).
 - Edge Function `naver-auth`·`kakao-auth` 둘 다 배포됨. 공용 로직 `_shared/session.ts`: `admin.createUser(email_confirm: true)` → (이미 있으면 `isEmailExistsError`로 통과) → `generateLink(magiclink)` → `verifyOtp`로 세션 발급. createUser를 먼저 하지 않으면 첫 로그인 때 미확인 사용자가 생겨 "세션을 만들지 못했어요"가 난다.
 - **두 함수 모두 `verify_jwt = false`** (`supabase/config.toml`). naver-auth는 네이버 302 리다이렉트라 Authorization 헤더가 없고, kakao-auth는 새 Publishable 키(`sb_publishable_`)가 JWT가 아니라 게이트웨이 검증을 통과 못 함. 대신 함수 내부 검증: 네이버는 state(CSRF 난수 n)·redirect 허용목록(`isAllowedRedirect`: 앱 스킴 `gatjidolbom://auth/callback`, 사설망/Tailscale http, `APP_REDIRECT_ORIGINS`), 카카오는 `access_token_info`로 app_id 1682834 확인.
 - 배포 명령: `npx supabase functions deploy <name> --no-verify-jwt --use-api --yes` (원격 변경은 사용자 승인 후).
@@ -74,8 +75,11 @@
 - eas.json production `credentialsSource: local` — 루트 `credentials.json`·`gdb-dist.p12`·`gdb.mobileprovision` (gitignore). 배포 인증서 HFR9T786N6 (약 1년 후 갱신). 백업: `/root/.persist/secrets/gatjidolbom-ios-cert/`.
 - 프로비저닝 프로필은 capability 변경 시 INVALID → ASC API로 재생성·교체.
 - ASC API 키 Key ID `6WMS7RQ29P` (Issuer·.p8는 `/root/.persist/secrets/`, 커밋 금지). ascAppId `6843891942`, TestFlight 내부 그룹 'Team (Expo)'.
-- 내부 테스터: 아내 계정 초대(역할 MARKETING, 같이돌봄만 접근). 초대 수락 후 'Team (Expo)' 그룹 추가 필요(그룹은 hasAccessToAllBuilds=true).
+- 내부 테스터: 아내 계정(역할 MARKETING, 같이돌봄만 접근) — 'Team (Expo)' 그룹 추가 완료(2026-12-07, 그룹은 hasAccessToAllBuilds=true).
+- ASC API Issuer ID는 /root/.persist/secrets/asc-api-6WMS7RQ29P.issuer 에 있다(값은 적지 않는다).
 - App Group은 Apple 미등록 → entitlements 보류 (위젯 도입 시 등록).
+- (2026-12-07) App ID `com.yksoon.gatjidolbom`(ASC id Y2RF67HTYY)에 Push Notifications capability 활성화(ASC API). 프로비저닝 프로필 재생성: 새 App Store 프로필 `gatjidolbom-push-20261207`(ID 8XC6UXAJJ3, 만료 2027-12-07, 인증서 HFR9T786N6)로 루트 `gdb.mobileprovision` 교체, `aps-environment`=production. 이전 파일은 `/root/.persist/secrets/gatjidolbom-ios-cert/gdb.mobileprovision.bak-20261207` 백업, INVALID 이던 옛 프로필 X4JSQPM227 은 ASC 에서 삭제. `credentialsSource: local` 유지.
+- APNs 키 Key ID `4GGQ9YGX68`(Team JJ2PDB3Q6S, Sandbox & Production, Team Scoped), 파일 `/root/.persist/secrets/AuthKey_4GGQ9YGX68.p8`(커밋 금지).
 
 ## OTA 업데이트 (expo-updates)
 - app.json: `runtimeVersion: {policy: "fingerprint"}`, `updates.url`(프로젝트 34647621-...). 네이티브 변경(패키지·플러그인·app.json 네이티브 필드)이 있으면 fingerprint가 바뀌어 새 런타임이 되므로, 호환되지 않는 빌드에 OTA가 내려가지 않는다.
@@ -83,7 +87,8 @@
 - JS·에셋만 변경 → OTA: `eas update --channel production --environment production --message "<한글 요약>" --non-interactive` (eas update는 --non-interactive와 --environment 필수).
 - **배포 후 push (사용자 지시):** OTA·빌드를 배포(사용자 요청 시)한 뒤에는 이어서 관련 커밋을 `git push origin main` 한다. 순서: 검증 통과 → 커밋 → 배포 → push. 배포를 하지 않은 작업은 기존대로 로컬 커밋까지만.
 - 네이티브 변경 → 새 빌드(`eas build`) 후 제출. 새 빌드가 새 런타임이 된다.
-- 현재 런타임: iOS TestFlight 빌드 9 = `4600fe7f6962…`(production 채널). Android APK는 preview 채널이라 production OTA를 받지 않는다(Android production 런타임 `25f7a3a460ff…`).
+- **TestFlight 빌드 10 (2026-12-07)**: 빌드 ID `8dba31f8-9ff8-4eab-a2fa-4fca992f2ea3`, 런타임 `df12fa2dc64365b3160accffbaef3067ad1f817e`, 브랜치 feature/push-ads(푸시·전 탭 배너·AdMob 실제 ID·SKAdNetwork 50개·APNs 프로필), 'Team (Expo)' IN_BETA_TESTING. 빌드 10 런타임 = df12fa2d…, OTA는 feature/push-ads → (merge 후) main 기준. 제출은 eas.json submit 에 ascApiKeyPath/Id/IssuerId 를 임시로 넣고 실행한 뒤 git checkout 으로 되돌림(non-interactive 는 ASC 키 설정 불가).
+- 현재 런타임: iOS TestFlight **빌드 10 = `df12fa2dc643…`**(production 채널, 2026-12-07, 푸시·광고 포함 — main 기준 OTA는 이 런타임으로 간다). 이전 빌드 9 = `4600fe7f6962…`(더 이상 OTA 대상 아님). Android APK는 preview 채널이라 production OTA를 받지 않는다(Android production 런타임 `25f7a3a460ff…`).
 - 최근 OTA(2026-12-07, production): 백그라운드 15초 후 Realtime 해제·복귀 재구독 — iOS 그룹 `a2e96c66-b0f8-414c-80f7-40c467ab816d`(런타임 4600fe7f…), Android 그룹 `afdc428e-14f4-43ea-80d8-f3eec15555a3`(런타임 25f7a3a4…). 직전 OTA(2026-12-07): 감성 스플래시·웰컴, 로그인 개편(데모 제거), 삭제 계정 잔여 세션 정리 — iOS 그룹 `c621ec65-d03a-4afe-b8d1-290bbc371c13`. 실기기 확인 대기.
 - 앱은 시작 시 확인(ON_LOAD)하고 다음 실행에 적용. 설정 탭에 채널·런타임·업데이트 ID와 '업데이트 확인' 버튼(릴리스 네이티브에서만 표시, 웹·개발 숨김). 로직은 `src/utils/ota.ts`.
 
@@ -101,7 +106,10 @@
 - 비밀값 재발급(대화 기록 노출): Supabase secret key·DB 비밀번호·sbp_ 토큰, 카카오/네이버 Client Secret → 재등록.
 - Supabase 커스텀 SMTP (기본 메일 시간당 2통 제한).
 - 결제(구독)·서버 검증 후 `plan_tier` 컬럼 권한 회수.
-- AdMob SDK 실연동, 푸시 알림, 위젯(App Group 등록).
+- **[완료] AdMob 실제 ID 교체**: 실제 App ID는 app.json `react-native-google-mobile-ads` 플러그인 `iosAppId`/`androidAppId`, 실제 배너 unit ID는 `src/config/ads.ts`의 `PROD_BANNER_UNIT_ID`(EAS env 미사용, 공개값). `__DEV__`·Jest에서는 항상 Google 테스트 unit ID, 실제 광고는 release 빌드에서만 요청.
+- **[완료] SKAdNetwork 전체 목록 확장**: app.json `react-native-google-mobile-ads` 플러그인 `skAdNetworkItems`에 Google AdMob iOS 문서(developers.google.com/admob/ios/quick-start, 'Update your Info.plist')의 권장 목록 50개(중복 없음, 소문자 `xxxx.skadnetwork`)를 넣음 (2026-12-07).
+- 위젯(App Group 등록).
+- [완료 2026-12-07] 푸시 알림·전 탭 배너: 서버 반영, 빌드 10 TestFlight, 실기기 알림 확인 후 `feature/push-ads` → main 병합. 아래 '푸시 알림' 참고.
 
 ## graphify
 
@@ -120,3 +128,12 @@ Rules:
 - 그래프 빌드는 AST 전용 `graphify update .`(로컬, LLM·외부 API 없음). 문서까지 의미 추출은 Claude Code에서 `/graphify .`.
 - `graphify-out/`은 커밋하지 않는다(`.git/info/exclude`). 루트 `.gitignore`·`package.json`은 fingerprint 소스라 건드리지 않는다.
 - git 훅(post-commit/checkout/merge/rewrite)이 커밋 후 백그라운드로 그래프를 갱신한다(로그 `/root/.cache/graphify-rebuild.log`). Claude Code 훅은 `.claude/settings.json`의 PreToolUse(검색·읽기 전 그래프 안내).
+
+## 푸시 알림 (feature/push-ads, 원격 적용 완료 2026-12-07)
+- APNs 키 4GGQ9YGX68 을 EAS(Expo 푸시 서비스)에 등록 완료(2026-12-07, EAS GraphQL API로 applePushKey 생성 후 @yksoon/gatjidolbom 의 iOS 앱 자격증명 `com.yksoon.gatjidolbom`에 연결). Push capability·프로필 재생성 내용은 'iOS 빌드·배포' 참고. 빌드 10 은 새 프로필로 서명된다.
+- 클라이언트: `src/native/push(.native).ts`(expo-notifications, 웹은 스텁) · `src/store/usePush.ts`(권한·토큰·설정) · `src/lib/pushRegistry.ts`(RPC/RLS) · 오늘 탭 `PushPromptCard`(공간 생성·참여 후 설명 카드, 시스템 팝업은 '알림 켜기' 때만) · 설정 탭 `NotificationSettingsCard`(일정/체크인 따로 on/off, 정시|10분 전, 거부 시 기기 설정 안내). 로그아웃·탈퇴 전 `usePush.unregister()`로 토큰 삭제.
+- DB `0007_push_notifications.sql`: `push_tokens`(등록은 `register_push_token` RPC, 본인 select/delete만), `notification_prefs`(본인 all), `notification_log`(service role 전용, unique(schedule_item_id,user_id,occurrence_date,kind)). 모두 auth.users cascade → `delete_my_account` 정합. 원격 전용 `supabase/remote/0007_cron.sql`(pg_cron 매분 + checkin_logs INSERT 트리거, Vault `notify_cron_secret`·`notify_functions_url`).
+- Edge Functions `schedule-notify`·`checkin-notify`: `verify_jwt=false`, `x-notify-secret` == 함수 secret `NOTIFY_CRON_SECRET`. 순수 로직 `supabase/functions/_shared/notifyLogic.ts`(Jest 테스트 `notifyLogic.test.ts`). service role 은 Edge 기본 env만 사용.
+- 일정 알림은 같은 공간 멤버 전원(사용자별 lead 0|10), 체크인 알림은 체크인한 본인 제외. 기준 시간대 Asia/Seoul. 기존 `space_members.push_token` 컬럼은 미사용(레거시).
+- **원격 적용 현황(2026-12-07):** 0007 은 Management API(`POST /v1/projects/{ref}/database/query`)로 적용했다. 원격에 `supabase_migrations.schema_migrations` 가 없어 CLI 이력은 미기록이므로 `db push` 는 쓰지 않는다. 테이블 3개 RLS on, RPC `register_push_token` 확인. 함수 `schedule-notify`·`checkin-notify` 배포 완료. 확장 pg_cron·pg_net·supabase_vault 활성, Vault `notify_cron_secret`·`notify_functions_url` 등록, `supabase/remote/0007_cron.sql` 실행(cron `schedule-notify` 매분 + `notify_checkin_after_insert` 트리거; 트리거 함수는 예외를 삼켜 체크인 INSERT 를 막지 않음). 잘못된 시크릿 401·올바른 시크릿 200 확인, cron 실행 succeeded.
+- **비밀값 위치(값은 적지 않음):** 공유 시크릿 `/root/.persist/secrets/gatjidolbom-notify-cron-secret`(600, 함수 secret `NOTIFY_CRON_SECRET` 과 Vault `notify_cron_secret` 에 동일 값), Supabase 액세스 토큰 `/root/.persist/secrets/supabase-access-token.txt`.

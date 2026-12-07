@@ -6,8 +6,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BootSplash } from '@/components/BootSplash';
 import { attachRealtimeLifecycle } from '@/lib/realtimeLifecycle';
 import { resolveRoute } from '@/lib/routeGuard';
+import { configureNotifications } from '@/native/push';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
+import { usePush } from '@/store/usePush';
 
 /** 세션/데모/공간 유무에 따른 리다이렉트. */
 function useRouteGuard() {
@@ -41,6 +43,21 @@ function useRealtimeSync() {
   }, [live]);
 }
 
+/** 로그인 + 공간 준비 후: 알림 권한 상태 확인·(허용 시) 토큰 갱신·설정 로드. 권한 팝업은 여기서 띄우지 않는다(설명 카드에서만). */
+function usePushSync() {
+  const status = useAuth((s) => s.status);
+  const hasSpace = useAuth((s) => s.hasSpace);
+  const userId = useAuth((s) => s.userId);
+  const ready = useApp((s) => s.ready);
+  const repoKind = useApp((s) => s.repoKind);
+  useEffect(() => {
+    configureNotifications();
+  }, []);
+  useEffect(() => {
+    if (status === 'authed' && hasSpace === true && ready && repoKind === 'supabase' && userId) void usePush.getState().sync(userId);
+  }, [status, hasSpace, ready, repoKind, userId]);
+}
+
 /** 앱이 다시 켜지거나 네트워크가 돌아오면, 오프라인이라 미뤄 둔 세션 검증을 다시 한다. */
 function useSessionRevalidate() {
   useEffect(() => {
@@ -66,6 +83,7 @@ export default function RootLayout() {
   }, [bootstrap]);
   useRouteGuard();
   useRealtimeSync();
+  usePushSync();
   useSessionRevalidate();
   return (
     <SafeAreaProvider>

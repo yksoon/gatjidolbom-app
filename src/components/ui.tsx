@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { colors, radius, shadow, touch } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -15,14 +16,14 @@ export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const screenAvoidProps = { enabled: Platform.OS === 'android', behavior: 'padding' as const };
 
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
-export function Screen({ children, header, scroll = true }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean }) {
+export function Screen({ children, header, scroll = true, banner = false }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} {...screenAvoidProps}>
       {header}
       {scroll ? (
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, banner && styles.contentWithBanner]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
@@ -32,6 +33,8 @@ export function Screen({ children, header, scroll = true }: { children: React.Re
       ) : (
         <View style={styles.content}>{children}</View>
       )}
+      {/* 메인 탭 최하단 배너(free 전용). 스크롤 밖 고정 + 콘텐츠와 여백을 둬 체크인 버튼 근처 오터치를 막는다. */}
+      {banner ? <BannerAdSlot /> : null}
     </KeyboardAvoidingView>
   );
 }
@@ -178,6 +181,7 @@ export function SheetBody({ children, footer }: { children: React.ReactNode; foo
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, paddingBottom: 32, gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  contentWithBanner: { paddingBottom: 56 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, gap: 8, ...shadow.card },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
   h2: { fontSize: 17, fontWeight: '700', color: colors.text },

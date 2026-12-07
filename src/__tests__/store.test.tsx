@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { LocalMockRepository, type KeyValueStore } from '@/data/localMock';
 import { useApp } from '@/store/useApp';
 import { createRepository, setRepositoryForTest } from '@/data';
@@ -93,11 +93,13 @@ async function addPendingToday(time = '23:59', category: 'medicine' | 'feeding' 
 }
 
 describe('UI', () => {
-  it('오늘 탭: 광고 없음, 체크인 버튼으로 완료 처리', async () => {
+  it('오늘 탭: 배너는 최하단 1개(체크인 버튼 안/옆이 아님), 체크인 버튼으로 완료 처리', async () => {
     const id = await addPendingToday();
     await render(<TodayScreen />);
-    expect(screen.queryByTestId('banner-ad-slot')).toBeNull();
+    expect(screen.getAllByTestId('banner-ad-slot')).toHaveLength(1);
     const btn = await screen.findByTestId(`checkin-${id}`);
+    expect(within(btn).queryByTestId('banner-ad-slot')).toBeNull(); // 버튼과 같은 서브트리에 광고 없음
+    expect(screen.getByTestId('mock-banner-ad').props.requestOptions).toEqual({ requestNonPersonalizedAdsOnly: true });
     await act(async () => { await fireEvent.press(btn); });
     await waitFor(() => expect(screen.queryByTestId(`checkin-${id}`)).toBeNull());
   });
@@ -109,6 +111,17 @@ describe('UI', () => {
     expect(screen.queryByTestId('banner-ad-slot')).toBeNull();
     await act(async () => { await useApp.getState().setPlan('free'); });
     expect(screen.getByTestId('banner-ad-slot')).toBeTruthy();
+  });
+
+  it('메인 탭(돌봄 흐름·설정)도 free 에만 배너 1개, paid 는 없음', async () => {
+    for (const Tab of [ContributionScreen, SettingsScreen]) {
+      const { unmount } = await render(<Tab />);
+      expect(screen.getAllByTestId('banner-ad-slot')).toHaveLength(1);
+      await act(async () => { await useApp.getState().setPlan('paid'); });
+      expect(screen.queryByTestId('banner-ad-slot')).toBeNull();
+      await act(async () => { await useApp.getState().setPlan('free'); });
+      await unmount();
+    }
   });
 
   it('기여도: 고정 문구, free 는 페이월, paid 는 아카이브·리포트 해제', async () => {

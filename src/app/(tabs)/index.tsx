@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card, H2, Screen, Soft } from '@/components/ui';
 import { CheckinCard } from '@/components/CheckinCard';
 import { DoneCard } from '@/components/DoneCard';
+import { PushPromptCard } from '@/components/PushPromptCard';
 import { QuickLogSheet } from '@/components/QuickLogSheet';
 import { completionRate } from '@/domain/schedule';
 import { dateKey } from '@/domain/kst';
@@ -55,7 +56,8 @@ export default function TodayScreen() {
   };
 
   return (
-    <Screen>
+    <Screen banner>
+      <PushPromptCard />
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={styles.family} numberOfLines={1} testID="family-name">{space.name}</Text>

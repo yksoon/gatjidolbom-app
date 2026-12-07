@@ -9,3 +9,11 @@ verify_jwt = false
 # 새 Publishable 키(sb_publishable_)는 JWT 가 아니라 게이트웨이 JWT 검증을 통과하지 못한다 -> 끈다.
 # 대신 함수 내부에서 카카오 accessToken 을 access_token_info 로 app_id(1682834)까지 검증한다.
 verify_jwt = false
+
+[functions.schedule-notify]
+# pg_cron(pg_net)이 호출한다. Authorization 대신 x-notify-secret 헤더(NOTIFY_CRON_SECRET)를 함수 안에서 검증한다.
+verify_jwt = false
+
+[functions.checkin-notify]
+# checkin_logs INSERT 트리거(pg_net)가 호출한다. 마찬가지로 x-notify-secret 으로 인증한다.
+verify_jwt = false
