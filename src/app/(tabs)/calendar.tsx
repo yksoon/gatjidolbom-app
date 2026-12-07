@@ -22,7 +22,7 @@ export default function CalendarScreen() {
   const items = itemsForDate(schedule, selected, true);
 
   return (
-    <Screen>
+    <Screen banner>
       <View style={styles.rowBetween}>
         <H1>우리 가족 캘린더</H1>
         {selected !== todayKey ? (

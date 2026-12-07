@@ -15,7 +15,8 @@
 앱 `같이돌봄` · `com.yksoon.gatjidolbom` · 위젯 `com.yksoon.gatjidolbom.widget` · App Group `group.com.yksoon.gatjidolbom` · Team `JJ2PDB3Q6S`
 
 ## UX 규칙
-- 체크인 버튼 주변에는 광고 금지 (오늘 탭에 광고 없음). 배너는 기여도 탭 최하단 1개, free만.
+- 모든 메인 탭(오늘·캘린더·돌봄 흐름·설정) 최하단(탭바 바로 위)에 배너 1개, free만. 체크인 버튼과 인접 금지: `Screen banner`가 스크롤 영역 밖에 두고(구분선+여백, 스크롤 콘텐츠 하단 여백 56) 로드 전/실패/키보드 표시 땐 높이 0. 로그인·웰컴·온보딩·바텀시트에는 넣지 않는다. 웹은 숨김. 네이티브 `BannerAdSlot.native.tsx` / 웹 `BannerAdSlot.tsx`.
+- 광고 설정은 `src/config/ads.ts`(배너 unit ID: EXPO_PUBLIC_ADMOB_BANNER_IOS/ANDROID, 없으면 Google 테스트 ID) + app.json 플러그인 옵션(App ID, 현재 TEST). `requestNonPersonalizedAdsOnly: true`, SKAdNetworkItems는 `cstr6suwn9.skadnetwork`만 넣음.
 - 기여도는 승패 점수판 아님: 순위/우승/경쟁 표현 금지. 분담 비율·시간대·카테고리·합의 가중치·리액션.
 - 플랜 판정은 `src/utils/plan.ts` 한 곳.
 - ATT 미사용: NSUserTrackingUsageDescription 금지. Edge-to-Edge: StatusBar/NavigationBar 색 강제 금지.
@@ -100,7 +101,9 @@
 - 비밀값 재발급(대화 기록 노출): Supabase secret key·DB 비밀번호·sbp_ 토큰, 카카오/네이버 Client Secret → 재등록.
 - Supabase 커스텀 SMTP (기본 메일 시간당 2통 제한).
 - 결제(구독)·서버 검증 후 `plan_tier` 컬럼 권한 회수.
-- AdMob SDK 실연동, 푸시 알림, 위젯(App Group 등록).
+- **[TODO] AdMob 실제 ID 교체**: 지금은 Google 테스트 App ID(app.json `react-native-google-mobile-ads` 플러그인 androidAppId/iosAppId)와 테스트 배너 unit ID. 실제 App ID로 바꾸면 새 빌드, unit ID는 EAS env `EXPO_PUBLIC_ADMOB_BANNER_IOS/ANDROID`만 넣으면 됨(OTA 가능). SKAdNetworkItems는 AdMob 문서의 전체 목록으로 확장 검토.
+- 위젯(App Group 등록).
+- 푸시 알림(브랜치 `feature/push-ads`, TestFlight 빌드 10 대상 — main 은 빌드 9 OTA 호환 유지, merge 금지): 아래 '푸시 알림' 참고. 원격 적용·배포 대기.
 
 ## graphify
 
@@ -119,3 +122,9 @@ Rules:
 - 그래프 빌드는 AST 전용 `graphify update .`(로컬, LLM·외부 API 없음). 문서까지 의미 추출은 Claude Code에서 `/graphify .`.
 - `graphify-out/`은 커밋하지 않는다(`.git/info/exclude`). 루트 `.gitignore`·`package.json`은 fingerprint 소스라 건드리지 않는다.
 - git 훅(post-commit/checkout/merge/rewrite)이 커밋 후 백그라운드로 그래프를 갱신한다(로그 `/root/.cache/graphify-rebuild.log`). Claude Code 훅은 `.claude/settings.json`의 PreToolUse(검색·읽기 전 그래프 안내).
+
+## 푸시 알림 (feature/push-ads, 원격 미적용)
+- 클라이언트: `src/native/push(.native).ts`(expo-notifications, 웹은 스텁) · `src/store/usePush.ts`(권한·토큰·설정) · `src/lib/pushRegistry.ts`(RPC/RLS) · 오늘 탭 `PushPromptCard`(공간 생성·참여 후 설명 카드, 시스템 팝업은 '알림 켜기' 때만) · 설정 탭 `NotificationSettingsCard`(일정/체크인 따로 on/off, 정시|10분 전, 거부 시 기기 설정 안내). 로그아웃·탈퇴 전 `usePush.unregister()`로 토큰 삭제.
+- DB `0007_push_notifications.sql`: `push_tokens`(등록은 `register_push_token` RPC, 본인 select/delete만), `notification_prefs`(본인 all), `notification_log`(service role 전용, unique(schedule_item_id,user_id,occurrence_date,kind)). 모두 auth.users cascade → `delete_my_account` 정합. 원격 전용 `supabase/remote/0007_cron.sql`(pg_cron 매분 + checkin_logs INSERT 트리거, Vault `notify_cron_secret`·`notify_functions_url`).
+- Edge Functions `schedule-notify`·`checkin-notify`: `verify_jwt=false`, `x-notify-secret` == 함수 secret `NOTIFY_CRON_SECRET`. 순수 로직 `supabase/functions/_shared/notifyLogic.ts`(Jest 테스트 `notifyLogic.test.ts`). service role 은 Edge 기본 env만 사용.
+- 일정 알림은 같은 공간 멤버 전원(사용자별 lead 0|10), 체크인 알림은 체크인한 본인 제외. 기준 시간대 Asia/Seoul. 기존 `space_members.push_token` 컬럼은 미사용(레거시).

@@ -9,6 +9,7 @@ import type { AuthStatus } from '@/lib/routeGuard';
 import { kakaoNativeLogout } from '@/auth/kakaoNative';
 import { judgeSessionError, setApiErrorHandler, type SessionVerdict } from '@/lib/sessionCheck';
 import { clearWidgetState } from '@/native/widgetBridge';
+import { usePush } from './usePush';
 import { useApp } from './useApp';
 
 export const DEMO_KEY = 'gatjidolbom.mode.v1';
@@ -74,6 +75,7 @@ export const useAuth = create<AuthState>((set, get) => {
     purging = true;
     try {
       app().stopRealtime();
+      await usePush.getState().unregister();
       const client = getSupabase();
       if (client) await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
       await kakaoNativeLogout();
@@ -211,6 +213,7 @@ export const useAuth = create<AuthState>((set, get) => {
     },
     signOut: async () => {
       app().stopRealtime();
+      await usePush.getState().unregister(); // 세션이 살아 있을 때 이 기기 푸시 토큰 삭제
       const client = getSupabase();
       if (client) await client.auth.signOut().catch(() => undefined);
       await kakaoNativeLogout(); // 카카오 SDK 세션 정리(실패·웹 무시)
@@ -220,6 +223,7 @@ export const useAuth = create<AuthState>((set, get) => {
       const client = getSupabase();
       if (!client) throw new Error('아직 서버가 연결되지 않았어요.');
       app().stopRealtime();
+      await usePush.getState().unregister(); // 계정 삭제 시 토큰·설정·로그는 auth.users cascade 로도 정리된다
       await deleteMyAccount(client);
       await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
       await kakaoNativeLogout();

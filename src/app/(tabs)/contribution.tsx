@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { BalanceGauge, SplitBar } from '@/components/Bars';
 import { BucketCard } from '@/components/BucketCard';
 import { PaywallModal } from '@/components/PaywallModal';
@@ -59,7 +58,7 @@ export default function ContributionScreen() {
   if (!ready) return <Screen><Soft>돌봄 흐름을 살펴보는 중이에요…</Soft></Screen>;
 
   return (
-    <Screen>
+    <Screen banner>
       <H1>우리의 돌봄 흐름</H1>
       <View style={styles.hero} testID="contribution-banner">
         <Text style={styles.heroCopy}>{BANNER_COPY}</Text>
@@ -128,9 +127,6 @@ export default function ContributionScreen() {
           </View>
         ) : null}
       </Card>
-
-      {/* 본문을 가리지 않는 화면 최하단 배너 1개 (free 전용). 오늘 탭에는 없음. */}
-      <BannerAdSlot />
 
       <PaywallModal visible={!!locked} feature={locked ?? ''} onClose={() => setLocked(null)} onUpgrade={() => { setLocked(null); router.push('/settings'); }} />
     </Screen>

@@ -7,6 +7,7 @@ import { formatInviteCode } from '@/lib/inviteCode';
 import { useAuth } from '@/store/useAuth';
 import { ProviderIcon } from '@/components/ProviderIcon';
 import { accountLabel, displayEmail } from '@/auth/account';
+import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
@@ -107,7 +108,7 @@ export default function SettingsScreen() {
   const open = (url: string) => void Linking.openURL(url);
 
   return (
-    <Screen>
+    <Screen banner>
       <H1>설정</H1>
       <Card>
         <H2>우리 가족</H2>
@@ -128,6 +129,8 @@ export default function SettingsScreen() {
         {plan.tier === 'free' ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 유료 아카이브에서 제공돼요.</Soft> : null}
         {msg ? <Soft>{msg}</Soft> : null}
       </Card>
+
+      <NotificationSettingsCard />
 
       <View style={{ gap: 4 }}>
         <H2>함께 정한 가중치</H2>

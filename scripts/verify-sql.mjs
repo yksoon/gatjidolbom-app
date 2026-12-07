@@ -1,4 +1,4 @@
-// 마이그레이션 0001~0004 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
+// 마이그레이션 0001~0007 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
 // 사용: npm run verify:sql
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -26,6 +26,7 @@ await db.exec(sql('0003_auth_spaces_realtime.sql'));
 await db.exec(sql('0004_user_profiles_auth_provider.sql'));
 await db.exec(sql('0005_user_profiles_kakao_synthetic.sql'));
 await db.exec(sql('0006_keepalive_ping.sql'));
+await db.exec(sql('0007_push_notifications.sql'));
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -120,6 +121,55 @@ assert.equal((await db.query(`select count(*)::int n from public.user_profiles w
 await db.exec(`insert into auth.users values ('${A}','a@x','{"provider":"google"}','{}'),('${B}','b@x','{"provider":"apple"}','{}')`);
 assert.equal((await as(A, `select count(*)::int n from public.user_profiles`)).rows[0].n, 1);
 await fails(A, `update public.user_profiles set auth_provider='apple'`, /permission denied/);
+
+// 0007: 푸시 알림 (push_tokens / notification_prefs / notification_log). cron·pg_net 은 원격 전용이라 여기서는 제외.
+{
+  const G = '00000000-0000-0000-0000-0000000000a1';
+  const H = '00000000-0000-0000-0000-0000000000a2';
+  const T1 = 'ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]';
+  await db.exec(`insert into auth.users values ('${G}','g@x','{"provider":"google"}','{}'),('${H}','h@x','{"provider":"apple"}','{}')`);
+  await as(G, `select * from public.create_care_space_with_owner('알림 가족', '아빠')`);
+  const gs = (await as(G, `select id, invite_code from public.care_spaces`)).rows[0];
+  await as(H, `select * from public.join_care_space_by_code($1, '엄마')`, [gs.invite_code]);
+  // 토큰 등록은 RPC 로만: 직접 insert 는 막힌다, 잘못된 토큰은 거부
+  await fails(G, `insert into public.push_tokens (user_id, token, platform) values ('${G}', '${T1}', 'ios')`, /permission denied/);
+  await fails(G, `select public.register_push_token('not-a-token', 'ios')`, /푸시 토큰/);
+  await fails(G, `select public.register_push_token('${T1}', 'web')`, /플랫폼/);
+  await as(G, `select public.register_push_token('${T1}', 'ios')`);
+  await as(G, `select public.register_push_token('${T1}', 'ios')`); // upsert
+  assert.equal((await as(G, `select count(*)::int n from public.push_tokens`)).rows[0].n, 1);
+  assert.equal((await as(H, `select count(*)::int n from public.push_tokens`)).rows[0].n, 0); // 남의 토큰은 안 보인다
+  await as(H, `delete from public.push_tokens`); // 남의 토큰은 지워지지 않는다
+  assert.equal((await as(G, `select count(*)::int n from public.push_tokens`)).rows[0].n, 1);
+  // 같은 기기에서 H 로 로그인 -> 소유자 이전
+  await as(H, `select public.register_push_token('${T1}', 'ios')`);
+  assert.equal((await as(G, `select count(*)::int n from public.push_tokens`)).rows[0].n, 0);
+  assert.equal((await as(H, `select count(*)::int n from public.push_tokens`)).rows[0].n, 1);
+  await fails(H, `update public.push_tokens set user_id = '${G}'`, /permission denied/);
+  // 설정: 본인 것만, lead 는 0|10
+  await as(G, `insert into public.notification_prefs (user_id, schedule_lead_minutes) values ('${G}', 10)`);
+  await fails(G, `insert into public.notification_prefs (user_id, schedule_lead_minutes) values ('${G}', 5)`, /./);
+  await fails(H, `insert into public.notification_prefs (user_id) values ('${G}')`, /row-level security/);
+  await as(H, `insert into public.notification_prefs (user_id, checkin_enabled) values ('${H}', false)`);
+  assert.equal((await as(G, `select count(*)::int n from public.notification_prefs`)).rows[0].n, 1);
+  await fails(G, `update public.notification_prefs set schedule_lead_minutes = 7 where user_id = '${G}'`, /./);
+  // 로그는 클라이언트 접근 전면 차단 + 중복 방지 unique
+  const item = (await as(G, `insert into public.schedule_items (space_id, title, category, schedule_type, scheduled_time, recurrence_days)
+    select id, '목욕', 'hygiene', 'recurring', '19:30', '{1,2}' from public.care_spaces returning id`)).rows[0];
+  await fails(G, `select * from public.notification_log`, /permission denied/);
+  await db.exec(`insert into public.notification_log (schedule_item_id, user_id, occurrence_date, kind) values ('${item.id}','${G}','2026-12-07','schedule_on_time')`);
+  await assert.rejects(() => db.exec(`insert into public.notification_log (schedule_item_id, user_id, occurrence_date, kind) values ('${item.id}','${G}','2026-12-07','schedule_on_time')`), /duplicate key/);
+  await db.exec(`insert into public.notification_log (schedule_item_id, user_id, occurrence_date, kind) values ('${item.id}','${G}','2026-12-07','schedule_lead')`);
+  // 계정 삭제 정합성: 토큰·설정·로그가 함께 사라진다
+  await as(H, `select public.delete_my_account()`);
+  assert.equal((await db.query(`select count(*)::int n from public.push_tokens where user_id = '${H}'`)).rows[0].n, 0);
+  assert.equal((await db.query(`select count(*)::int n from public.notification_prefs where user_id = '${H}'`)).rows[0].n, 0);
+  await as(G, `select public.delete_my_account()`);
+  for (const t of ['push_tokens', 'notification_prefs', 'notification_log']) {
+    assert.equal((await db.query(`select count(*)::int n from public.${t}`)).rows[0].n, 0, `${t} should be empty after account deletion`);
+  }
+  console.log('0007 push notification checks OK');
+}
 const pub = (await db.query(`select tablename from pg_publication_tables where pubname='supabase_realtime' order by 1`)).rows.map((r) => r.tablename);
 assert.deepEqual(pub, ['care_spaces', 'checkin_logs', 'schedule_items', 'space_members', 'task_weights']);
 console.log('SQL verification OK');

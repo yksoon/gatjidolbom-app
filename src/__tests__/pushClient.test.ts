@@ -1,0 +1,29 @@
+import { bannerUnitId, TEST_BANNER_UNIT_ID, AD_REQUEST_OPTIONS } from '@/config/ads';
+import { DEFAULT_NOTIFICATION_PREFS, canReceive, normalizePrefs, permissionHint } from '@/lib/pushPrefs';
+
+describe('광고 설정', () => {
+  it('env 가 없으면 Google 테스트 배너 ID, 있으면 플랫폼별 값', () => {
+    expect(bannerUnitId('ios', {})).toBe(TEST_BANNER_UNIT_ID);
+    expect(bannerUnitId('ios', { ios: ' ca-app-pub-1/2 ' })).toBe('ca-app-pub-1/2');
+    expect(bannerUnitId('android', { ios: 'x', android: 'ca-app-pub-3/4' })).toBe('ca-app-pub-3/4');
+    expect(bannerUnitId('web', { ios: 'x', android: 'y' })).toBe(TEST_BANNER_UNIT_ID);
+  });
+  it('비맞춤형 전용', () => {
+    expect(AD_REQUEST_OPTIONS.requestNonPersonalizedAdsOnly).toBe(true);
+  });
+});
+
+describe('알림 설정', () => {
+  it('기본값: 둘 다 켜짐, 정시', () => {
+    expect(normalizePrefs(null)).toEqual(DEFAULT_NOTIFICATION_PREFS);
+    expect(normalizePrefs({ schedule_lead_minutes: 7 }).schedule_lead_minutes).toBe(0);
+    expect(normalizePrefs({ schedule_lead_minutes: 10, checkin_enabled: false })).toEqual({ schedule_enabled: true, schedule_lead_minutes: 10, checkin_enabled: false });
+  });
+  it('수신 가능 조건과 안내 문구', () => {
+    expect(canReceive('granted', true)).toBe(true);
+    expect(canReceive('granted', false)).toBe(false);
+    expect(canReceive('denied', true)).toBe(false);
+    expect(permissionHint('denied')).toContain('설정');
+    expect(permissionHint('granted')).toBeNull();
+  });
+});
