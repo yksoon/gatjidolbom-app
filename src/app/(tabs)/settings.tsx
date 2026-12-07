@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
+import { CopyButton } from '@/components/CopyButton';
+import { formatInviteCode } from '@/lib/inviteCode';
+import { useAuth } from '@/store/useAuth';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
@@ -51,21 +54,37 @@ function EditableName({ value, onSave, testID, big }: { value: string; onSave: (
 export default function SettingsScreen() {
   const { space, members = [], weights = [], adjustWeight, adjustCoreWeight, updateSpaceName, updateMemberName, setPlan, addMember, resetDemo, repoKind } = useApp();
   const plan = usePlan();
-  const [copied, setCopied] = useState(false);
+  const { status, email, signOut, deleteAccount, exitDemo } = useAuth();
+  const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
+  const [busy, setBusy] = useState(false);
   const [paywall, setPaywall] = useState(false);
   const [detail, setDetail] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   if (!space) return <Screen><Soft>불러오는 중이에요…</Soft></Screen>;
-  const code = `GJ-${space.id.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase()}`;
+  // 서버 발급 초대 코드(8자). 데모 데이터에는 없어서 안내용 코드를 보여 준다.
+  const rawCode = space.invite_code ?? `DEMO${space.id.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase()}`;
+  const code = formatInviteCode(rawCode);
+  const demo = status === 'demo' || repoKind === 'local-mock';
 
-  const copy = async () => {
+  const doSignOut = async () => {
+    await signOut();
+    router.replace('/login');
+  };
+  const doDelete = async () => {
+    setBusy(true);
     try {
-      await Clipboard.setStringAsync(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setMsg('복사하지 못했어요. 코드를 직접 길게 눌러 복사해 주세요.');
+      await deleteAccount();
+      router.replace('/login');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : '탈퇴 처리 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
+      setConfirmStep(0);
+    } finally {
+      setBusy(false);
     }
+  };
+  const doExitDemo = async () => {
+    await exitDemo();
+    router.replace('/login');
   };
   const addCaregiver = async () => {
     if (plan.tier === 'free') return setPaywall(true);
@@ -89,8 +108,8 @@ export default function SettingsScreen() {
         ))}
         <Soft>초대 코드를 상대방에게 알려 주면 같은 공간에서 함께 기록할 수 있어요.</Soft>
         <View style={styles.rowBetween}>
-          <Text style={styles.code} testID="invite-code">{code}</Text>
-          <Button label={copied ? '복사했어요' : '코드 복사'} icon={copied ? 'checkmark' : 'copy-outline'} tone="ghost" onPress={copy} testID="copy-invite" />
+          <Text style={styles.code} testID="invite-code" selectable>{code}</Text>
+          <CopyButton text={rawCode} testID="copy-invite" />
         </View>
         <Button label="돌봄 도우미 추가" icon="person-add-outline" tone="ghost" onPress={addCaregiver} testID="add-caregiver" />
         {plan.tier === 'free' ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 유료 아카이브에서 제공돼요.</Soft> : null}
@@ -164,6 +183,44 @@ export default function SettingsScreen() {
         <Pressable onPress={() => open(POLICY_URLS.home)} style={styles.linkRow}><Text style={styles.link}>같이돌봄 소개</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         <Soft>{Platform.OS === 'web' ? '웹 미리보기' : '앱'} · 같이돌봄 v1.0.0</Soft>
       </Card>
+      <Card>
+        <H2>계정</H2>
+        {demo ? (
+          <>
+            <Soft>지금은 로그인 없이 둘러보는 데모 모드예요. 입력한 내용은 이 기기에만 저장돼요.</Soft>
+            <Button label="데모 종료" tone="ghost" icon="log-out-outline" onPress={doExitDemo} testID="exit-demo" />
+          </>
+        ) : (
+          <>
+            {email ? <Soft>{email}</Soft> : null}
+            <Button label="로그아웃" tone="ghost" icon="log-out-outline" onPress={doSignOut} testID="logout" />
+            {confirmStep === 0 ? (
+              <Button label="회원 탈퇴" tone="ghost" icon="trash-outline" onPress={() => setConfirmStep(1)} testID="delete-account" />
+            ) : (
+              <View style={styles.danger} testID="delete-confirm">
+                <Text style={styles.name}>{confirmStep === 1 ? '정말 탈퇴할까요?' : '마지막으로 한 번 더 확인해요'}</Text>
+                <Soft>
+                  {confirmStep === 1
+                    ? '탈퇴하면 계정과 내가 남긴 체크인 기록이 삭제돼요. 배우자가 없는 공간은 함께 삭제돼요.'
+                    : '이 작업은 되돌릴 수 없어요. 계속하려면 아래 버튼을 눌러 주세요.'}
+                </Soft>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <View style={{ flex: 1 }}><Button label="취소" tone="ghost" onPress={() => setConfirmStep(0)} testID="delete-cancel" /></View>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      label={confirmStep === 1 ? '계속' : busy ? '처리 중…' : '탈퇴하기'}
+                      tone="danger"
+                      disabled={busy}
+                      onPress={() => (confirmStep === 1 ? setConfirmStep(2) : void doDelete())}
+                      testID={confirmStep === 1 ? 'delete-next' : 'delete-final'}
+                    />
+                  </View>
+                </View>
+              </View>
+            )}
+          </>
+        )}
+      </Card>
       <PaywallModal visible={paywall} feature="돌봄 도우미 추가" onClose={() => setPaywall(false)} />
     </Screen>
   );
@@ -179,6 +236,7 @@ const styles = StyleSheet.create({
   coreTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
   coreRange: { fontSize: 12, fontWeight: '700', color: colors.primary },
   weightBox: { backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, gap: 6 },
+  danger: { gap: 8, backgroundColor: colors.coralSoft, borderRadius: radius.md, padding: 12 },
   linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch.min },
   link: { color: colors.primary, fontWeight: '700', fontSize: 15 },
 });

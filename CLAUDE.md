@@ -18,3 +18,7 @@
 
 ## 검증
 `npx tsc --noEmit` · `npm test` · `npx expo export --platform web --output-dir /tmp/...` · `npx expo lint`
+
+## 인증/동기화
+- 로그인: `src/app/login.tsx`, 공간: `src/app/onboarding.tsx`, 가드: `src/lib/routeGuard.ts`. 데모(LocalMock)와 Supabase 모드 공존. 상세·원격 적용 순서는 README.
+- 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
