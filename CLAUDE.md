@@ -76,6 +76,8 @@
 - 프로비저닝 프로필은 capability 변경 시 INVALID → ASC API로 재생성·교체.
 - ASC API 키 Key ID `6WMS7RQ29P` (Issuer·.p8는 `/root/.persist/secrets/`, 커밋 금지). ascAppId `6843891942`, TestFlight 내부 그룹 'Team (Expo)'.
 - App Group은 Apple 미등록 → entitlements 보류 (위젯 도입 시 등록).
+- (2026-12-07) App ID `com.yksoon.gatjidolbom`(ASC id Y2RF67HTYY)에 Push Notifications capability 활성화(ASC API). 프로비저닝 프로필 재생성: 새 App Store 프로필 `gatjidolbom-push-20261207`(ID 8XC6UXAJJ3, 만료 2027-12-07, 인증서 HFR9T786N6)로 루트 `gdb.mobileprovision` 교체, `aps-environment`=production. 이전 파일은 `/root/.persist/secrets/gatjidolbom-ios-cert/gdb.mobileprovision.bak-20261207` 백업, INVALID 이던 옛 프로필 X4JSQPM227 은 ASC 에서 삭제. `credentialsSource: local` 유지.
+- APNs 키 Key ID `4GGQ9YGX68`(Team JJ2PDB3Q6S, Sandbox & Production, Team Scoped), 파일 `/root/.persist/secrets/AuthKey_4GGQ9YGX68.p8`(커밋 금지).
 
 ## OTA 업데이트 (expo-updates)
 - app.json: `runtimeVersion: {policy: "fingerprint"}`, `updates.url`(프로젝트 34647621-...). 네이티브 변경(패키지·플러그인·app.json 네이티브 필드)이 있으면 fingerprint가 바뀌어 새 런타임이 되므로, 호환되지 않는 빌드에 OTA가 내려가지 않는다.
@@ -125,6 +127,7 @@ Rules:
 - git 훅(post-commit/checkout/merge/rewrite)이 커밋 후 백그라운드로 그래프를 갱신한다(로그 `/root/.cache/graphify-rebuild.log`). Claude Code 훅은 `.claude/settings.json`의 PreToolUse(검색·읽기 전 그래프 안내).
 
 ## 푸시 알림 (feature/push-ads, 원격 미적용)
+- APNs 키 4GGQ9YGX68 을 EAS(Expo 푸시 서비스)에 등록 완료(2026-12-07, EAS GraphQL API로 applePushKey 생성 후 @yksoon/gatjidolbom 의 iOS 앱 자격증명 `com.yksoon.gatjidolbom`에 연결). Push capability·프로필 재생성 내용은 'iOS 빌드·배포' 참고. 빌드 10 은 새 프로필로 서명된다.
 - 클라이언트: `src/native/push(.native).ts`(expo-notifications, 웹은 스텁) · `src/store/usePush.ts`(권한·토큰·설정) · `src/lib/pushRegistry.ts`(RPC/RLS) · 오늘 탭 `PushPromptCard`(공간 생성·참여 후 설명 카드, 시스템 팝업은 '알림 켜기' 때만) · 설정 탭 `NotificationSettingsCard`(일정/체크인 따로 on/off, 정시|10분 전, 거부 시 기기 설정 안내). 로그아웃·탈퇴 전 `usePush.unregister()`로 토큰 삭제.
 - DB `0007_push_notifications.sql`: `push_tokens`(등록은 `register_push_token` RPC, 본인 select/delete만), `notification_prefs`(본인 all), `notification_log`(service role 전용, unique(schedule_item_id,user_id,occurrence_date,kind)). 모두 auth.users cascade → `delete_my_account` 정합. 원격 전용 `supabase/remote/0007_cron.sql`(pg_cron 매분 + checkin_logs INSERT 트리거, Vault `notify_cron_secret`·`notify_functions_url`).
 - Edge Functions `schedule-notify`·`checkin-notify`: `verify_jwt=false`, `x-notify-secret` == 함수 secret `NOTIFY_CRON_SECRET`. 순수 로직 `supabase/functions/_shared/notifyLogic.ts`(Jest 테스트 `notifyLogic.test.ts`). service role 은 Edge 기본 env만 사용.
