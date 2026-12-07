@@ -16,11 +16,6 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "entitlements": {
-        "com.apple.security.application-groups": [
-          "group.com.yksoon.gatjidolbom"
-        ]
-      },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true
       }
