@@ -23,8 +23,16 @@
 - 스키마는 supabase/migrations/ 로만 변경. 모든 테이블 RLS.
 - 수집 항목 변경 시 보고에 "개인정보처리방침 갱신 필요" 명시.
 
-## 검증
-`npx tsc --noEmit` · `npm test` · `npx expo export --platform web --output-dir /tmp/...` · `npx expo lint`
+## 검증 (수정 후 항상 실행 — 필수)
+- **코드·설정을 수정하면 크기와 상관없이 매번 아래 검증을 실행하고, 전부 통과한 뒤에만 완료 보고·커밋·push·OTA를 한다.** 실패하면 고친 뒤 다시 실행한다. 실패한 채로 넘어가지 않는다.
+  1. `npx tsc --noEmit`
+  2. `npx expo lint`
+  3. `npm test` (동작을 바꾼 경우 그 동작의 테스트도 추가하거나 수정한다)
+  4. `npx expo export --platform web --output-dir /tmp/...` (확인 후 임시 폴더 삭제)
+  5. SQL(마이그레이션)을 바꿨으면 `npm run verify:sql`
+  6. OTA 대상이면 `npx expo-updates fingerprint:generate --platform ios`의 최상위 `hash`가 현재 production 런타임과 같은지 확인한다.
+- 문서(.md)만 바꾼 경우에는 생략할 수 있다.
+- 보고에는 각 검증의 결과(통과 여부, 테스트 수)를 반드시 넣는다.
 
 ## 인증/동기화
 - 로그인: `src/app/login.tsx`, 공간: `src/app/onboarding.tsx`, 가드: `src/lib/routeGuard.ts`. 데모(LocalMock)와 Supabase 모드 공존. 상세·원격 적용 순서는 README.
