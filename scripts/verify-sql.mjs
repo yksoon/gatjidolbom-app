@@ -24,7 +24,8 @@ for (const f of files) await db.exec(sql(f));
 // 멱등성: 0003·0004 를 한 번 더 실행
 await db.exec(sql('0003_auth_spaces_realtime.sql'));
 await db.exec(sql('0004_user_profiles_auth_provider.sql'));
-console.log('applied (0003, 0004 twice):', files.join(', '));
+await db.exec(sql('0005_user_profiles_kakao_synthetic.sql'));
+console.log('applied (0003, 0004, 0005 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
 const B = '00000000-0000-0000-0000-00000000000b';
@@ -43,6 +44,13 @@ assert.equal(prof[0].is_private_relay, true);
 assert.equal(prof[1].email, null);
 await db.exec(`insert into auth.users values ('00000000-0000-0000-0000-0000000000e4','m@x.com','{"provider":"email"}','{}')`);
 assert.equal((await db.query(`select auth_provider from public.user_profiles where email='m@x.com'`)).rows[0].auth_provider, 'email');
+// 0005: 카카오 가상 이메일
+await db.exec(`insert into auth.users values ('00000000-0000-0000-0000-0000000000f1','kakao_999@kakao.gatjidolbom.invalid','{"provider":"kakao","providers":["kakao"]}','{"kakao_email":"r@x.com"}')`);
+await db.exec(`insert into auth.users values ('00000000-0000-0000-0000-0000000000f2','kakao_998@kakao.gatjidolbom.invalid','{"provider":"email"}','{}')`);
+const kp = (await db.query(`select auth_provider, email from public.user_profiles where user_id::text like '%f_' order by user_id`)).rows;
+assert.deepEqual(kp.map((r) => r.auth_provider), ['kakao', 'kakao']);
+assert.deepEqual(kp.map((r) => r.email), [null, null]);
+await db.exec(`delete from auth.users where id::text like '%f_'`);
 await db.exec(`delete from auth.users where id::text like '%e_'`);
 assert.equal((await db.query(`select count(*)::int n from public.user_profiles where user_id::text like '%e_'`)).rows[0].n, 0);
 const as = async (uid, sql, params) => {

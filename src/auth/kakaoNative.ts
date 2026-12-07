@@ -1,5 +1,4 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { hashNonce, makeRawNonce } from './appleNative';
 import { mapAuthError } from './errors';
 
 type KakaoModule = typeof import('@react-native-seoul/kakao-login');
@@ -30,25 +29,40 @@ function loadKakao(): KakaoModule {
   return require('@react-native-seoul/kakao-login') as KakaoModule;
 }
 
+/** Edge Function 오류 응답({message})이 있으면 그 한국어 메시지를 쓴다. */
+async function functionErrorMessage(error: unknown): Promise<string> {
+  const ctx = (error as { context?: { json?: () => Promise<unknown> } } | null)?.context;
+  try {
+    const body = (await ctx?.json?.()) as { message?: unknown } | undefined;
+    if (typeof body?.message === 'string' && body.message) return body.message;
+  } catch {
+    /* 본문 없음 */
+  }
+  return mapAuthError(error instanceof Error ? error.message : String(error));
+}
+
 /**
  * 네이티브(iOS/Android) 카카오 로그인. 카카오톡 앱 로그인을 우선하고 미설치/실패 시 카카오계정 로그인으로 넘어간다(SDK 동작).
- * nonce: 카카오에는 SHA-256 hex, Supabase 에는 원문 (Supabase 가 해시와 id_token.nonce 를 비교한다).
+ * 카카오 id_token 에는 email_verified 가 없어 signInWithIdToken 이 422 라서, accessToken 을 Edge Function(kakao-auth)에 보내 세션을 받는다.
  * 성공 true, 취소 false(조용히 종료), 그 외 한국어 메시지로 throw.
  */
 export async function signInWithKakaoNative(client: SupabaseClient): Promise<boolean> {
-  const rawNonce = makeRawNonce();
-  let idToken: string | undefined;
+  let accessToken: string | undefined;
   try {
     const kakao = loadKakao();
-    const token = await kakao.login({ nonce: await hashNonce(rawNonce) });
-    idToken = token.idToken;
+    const token = await kakao.login();
+    accessToken = token.accessToken;
   } catch (e) {
     if (isKakaoCancel(e)) return false;
     throw new Error(mapKakaoError(e));
   }
-  if (!idToken) throw new Error('카카오 로그인 정보를 받지 못했어요. 다시 시도해 주세요.');
-  const { error } = await client.auth.signInWithIdToken({ provider: 'kakao', token: idToken, nonce: rawNonce });
-  if (error) throw new Error(mapAuthError(error));
+  if (!accessToken) throw new Error('카카오 로그인 정보를 받지 못했어요. 다시 시도해 주세요.');
+  const { data, error } = await client.functions.invoke('kakao-auth', { body: { access_token: accessToken } });
+  if (error) throw new Error(await functionErrorMessage(error));
+  const session = data as { access_token?: string; refresh_token?: string } | null;
+  if (!session?.access_token || !session.refresh_token) throw new Error('카카오 로그인 정보를 받지 못했어요. 다시 시도해 주세요.');
+  const { error: setErr } = await client.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token });
+  if (setErr) throw new Error(mapAuthError(setErr));
   return true;
 }
 
