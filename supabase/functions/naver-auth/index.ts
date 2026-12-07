@@ -52,6 +52,8 @@ async function issueSession(code: string, state: string, naverId: string, secret
   const hashed = link.data?.properties?.hashed_token;
   if (link.error || !hashed || !link.data.user) throw new HttpError(500, '로그인 링크를 만들지 못했어요.');
   await admin.auth.admin.updateUserById(link.data.user.id, {
+    // 가입 계정 유형(user_profiles.auth_provider)은 app_metadata.provider 로 판별한다.
+    app_metadata: { provider: 'naver', providers: ['naver'] },
     user_metadata: { provider: 'naver', naver_id: String(profile.id), full_name: profile.name ?? profile.nickname ?? null, naver_email: profile.email ?? null },
   });
 
