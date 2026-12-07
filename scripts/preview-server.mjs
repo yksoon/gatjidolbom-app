@@ -24,7 +24,12 @@ createServer((req, res) => {
   if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file)) file = join(ROOT, 'index.html'); // SPA fallback
-  res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
+  // index.html(및 SPA fallback)은 항상 최신 번들 해시를 가리키도록 no-cache, 해시가 붙은 정적 자산은 장기 캐시
+  const isHtml = extname(file) === '.html';
+  res.writeHead(200, {
+    'Content-Type': TYPES[extname(file)] || 'application/octet-stream',
+    'Cache-Control': isHtml ? 'no-cache, no-store, must-revalidate' : 'public, max-age=31536000, immutable',
+  });
   createReadStream(file).pipe(res);
 }).listen(PORT, HOST, () => {
   writeFileSync('/tmp/gatjidolbom-preview.pid', String(process.pid));

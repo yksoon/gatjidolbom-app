@@ -1,20 +1,59 @@
 import React, { useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { PaywallModal } from '@/components/PaywallModal';
-import { Badge, Button, Card, H1, H2, Screen, Soft } from '@/components/ui';
+import { WeightStepper } from '@/components/WeightStepper';
+import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
 import { POLICY_URLS } from '@/constants';
+import { CORE_WEIGHT_RULES, coreWeightValue } from '@/domain/coreWeights';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, SLOT_LABEL, TIME_SLOTS } from '@/domain/types';
-import { resolveWeight, WEIGHT_MAX, WEIGHT_MIN, WEIGHT_STEP } from '@/domain/weights';
+import { resolveWeight, WEIGHT_STEP } from '@/domain/weights';
 import { usePlan } from '@/store/selectors';
 import { useApp } from '@/store/useApp';
-import { colors, radius } from '@/theme';
+import { colors, radius, shadow, touch } from '@/theme';
+
+const NAME_MAX = 12;
+
+/** 인라인 이름 편집 행. 저장 시 trim, 1~12자. */
+function EditableName({ value, onSave, testID, big }: { value: string; onSave: (v: string) => Promise<void> | void; testID: string; big?: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(value);
+  const [err, setErr] = useState<string | null>(null);
+  const save = async () => {
+    const v = text.trim();
+    if (!v) return setErr('이름을 적어 주세요.');
+    if (v.length > NAME_MAX) return setErr(`${NAME_MAX}자 이내로 적어 주세요.`);
+    await onSave(v);
+    setErr(null);
+    setEditing(false);
+  };
+  if (!editing) {
+    return (
+      <Pressable testID={`${testID}-edit`} accessibilityRole="button" accessibilityLabel={`${value} 이름 수정`} onPress={() => { setText(value); setEditing(true); }} style={styles.nameRow}>
+        <Text style={[styles.name, big && { fontSize: 18 }]} testID={`${testID}-text`}>{value}</Text>
+        <Ionicons name="create-outline" size={16} color={colors.warmGray} />
+      </Pressable>
+    );
+  }
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={styles.nameRow}>
+        <TextInput testID={`${testID}-input`} value={text} onChangeText={setText} maxLength={NAME_MAX + 4} autoFocus style={styles.input} onSubmitEditing={save} returnKeyType="done" />
+        <IconButton testID={`${testID}-save`} name="checkmark" label="저장" onPress={save} color="#fff" bg={colors.primary} />
+        <IconButton name="close" label="취소" onPress={() => { setEditing(false); setErr(null); }} />
+      </View>
+      {err ? <Text style={{ color: colors.coralDark, fontSize: 12 }}>{err}</Text> : null}
+    </View>
+  );
+}
 
 export default function SettingsScreen() {
-  const { space, members = [], weights = [], adjustWeight, setPlan, addMember, resetDemo, repoKind } = useApp();
+  const { space, members = [], weights = [], adjustWeight, adjustCoreWeight, updateSpaceName, updateMemberName, setPlan, addMember, resetDemo, repoKind } = useApp();
   const plan = usePlan();
   const [copied, setCopied] = useState(false);
   const [paywall, setPaywall] = useState(false);
+  const [detail, setDetail] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   if (!space) return <Screen><Soft>불러오는 중이에요…</Soft></Screen>;
   const code = `GJ-${space.id.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase()}`;
@@ -40,63 +79,89 @@ export default function SettingsScreen() {
       <H1>설정</H1>
       <Card>
         <H2>우리 가족</H2>
+        <Soft>가족 이름과 부르는 호칭을 바꾸면 오늘·돌봄 흐름 화면에 바로 반영돼요.</Soft>
+        <EditableName testID="space-name" big value={space.name} onSave={(v) => updateSpaceName(v)} />
         {members.map((m) => (
           <View key={m.id} style={styles.rowBetween}>
-            <Text style={styles.name}>{m.display_name}</Text>
+            <EditableName testID={`member-${m.user_id}`} value={m.display_name} onSave={(v) => updateMemberName(m.user_id, v)} />
             <Badge tone={m.role === 'parent' ? 'sage' : 'sand'} label={m.role === 'parent' ? '양육자' : '돌봄 도우미'} />
           </View>
         ))}
         <Soft>초대 코드를 상대방에게 알려 주면 같은 공간에서 함께 기록할 수 있어요.</Soft>
         <View style={styles.rowBetween}>
           <Text style={styles.code} testID="invite-code">{code}</Text>
-          <Button label={copied ? '복사했어요 ✓' : '코드 복사'} tone="ghost" onPress={copy} testID="copy-invite" />
+          <Button label={copied ? '복사했어요' : '코드 복사'} icon={copied ? 'checkmark' : 'copy-outline'} tone="ghost" onPress={copy} testID="copy-invite" />
         </View>
-        <Button label="＋ 돌봄 도우미 추가" tone="ghost" onPress={addCaregiver} testID="add-caregiver" />
+        <Button label="돌봄 도우미 추가" icon="person-add-outline" tone="ghost" onPress={addCaregiver} testID="add-caregiver" />
         {plan.tier === 'free' ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 유료 아카이브에서 제공돼요.</Soft> : null}
         {msg ? <Soft>{msg}</Soft> : null}
       </Card>
 
-      <Card>
+      <View style={{ gap: 4 }}>
         <H2>함께 정한 가중치</H2>
-        <Soft>함께 정한 값이 돌봄 흐름 화면에 바로 반영돼요. 기본값은 야간 ×1.5, 외출(등·하원) ×1.3이에요. (0.5 ~ 3.0, 0.1 단위)</Soft>
-        {CATEGORIES.map((cat) => (
-          <View key={cat} style={styles.weightBox}>
-            <Text style={styles.name}>{CATEGORY_EMOJI[cat]} {CATEGORY_LABEL[cat]}</Text>
-            {TIME_SLOTS.map((slot) => {
-              const v = resolveWeight(weights, cat, slot);
-              return (
-                <View key={slot} style={styles.rowBetween}>
-                  <Soft>{SLOT_LABEL[slot]}</Soft>
-                  <View style={styles.stepper}>
-                    <Pressable testID={`weight-${cat}-${slot}-dec`} accessibilityLabel="줄이기" disabled={v <= WEIGHT_MIN} onPress={() => adjustWeight(cat, slot, -WEIGHT_STEP)} style={styles.stepBtn}><Text style={styles.stepText}>−</Text></Pressable>
-                    <Text testID={`weight-${cat}-${slot}-value`} style={styles.value}>×{v.toFixed(1)}</Text>
-                    <Pressable testID={`weight-${cat}-${slot}-inc`} accessibilityLabel="늘리기" disabled={v >= WEIGHT_MAX} onPress={() => adjustWeight(cat, slot, WEIGHT_STEP)} style={styles.stepBtn}><Text style={styles.stepText}>＋</Text></Pressable>
-                  </View>
-                </View>
-              );
-            })}
+        <Soft>힘든 돌봄에 마음을 더 얹는 약속이에요. 바꾸면 돌봄 흐름에 바로 반영돼요. (0.5 ~ 3.0, 0.1 단위)</Soft>
+      </View>
+      {CORE_WEIGHT_RULES.map((r) => {
+        const v = coreWeightValue(weights, r.id);
+        return (
+          <View key={r.id} style={styles.coreCard} testID={`core-${r.id}`}>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={styles.coreTitle}>{r.title}</Text>
+              <Text style={styles.coreRange}>{r.range} · 기본 ×{r.defaultWeight.toFixed(1)}</Text>
+              <Soft>{r.hint}</Soft>
+            </View>
+            <WeightStepper big testID={`core-${r.id}`} value={v} onDec={() => adjustCoreWeight(r.id, -WEIGHT_STEP)} onInc={() => adjustCoreWeight(r.id, WEIGHT_STEP)} />
           </View>
-        ))}
+        );
+      })}
+
+      <Card>
+        <Pressable testID="detail-weights-toggle" accessibilityRole="button" accessibilityState={{ expanded: detail }} onPress={() => setDetail((d) => !d)} style={styles.rowBetween}>
+          <Text style={styles.name}>세부 카테고리별 가중치 직접 설정</Text>
+          <Ionicons name={detail ? 'chevron-up' : 'chevron-down'} size={20} color={colors.primary} />
+        </Pressable>
+        {detail ? (
+          <View style={{ gap: 8 }} testID="detail-weights">
+            <Soft>카테고리와 시간대를 하나씩 정할 수 있어요. 정확히 맞는 값이 &quot;모든 시간대&quot; 값보다 먼저 적용돼요.</Soft>
+            {CATEGORIES.map((cat) => (
+              <View key={cat} style={styles.weightBox}>
+                <Text style={styles.name}>{CATEGORY_EMOJI[cat]} {CATEGORY_LABEL[cat]}</Text>
+                {TIME_SLOTS.map((slot) => {
+                  const v = resolveWeight(weights, cat, slot);
+                  return (
+                    <View key={slot} style={styles.rowBetween}>
+                      <Soft>{SLOT_LABEL[slot]}</Soft>
+                      <WeightStepper testID={`weight-${cat}-${slot}`} value={v} onDec={() => adjustWeight(cat, slot, -WEIGHT_STEP)} onInc={() => adjustWeight(cat, slot, WEIGHT_STEP)} />
+                    </View>
+                  );
+                })}
+              </View>
+            ))}
+          </View>
+        ) : null}
       </Card>
 
       <Card warm>
-        <H2>개발자 검증</H2>
+        <View style={styles.rowBetween}>
+          <H2>개발자 검증</H2>
+          <View testID="plan-badge"><Badge tone={plan.tier === 'paid' ? 'solid' : 'sand'} label={plan.tier === 'paid' ? '유료 · 광고 없음' : '무료 · 광고 포함'} /></View>
+        </View>
         <Soft>결제 연동 전, 플랜별 화면(광고·아카이브)을 확인하는 용도예요. 저장소: {repoKind === 'supabase' ? 'Supabase' : '로컬 데모 데이터'}</Soft>
         <View style={styles.rowBetween}>
           <View style={{ flex: 1 }}>
             <Text style={styles.name} testID="plan-label">{plan.tier === 'paid' ? '유료 아카이브(광고 제거)' : '무료 플랜(광고 포함)'}</Text>
             <Soft>plan_tier={space.plan_tier} · ads_removed={String(space.ads_removed)}</Soft>
           </View>
-          <Switch testID="plan-toggle" value={plan.tier === 'paid'} onValueChange={(v) => setPlan(v ? 'paid' : 'free')} trackColor={{ true: colors.sage, false: colors.border }} />
+          <Switch testID="plan-toggle" value={plan.tier === 'paid'} onValueChange={(v) => setPlan(v ? 'paid' : 'free')} trackColor={{ true: colors.primary, false: colors.border }} />
         </View>
         {repoKind === 'local-mock' ? <Button label="데모 데이터 초기화" tone="ghost" onPress={resetDemo} testID="reset-demo" /> : null}
       </Card>
 
       <Card>
         <H2>약관 및 정책</H2>
-        <Pressable onPress={() => open(POLICY_URLS.privacy)} testID="link-privacy"><Text style={styles.link}>개인정보처리방침 ›</Text></Pressable>
-        <Pressable onPress={() => open(POLICY_URLS.terms)} testID="link-terms"><Text style={styles.link}>이용약관 ›</Text></Pressable>
-        <Pressable onPress={() => open(POLICY_URLS.home)}><Text style={styles.link}>같이돌봄 소개 ›</Text></Pressable>
+        <Pressable onPress={() => open(POLICY_URLS.privacy)} testID="link-privacy" style={styles.linkRow}><Text style={styles.link}>개인정보처리방침</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
+        <Pressable onPress={() => open(POLICY_URLS.terms)} testID="link-terms" style={styles.linkRow}><Text style={styles.link}>이용약관</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
+        <Pressable onPress={() => open(POLICY_URLS.home)} style={styles.linkRow}><Text style={styles.link}>같이돌봄 소개</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         <Soft>{Platform.OS === 'web' ? '웹 미리보기' : '앱'} · 같이돌봄 v1.0.0</Soft>
       </Card>
       <PaywallModal visible={paywall} feature="돌봄 도우미 추가" onClose={() => setPaywall(false)} />
@@ -105,13 +170,15 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: touch.min },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: touch.min, flexShrink: 1 },
   name: { fontSize: 15, fontWeight: '700', color: colors.text },
-  code: { fontSize: 20, fontWeight: '800', letterSpacing: 2, color: colors.sageDark },
+  input: { flex: 1, minWidth: 120, minHeight: touch.min, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, backgroundColor: colors.bg, color: colors.text, fontSize: 16 },
+  code: { fontSize: 20, fontWeight: '800', letterSpacing: 2, color: colors.primary },
+  coreCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, ...shadow.card, flexWrap: 'wrap' },
+  coreTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
+  coreRange: { fontSize: 12, fontWeight: '700', color: colors.primary },
   weightBox: { backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, gap: 6 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  stepBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' },
-  stepText: { fontSize: 18, color: colors.sageDark, fontWeight: '800' },
-  value: { width: 52, textAlign: 'center', fontWeight: '800', color: colors.text },
-  link: { color: colors.sageDark, fontWeight: '700', paddingVertical: 6 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch.min },
+  link: { color: colors.primary, fontWeight: '700', fontSize: 15 },
 });

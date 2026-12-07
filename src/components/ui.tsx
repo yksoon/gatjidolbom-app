@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -100,7 +100,7 @@ export function IconButton({ name, label, onPress, testID, color = colors.textSo
 
 /** 부드러운 등장 효과 (웹/네이티브 공통, 네이티브 드라이버는 네이티브에서만). */
 export function FadeIn({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
     Animated.timing(v, { toValue: 1, duration: 240, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [v]);
@@ -117,7 +117,7 @@ export function FadeIn({ children, style }: { children: React.ReactNode; style?:
  */
 export function BottomSheet({ visible, onClose, children, testID, title }: { visible: boolean; onClose: () => void; children: React.ReactNode; testID?: string; title?: string }) {
   const insets = useSafeAreaInsets();
-  const v = useRef(new Animated.Value(0)).current;
+  const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (visible) {
       v.setValue(0);
