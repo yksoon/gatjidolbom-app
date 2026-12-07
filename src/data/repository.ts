@@ -24,7 +24,7 @@ export interface NewSchedule {
   recurrence_days: number[] | null;
 }
 
-export type SchedulePatch = Partial<Pick<NewSchedule, 'title' | 'scheduled_time' | 'scheduled_date' | 'recurrence_days'>>;
+export type SchedulePatch = Partial<Pick<NewSchedule, 'title' | 'category' | 'scheduled_time' | 'scheduled_date' | 'recurrence_days'>>;
 
 export interface NewCheckin {
   schedule_item_id: string | null;

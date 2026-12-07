@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
+import { Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
 import { ScheduleSheet } from '@/components/ScheduleSheet';
+import { ScheduleRow } from '@/components/ScheduleRow';
 import { addDaysKey, dateKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
-import { formatRecurrence } from '@/domain/recurrence';
 import { itemsForDate } from '@/domain/schedule';
-import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem } from '@/domain/types';
+import type { ScheduleItem } from '@/domain/types';
 import { useApp } from '@/store/useApp';
 import { colors, radius, touch } from '@/theme';
 
@@ -57,24 +57,7 @@ export default function CalendarScreen() {
       </View>
       {items.length === 0 ? <Card><Soft>이 날은 비어 있어요. 여유로운 하루도 좋아요.</Soft></Card> : null}
       {items.map((it) => (
-        <Card key={it.id} style={!it.is_active && { opacity: 0.5 }}>
-          <View style={styles.rowBetween}>
-            <Pressable testID={`edit-${it.id}`} accessibilityRole="button" accessibilityLabel={`${it.title} 수정`} onPress={() => { setEditing(it); setOpen(true); }} style={styles.body}>
-              <Text style={styles.time}>{it.scheduled_time}</Text>
-              <Text style={styles.title}>{it.title}</Text>
-              <View style={styles.badges}>
-                <Badge tone="sand" label={`${CATEGORY_EMOJI[it.category]} ${CATEGORY_LABEL[it.category]}`} />
-                {it.schedule_type === 'recurring'
-                  ? <Badge tone="sage" icon="repeat" label={formatRecurrence(it.recurrence_days)} />
-                  : <Badge tone="coral" icon="flag" label={`단발 · ${(it.scheduled_date ?? '').slice(5).replace('-', '/')}`} />}
-              </View>
-            </Pressable>
-            <View style={styles.side}>
-              <Ionicons name="create-outline" size={16} color={colors.warmGray} />
-              <Switch testID={`active-${it.id}`} accessibilityLabel={`${it.title} 사용`} value={it.is_active} onValueChange={(v) => setScheduleActive(it.id, v)} trackColor={{ true: colors.primary, false: colors.border }} />
-            </View>
-          </View>
-        </Card>
+        <ScheduleRow key={it.id} item={it} onEdit={() => { setEditing(it); setOpen(true); }} onToggle={(v) => setScheduleActive(it.id, v)} />
       ))}
       <ScheduleSheet
         visible={open}
@@ -82,7 +65,7 @@ export default function CalendarScreen() {
         defaultDate={selected}
         onClose={() => setOpen(false)}
         onSave={async (n) => {
-          if (editing) await updateSchedule(editing.id, { title: n.title, scheduled_time: n.scheduled_time, scheduled_date: n.scheduled_date, recurrence_days: n.recurrence_days });
+          if (editing) await updateSchedule(editing.id, { title: n.title, category: n.category, scheduled_time: n.scheduled_time, scheduled_date: n.scheduled_date, recurrence_days: n.recurrence_days });
           else await addSchedule(n);
           setOpen(false);
         }}
@@ -103,9 +86,4 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   todayBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: touch.min, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.sageSoft },
   todayText: { color: colors.primary, fontWeight: '800', fontSize: 13 },
-  body: { flex: 1, gap: 4, minHeight: touch.min },
-  badges: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  side: { alignItems: 'center', gap: 6 },
-  time: { fontSize: 15, fontWeight: '800', color: colors.primary },
-  title: { fontSize: 17, fontWeight: '700', color: colors.text },
 });
