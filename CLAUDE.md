@@ -22,3 +22,7 @@
 ## 인증/동기화
 - 로그인: `src/app/login.tsx`, 공간: `src/app/onboarding.tsx`, 가드: `src/lib/routeGuard.ts`. 데모(LocalMock)와 Supabase 모드 공존. 상세·원격 적용 순서는 README.
 - 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
+
+## 남은 일(TODO)
+- 회원 탈퇴 시 Apple 연결 해제(Sign in with Apple token revoke) — App Store 심사 필수(가이드라인 5.1.1(v)). Apple 로그인 키 Key ID T5V3K7UAXX(.p8는 /root/.persist/secrets/, 커밋 금지), Team ID JJ2PDB3Q6S, client_id com.yksoon.gatjidolbom. 구현 방향: 로그인 시 authorizationCode 저장 또는 탈퇴 시 재인증으로 code 획득 -> Edge Function에서 client_secret(JWT) 생성 -> https://appleid.apple.com/auth/revoke 호출 -> 이후 delete_my_account.
+- 웹 Apple OAuth는 Services ID 미설정으로 비활성(`EXPO_PUBLIC_AUTH_APPLE_ENABLED` 플래그 기준).
