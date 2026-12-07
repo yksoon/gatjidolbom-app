@@ -13,11 +13,17 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.yksoon.gatjidolbom",
       "appleTeamId": "JJ2PDB3Q6S",
-      "config": { "usesNonExemptEncryption": false },
-      "entitlements": {
-        "com.apple.security.application-groups": ["group.com.yksoon.gatjidolbom"]
+      "config": {
+        "usesNonExemptEncryption": false
       },
-      "infoPlist": { "CFBundleAllowMixedLocalizations": true }
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.yksoon.gatjidolbom"
+        ]
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "package": "com.yksoon.gatjidolbom",
@@ -44,7 +50,10 @@
         }
       ]
     ],
-    "experiments": { "typedRoutes": true, "reactCompiler": true },
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
     "extra": {
       "widgetBundleId": "com.yksoon.gatjidolbom.widget",
       "appGroup": "group.com.yksoon.gatjidolbom",
@@ -53,7 +62,16 @@
         "privacy": "https://yksoon.github.io/gatjidolbom/privacy.html",
         "terms": "https://yksoon.github.io/gatjidolbom/terms.html"
       },
-      "adsNote": "AdMob non-personalized only, no ATT. Never add NSUserTrackingUsageDescription / expo-tracking-transparency. Real SDK wiring point: src/components/BannerAdSlot.tsx"
-    }
+      "adsNote": "AdMob non-personalized only, no ATT. Never add NSUserTrackingUsageDescription / expo-tracking-transparency. Real SDK wiring point: src/components/BannerAdSlot.tsx",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "34647621-c6e7-46fe-9e3e-0080f6c1e7fc"
+      }
+    },
+    "owner": "yksoon"
   }
 }
