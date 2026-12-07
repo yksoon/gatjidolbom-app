@@ -31,12 +31,16 @@ describe('로그인 화면 (Supabase/키 미설정)', () => {
     expect(screen.getByTestId('login-notice')).toBeTruthy();
     expect(screen.getByText(/아직 서버가 연결되지 않았어요/)).toBeTruthy();
   });
-  it('데모로 둘러보기 / 이메일 접이식', async () => {
+  it('데모 진입 버튼은 없고, 이메일은 작은 링크로 접혀 있다', async () => {
     await render(<LoginScreen />);
+    expect(screen.queryByTestId('enter-demo')).toBeNull();
+    expect(screen.queryByText(/데모/)).toBeNull();
+    expect(screen.getByText('우리 가족의 돌봄을 함께 기록해요')).toBeTruthy();
+    expect(screen.getByText('이메일로 계속하기')).toBeTruthy();
     expect(screen.queryByTestId('email-input')).toBeNull();
     await fireEvent.press(screen.getByTestId('email-toggle'));
     expect(screen.getByTestId('email-input')).toBeTruthy();
-    expect(screen.getByText('로그인 없이 데모로 둘러보기')).toBeTruthy();
+    expect(screen.getByText(/이용약관과 개인정보처리방침/)).toBeTruthy();
   });
   it('키보드 관련 props: 이메일/비밀번호 입력', async () => {
     await render(<LoginScreen />);

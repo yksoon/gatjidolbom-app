@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Image, Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthButtons } from '@/components/AuthButtons';
-import { Button, Card, H1, Screen, Soft } from '@/components/ui';
+import { Button, H1, Screen, Soft } from '@/components/ui';
 import { signInByPlatform } from '@/auth/platformSignIn';
 import { signInWithEmail, signUpWithEmail } from '@/auth/authService';
 import { mapAuthError, readPreviewHost } from '@/auth/errors';
@@ -29,7 +29,6 @@ function IpHostBanner() {
 }
 
 export default function LoginScreen() {
-  const enterDemo = useAuth((s) => s.enterDemo);
   const refresh = useAuth((s) => s.refreshFromSession);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<ProviderId | null>(null);
@@ -80,8 +79,8 @@ export default function LoginScreen() {
       <IpHostBanner />
       <View style={styles.hero}>
         <Image source={require('../../assets/images/icon.png')} style={styles.logo} accessibilityLabel="같이돌봄 로고" testID="login-logo" />
-        <H1>같이돌봄</H1>
-        <Soft style={{ textAlign: 'center' }}>둘이 함께하는 육아, 서로의 마음을 기록해요.</Soft>
+        <H1>우리 가족의 돌봄을 함께 기록해요</H1>
+        <Soft style={{ textAlign: 'center' }}>누가 챙겼는지 한 번의 탭으로 남기고, 서로의 수고에 고마움을 전해요.</Soft>
       </View>
 
       <AuthButtons onPress={onProvider} busy={busy} />
@@ -92,35 +91,32 @@ export default function LoginScreen() {
         </View>
       ) : null}
 
-      <Button label="로그인 없이 데모로 둘러보기" tone="ghost" icon="eye-outline" onPress={() => void enterDemo()} testID="enter-demo" />
-
-      <Card>
-        <Pressable testID="email-toggle" accessibilityRole="button" accessibilityState={{ expanded: emailOpen }} onPress={() => setEmailOpen((v) => !v)} style={styles.toggle}>
-          <Text style={styles.toggleText}>이메일 간편 로그인/가입 (테스트·비상용)</Text>
-          <Ionicons name={emailOpen ? 'chevron-up' : 'chevron-down'} size={20} color={colors.primary} />
-        </Pressable>
-        {emailOpen ? (
-          <View style={{ gap: 8 }}>
-            <TextInput testID="email-input" value={email} onChangeText={setEmail} placeholder="이메일" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => pwRef.current?.focus()} style={styles.input} />
-            <TextInput ref={pwRef} testID="password-input" value={pw} onChangeText={setPw} placeholder="비밀번호 (6자 이상)" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete={intent === 'up' ? 'new-password' : 'current-password'} textContentType={intent === 'up' ? 'newPassword' : 'password'} returnKeyType="done" onSubmitEditing={() => void onEmail('in')} style={styles.input} />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <View style={{ flex: 1 }}><Button label="로그인" onPress={() => onEmail('in')} disabled={emailBusy} testID="email-signin" /></View>
-              <View style={{ flex: 1 }}><Button label="가입하기" tone="ghost" onPress={() => onEmail('up')} disabled={emailBusy} testID="email-signup" /></View>
-            </View>
+      {/* 이메일 로그인은 작은 링크로 두되 App Store 심사용 계정 로그인 경로로 유지한다 */}
+      <Pressable testID="email-toggle" accessibilityRole="button" accessibilityState={{ expanded: emailOpen }} onPress={() => setEmailOpen((v) => !v)} style={styles.toggle}>
+        <Text style={styles.toggleText}>이메일로 계속하기</Text>
+        <Ionicons name={emailOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textSoft} />
+      </Pressable>
+      {emailOpen ? (
+        <View style={{ gap: 8 }}>
+          <TextInput testID="email-input" value={email} onChangeText={setEmail} placeholder="이메일" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => pwRef.current?.focus()} style={styles.input} />
+          <TextInput ref={pwRef} testID="password-input" value={pw} onChangeText={setPw} placeholder="비밀번호 (6자 이상)" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete={intent === 'up' ? 'new-password' : 'current-password'} textContentType={intent === 'up' ? 'newPassword' : 'password'} returnKeyType="done" onSubmitEditing={() => void onEmail('in')} style={styles.input} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}><Button label="로그인" onPress={() => onEmail('in')} disabled={emailBusy} testID="email-signin" /></View>
+            <View style={{ flex: 1 }}><Button label="가입하기" tone="ghost" onPress={() => onEmail('up')} disabled={emailBusy} testID="email-signup" /></View>
           </View>
-        ) : null}
-      </Card>
+        </View>
+      ) : null}
       <Soft style={{ textAlign: 'center' }}>계속하면 이용약관과 개인정보처리방침에 동의한 것으로 봐요.</Soft>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 6, paddingTop: 24, paddingBottom: 12 },
-  logo: { width: 88, height: 88, borderRadius: 22 },
+  hero: { alignItems: 'center', gap: 8, paddingTop: 16, paddingBottom: 12 },
+  logo: { width: 64, height: 64, borderRadius: 16 },
   notice: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.coralSoft, borderRadius: 12, padding: 12 },
   noticeText: { flex: 1, color: colors.coralDark, fontSize: 13, fontWeight: '600' },
-  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch.min },
-  toggleText: { fontSize: 14, fontWeight: '700', color: colors.text, flex: 1 },
+  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: touch.min },
+  toggleText: { fontSize: 14, fontWeight: '600', color: colors.textSoft, textDecorationLine: 'underline' },
   input: { minHeight: touch.comfy, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, backgroundColor: colors.bg, color: colors.text, fontSize: 16 },
 });
