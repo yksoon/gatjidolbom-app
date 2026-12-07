@@ -4,7 +4,7 @@ import { darkColors, lightColors, type Palette } from './palettes';
 import { useThemeStore } from './themeStore';
 
 export { darkColors, lightColors, type Palette } from './palettes';
-export { THEME_KEY, THEME_MODES, defaultThemeMode, isSystemThemeSupported, parseThemeMode, useThemeStore, type ThemeMode } from './themeStore';
+export { THEME_KEY, THEME_MODES, defaultThemeMode, parseThemeMode, useThemeStore, type ThemeMode } from './themeStore';
 export { contrastRatio, luminance } from './contrast';
 
 export const radius = { sm: 10, md: 16, lg: 22, pill: 999 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text } from 'react-native';
+import * as RN from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { ThemeCard } from '@/components/ThemeCard';
@@ -12,8 +13,13 @@ function Probe() {
 
 beforeEach(async () => {
   await AsyncStorage.clear();
-  useThemeStore.setState({ mode: 'light', hydrated: false });
+  useThemeStore.setState({ mode: 'system', hydrated: false });
+  jest.restoreAllMocks();
 });
+
+function mockSystem(s: 'light' | 'dark') {
+  return jest.spyOn(RN, 'useColorScheme').mockReturnValue(s);
+}
 
 describe('팔레트', () => {
   it('라이트와 다크는 같은 키를 가진다', () => {
@@ -53,33 +59,57 @@ describe('테마 선택', () => {
     expect(resolveScheme('system', null)).toBe('light');
     expect(parseThemeMode('bogus')).toBeNull();
   });
-  it('기본값은 라이트(userInterfaceStyle=light 빌드)', async () => {
+  it('저장값이 없으면 시스템이고 기본값은 저장하지 않는다', async () => {
     await act(async () => { await useThemeStore.getState().hydrate(); });
-    expect(useThemeStore.getState()).toMatchObject({ mode: 'light', hydrated: true });
+    expect(useThemeStore.getState()).toMatchObject({ mode: 'system', hydrated: true });
+    expect(await AsyncStorage.getItem(THEME_KEY)).toBeNull();
+  });
+  it('저장된 라이트는 유지된다', async () => {
+    await AsyncStorage.setItem(THEME_KEY, 'light');
+    await act(async () => { await useThemeStore.getState().hydrate(); });
+    expect(useThemeStore.getState().mode).toBe('light');
   });
   it('저장과 복원', async () => {
     await act(async () => { await useThemeStore.getState().setMode('dark'); });
     expect(await AsyncStorage.getItem(THEME_KEY)).toBe('dark');
-    useThemeStore.setState({ mode: 'light', hydrated: false });
+    useThemeStore.setState({ mode: 'system', hydrated: false });
     await act(async () => { await useThemeStore.getState().hydrate(); });
     expect(useThemeStore.getState().mode).toBe('dark');
   });
-  it('잘못 저장된 값은 무시한다', async () => {
+  it('잘못 저장된 값은 무시하고 시스템이 된다', async () => {
     await AsyncStorage.setItem(THEME_KEY, 'neon');
     await act(async () => { await useThemeStore.getState().hydrate(); });
-    expect(useThemeStore.getState().mode).toBe('light');
+    expect(useThemeStore.getState().mode).toBe('system');
+  });
+  it('네이티브에서도 시스템 선택지가 보이고 선택돼 있다', async () => {
+    mockSystem('light');
+    await render(<ThemeCard />);
+    expect(screen.getByTestId('theme-system')).toBeTruthy();
+    expect(screen.getByTestId('theme-light')).toBeTruthy();
+    expect(screen.getByTestId('theme-dark')).toBeTruthy();
+  });
+  it('시스템 모드는 colorScheme 변경을 바로 반영한다(상태바·키보드 포함)', async () => {
+    const spy = mockSystem('light');
+    const view = await render(<Probe />);
+    expect(screen.getByTestId('probe')).toHaveTextContent(`light|${lightColors.bg}|dark|light`);
+    spy.mockReturnValue('dark');
+    await view.rerender(<Probe />);
+    expect(screen.getByTestId('probe')).toHaveTextContent(`dark|${darkColors.bg}|light|dark`);
+  });
+  it('라이트를 고르면 시스템이 다크여도 라이트다', async () => {
+    mockSystem('dark');
+    await render(<><ThemeCard /><Probe /></>);
+    expect(screen.getByTestId('probe')).toHaveTextContent(`dark|${darkColors.bg}|light|dark`);
+    await act(async () => { await fireEvent.press(screen.getByTestId('theme-light')); });
+    expect(screen.getByTestId('probe')).toHaveTextContent(`light|${lightColors.bg}|dark|light`);
+    expect(await AsyncStorage.getItem(THEME_KEY)).toBe('light');
   });
   it('설정 카드에서 다크를 고르면 테마가 바뀐다', async () => {
+    mockSystem('light');
     await render(<><ThemeCard /><Probe /></>);
     expect(screen.getByTestId('probe')).toHaveTextContent(`light|${lightColors.bg}|dark|light`);
     await act(async () => { await fireEvent.press(screen.getByTestId('theme-dark')); });
     expect(screen.getByTestId('probe')).toHaveTextContent(`dark|${darkColors.bg}|light|dark`);
     expect(await AsyncStorage.getItem(THEME_KEY)).toBe('dark');
-    await act(async () => { await fireEvent.press(screen.getByTestId('theme-light')); });
-    expect(screen.getByTestId('probe')).toHaveTextContent(`light|${lightColors.bg}|dark|light`);
-  });
-  it('시스템 지원이 없는 네이티브 빌드에서는 시스템 선택지를 숨긴다', async () => {
-    await render(<ThemeCard />);
-    expect(screen.queryByTestId('theme-system')).toBeNull();
   });
 });

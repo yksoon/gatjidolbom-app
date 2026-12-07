@@ -33,7 +33,7 @@
 - 팔레트는 `src/theme/palettes.ts`(light/dark는 같은 키, 테스트로 검증). 새 색이 필요하면 두 팔레트에 함께 추가한다. 버튼 위 글자는 `onPrimary`/`onCoral`/`onPastel`, 막은 `scrim`.
 - 다크 원칙: 따뜻한 차콜·브라운 바탕(#1C1814 계열) + 크림 글자, 밝힌 세이지(primary)·산호. **차가운 회색·남색 금지, 순수 검정/흰색 금지.** 본문·버튼 글자 대비 4.5:1 이상(`theme.test.tsx`가 계산). 그림자는 다크에서 없애고 테두리(border)로 경계를 만든다.
 - 선택: 설정 탭 `ThemeCard`(시스템/라이트/다크), 기기 AsyncStorage `gatjidolbom.theme.v1`에만 저장(서버 저장 없음). 상태바는 글자색(style)만 테마에 맞추고 배경은 강제하지 않는다(Edge-to-Edge). BootSplash는 네이티브 스플래시(크림)에서 시작해 저장된 테마가 다크면 배경을 부드럽게 전환한다.
-- **TODO(다음 네이티브 빌드):** app.json `userInterfaceStyle`이 현재 `"light"`라 네이티브에서 `useColorScheme`이 항상 light다(OTA로는 못 바꿈). 그래서 네이티브는 '시스템' 선택지를 숨기고 기본값을 라이트로 둔다(웹은 prefers-color-scheme 지원). 다음 네이티브 빌드 때 `"automatic"`으로 바꾸면 `isSystemThemeSupported()`가 true가 되어 '시스템'이 나타나고 기본값이 '시스템'이 된다.
+- app.json `userInterfaceStyle`은 `automatic`(빌드 11부터 시스템 연동). 네이티브에서도 '시스템' 선택지가 보이고, 저장값이 없으면 '시스템'이다. 기본값은 저장하지 않고 사용자가 명시적으로 고른 값만 `gatjidolbom.theme.v1`에 저장한다. 상태바·키보드·BootSplash는 `useTheme()`(useColorScheme 반영)을 따른다.
 
 ## 데이터
 - Repository 인터페이스: Supabase(환경변수 있을 때) / LocalMock(폴백). service_role 키 금지.

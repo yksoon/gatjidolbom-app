@@ -1,25 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
-import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export const THEME_KEY = 'gatjidolbom.theme.v1';
 export const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
 
-/**
- * 시스템 설정을 따라갈 수 있는가.
- * 웹: prefers-color-scheme 으로 항상 가능. 네이티브: app.json userInterfaceStyle 이 automatic 일 때만
- * (light 로 고정된 빌드에서는 useColorScheme 이 항상 light 라 의미가 없다).
- */
-export function isSystemThemeSupported(): boolean {
-  if (Platform.OS === 'web') return true;
-  return Constants.expoConfig?.userInterfaceStyle === 'automatic';
-}
-
-/** 기본값: 시스템이 automatic 으로 지원되는 네이티브 빌드만 '시스템', 그 외는 기존 경험 유지(라이트). */
+/** 기본값: 저장된 선택이 없으면 '시스템'(userInterfaceStyle automatic, 빌드 11부터). 기본값 자체는 저장하지 않는다. */
 export function defaultThemeMode(): ThemeMode {
-  return Platform.OS !== 'web' && isSystemThemeSupported() ? 'system' : 'light';
+  return 'system';
 }
 
 export function parseThemeMode(raw: unknown): ThemeMode | null {
@@ -44,9 +32,8 @@ export const useThemeStore = create<ThemeState>((set) => ({
     } catch {
       saved = null;
     }
-    // 저장된 시스템 모드라도 지원되지 않는 환경이면 기본값으로 되돌린다.
-    const mode = saved === 'system' && !isSystemThemeSupported() ? defaultThemeMode() : (saved ?? defaultThemeMode());
-    set({ mode, hydrated: true });
+    // 사용자가 명시적으로 고른 값만 저장돼 있다. 없으면 '시스템'.
+    set({ mode: saved ?? defaultThemeMode(), hydrated: true });
   },
   setMode: async (mode) => {
     set({ mode });
