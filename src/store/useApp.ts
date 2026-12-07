@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { getRepository } from '@/data';
 import { applyRealtimeEvent, type RtEvent } from '@/data/realtime';
 import type { Snapshot, NewSchedule, SchedulePatch } from '@/data/repository';
+import { reportApiError } from '@/lib/sessionCheck';
 import { saveWidgetState } from '@/native/widgetBridge';
 import { clampWeight, resolveWeight } from '@/domain/weights';
 import { coreWeightRows, coreWeightValue, type CoreWeightId } from '@/domain/coreWeights';
@@ -49,6 +50,7 @@ export const useApp = create<AppState>((set, get) => {
     try {
       await fn();
     } catch (e) {
+      reportApiError(e); // 계정 삭제·세션 무효(401/403 user_not_found)면 로그아웃 처리
       set({ error: e instanceof Error ? e.message : String(e) });
     }
   };

@@ -54,3 +54,12 @@ export async function saveWidgetState(s: Snapshot, now: Date = new Date()): Prom
     /* 위젯 상태 저장 실패는 앱 동작에 영향 없음 */
   }
 }
+
+/** 로그아웃·세션 정리 시 위젯에 남은 가족 정보를 지운다. */
+export async function clearWidgetState(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(WIDGET_STATE_KEY);
+  } catch {
+    /* 무시 */
+  }
+}

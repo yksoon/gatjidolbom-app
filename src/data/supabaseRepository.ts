@@ -3,10 +3,11 @@ import { checkinMeta } from '@/domain/checkin';
 import { PAID_RETENTION_DAYS, FREE_HISTORY_DAYS } from '@/utils/plan';
 import type { CareSpace, CheckinLog, PlanTier, Reaction, ScheduleItem, SpaceMember, TaskWeight, WeightSlot, Category } from '@/domain/types';
 import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } from './repository';
+import { toApiError } from '@/lib/sessionCheck';
 import { startRealtime, type RealtimeHandlers } from './realtime';
 
-function fail(error: { message: string } | null) {
-  if (error) throw new Error(error.message);
+function fail(error: { message: string; code?: string | null; status?: number | null } | null) {
+  if (error) throw toApiError(error);
 }
 
 /**

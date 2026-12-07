@@ -7,13 +7,18 @@ import { mapAuthError, type AuthErrorLike } from './errors';
 import { buildNaverAuthorizeUrl, makeNonce } from './naver';
 import { readAuthEnv, type ProviderId } from './providers';
 import { getFlowType, readSupabaseEnv } from '@/lib/supabase';
+import { reportApiError, toApiError } from '@/lib/sessionCheck';
 import { normalizeInviteCode } from '@/lib/inviteCode';
 import type { CareSpace } from '@/domain/types';
 
 const NAVER_STATE_KEY = 'gatjidolbom.naver.state.v1';
 
 function fail(error: AuthErrorLike | null | undefined) {
-  if (error) throw new Error(mapAuthError(error));
+  if (error) {
+    const err = toApiError(error, mapAuthError(error));
+    reportApiError(err); // 계정 삭제·세션 무효면 로그인 화면으로
+    throw err;
+  }
 }
 
 /** 돌아온 URL(쿼리/해시)에서 세션을 만든다. 해시 토큰(implicit·네이버) 또는 PKCE code 를 처리. */
@@ -83,7 +88,7 @@ export async function signUpWithEmail(client: SupabaseClient, email: string, pas
 
 export async function fetchMySpaceId(client: SupabaseClient, userId: string): Promise<string | null> {
   const { data, error } = await client.from('space_members').select('space_id').eq('user_id', userId).limit(1);
-  if (error) throw new Error(mapAuthError(error));
+  if (error) throw toApiError(error, mapAuthError(error));
   return data?.length ? (data[0].space_id as string) : null;
 }
 
