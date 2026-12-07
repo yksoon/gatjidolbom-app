@@ -1,10 +1,9 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { checkinMeta } from '@/domain/checkin';
 import { PAID_RETENTION_DAYS, FREE_HISTORY_DAYS } from '@/utils/plan';
 import type { CareSpace, CheckinLog, PlanTier, Reaction, ScheduleItem, SpaceMember, TaskWeight, WeightSlot, Category } from '@/domain/types';
 import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } from './repository';
-import { DEFAULT_WEIGHT_ROWS } from './defaults';
+import { startRealtime, type RealtimeHandlers } from './realtime';
 
 function fail(error: { message: string } | null) {
   if (error) throw new Error(error.message);
@@ -12,49 +11,40 @@ function fail(error: { message: string } | null) {
 
 /**
  * Supabase 구현. anon 키 + 사용자 세션(auth.uid())만 사용하며 RLS 가 가족 단위 접근을 보장한다.
- * service_role 키는 사용하지 않는다.
- * 범위 메모: 초대 코드로 기존 space 에 합류하는 RPC 는 후속 마이그레이션에서 추가한다.
+ * service_role 키는 사용하지 않는다. 공간 생성·합류·탈퇴는 RPC(src/auth/authService.ts)로 하고,
+ * 이 클래스는 이미 소속 공간이 있는 로그인 사용자의 데이터 읽기/쓰기만 담당한다.
  */
 export class SupabaseRepository implements Repository {
   readonly kind = 'supabase' as const;
-  private client: SupabaseClient;
   private userId: string | null = null;
   private spaceId: string | null = null;
 
-  constructor(url: string, anonKey: string) {
-    this.client = createClient(url, anonKey, {
-      auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
-    });
-  }
+  constructor(private client: SupabaseClient) {}
 
   private async session(): Promise<string> {
-    if (this.userId) return this.userId;
     const { data } = await this.client.auth.getSession();
-    if (data.session) {
-      this.userId = data.session.user.id;
-    } else {
-      const res = await this.client.auth.signInAnonymously();
-      fail(res.error);
-      this.userId = res.data.user!.id;
+    const uid = data.session?.user.id;
+    if (!uid) throw new Error('로그인이 필요해요. 다시 로그인해 주세요.');
+    if (this.userId !== uid) {
+      this.userId = uid; // 계정이 바뀌면 공간 캐시 무효화
+      this.spaceId = null;
     }
-    return this.userId;
+    return uid;
   }
 
   private async space(): Promise<string> {
-    if (this.spaceId) return this.spaceId;
     const uid = await this.session();
+    if (this.spaceId) return this.spaceId;
     const { data, error } = await this.client.from('space_members').select('space_id').eq('user_id', uid).limit(1);
     fail(error);
-    if (data && data.length) {
-      this.spaceId = data[0].space_id as string;
-    } else {
-      const res = await this.client.rpc('create_care_space', { p_name: '우리 가족', p_display_name: '나' });
-      fail(res.error);
-      this.spaceId = res.data as string;
-      const rows = DEFAULT_WEIGHT_ROWS.map((r) => ({ ...r, space_id: this.spaceId, updated_by: uid }));
-      fail((await this.client.from('task_weights').insert(rows)).error);
-    }
+    if (!data?.length) throw new Error('가족 공간이 아직 없어요. 공간을 만들거나 초대 코드로 합류해 주세요.');
+    this.spaceId = data[0].space_id as string;
     return this.spaceId;
+  }
+
+  async subscribe(h: RealtimeHandlers): Promise<() => void> {
+    const sid = await this.space();
+    return startRealtime(this.client, sid, h);
   }
 
   async load(): Promise<Snapshot> {
@@ -153,7 +143,7 @@ export class SupabaseRepository implements Repository {
     return data as CareSpace;
   }
   async addMember(): Promise<SpaceMember> {
-    // 실제 계정은 초대 코드로 본인이 합류한다 (합류 RPC 는 후속 마이그레이션 범위).
+    // 실제 계정은 초대 코드로 본인이 합류한다 (join_care_space_by_code RPC).
     throw new Error('초대 코드를 공유해 상대방이 직접 합류해 주세요.');
   }
   async resetDemo() {

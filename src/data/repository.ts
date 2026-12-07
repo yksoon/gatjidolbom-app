@@ -1,3 +1,4 @@
+import type { RealtimeHandlers } from './realtime';
 import type {
   CareSpace, Category, CheckinLog, PlanTier, Reaction, Role, ScheduleItem, SpaceMember, TaskWeight, WeightSlot,
 } from '@/domain/types';
@@ -52,4 +53,6 @@ export interface Repository {
   addMember(displayName: string, role: Role): Promise<SpaceMember>;
   /** 데모 데이터 초기화 (LocalMock 전용, Supabase 는 no-op) */
   resetDemo(): Promise<void>;
+  /** 같은 공간의 변경(배우자 체크인·리액션·가중치·일정)을 실시간으로 받는다. LocalMock 은 미지원. 반환 함수로 해제 */
+  subscribe?(h: RealtimeHandlers): Promise<() => void>;
 }

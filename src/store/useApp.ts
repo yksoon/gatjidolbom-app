@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getRepository } from '@/data';
+import { applyRealtimeEvent, type RtEvent } from '@/data/realtime';
 import type { Snapshot, NewSchedule, SchedulePatch } from '@/data/repository';
 import { saveWidgetState } from '@/native/widgetBridge';
 import { clampWeight, resolveWeight } from '@/domain/weights';
@@ -28,6 +29,13 @@ interface AppState extends Partial<Snapshot> {
   setPlan(tier: PlanTier): Promise<void>;
   addMember(name: string, role: Role): Promise<string | null>;
   resetDemo(): Promise<void>;
+  /** 로그아웃·탈퇴·모드 전환 시 메모리 상태 비우기 */
+  reset(): void;
+  applyRealtime(e: RtEvent): void;
+  startRealtime(): Promise<void>;
+  stopRealtime(): void;
+  /** 앱이 다시 활성화되거나 재연결됐을 때 전체 재로드 */
+  resync(): Promise<void>;
 }
 
 export const useApp = create<AppState>((set, get) => {
@@ -44,6 +52,8 @@ export const useApp = create<AppState>((set, get) => {
       set({ error: e instanceof Error ? e.message : String(e) });
     }
   };
+  let unsubscribe: (() => void) | null = null;
+  let subscribing = 0;
   return {
     ready: false,
     error: null,
@@ -119,6 +129,33 @@ export const useApp = create<AppState>((set, get) => {
       } catch (e) {
         return e instanceof Error ? e.message : String(e);
       }
+    },
+    reset: () => {
+      get().stopRealtime();
+      set({ ready: false, error: null, space: undefined, members: undefined, weights: undefined, schedule: undefined, logs: undefined, currentUserId: undefined });
+    },
+    applyRealtime: (e) => {
+      const patch = applyRealtimeEvent(get(), e);
+      if (Object.keys(patch).length) set(patch);
+    },
+    resync: () => guard(refresh),
+    startRealtime: async () => {
+      get().stopRealtime();
+      const r = repo();
+      if (!r.subscribe) return;
+      const ticket = ++subscribing;
+      try {
+        const stop = await r.subscribe({ onEvent: (e) => get().applyRealtime(e), onResync: () => void get().resync() });
+        if (ticket !== subscribing) stop(); // 구독 준비 중에 해제됨
+        else unsubscribe = stop;
+      } catch (e) {
+        set({ error: e instanceof Error ? e.message : String(e) });
+      }
+    },
+    stopRealtime: () => {
+      subscribing++;
+      unsubscribe?.();
+      unsubscribe = null;
     },
     resetDemo: () => guard(async () => { await repo().resetDemo(); await refresh(); }),
   };

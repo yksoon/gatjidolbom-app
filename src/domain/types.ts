@@ -13,6 +13,8 @@ export interface CareSpace {
   ads_removed: boolean;
   archive_retention_days: number;
   subscription_expires_at: string | null;
+  /** 배우자 합류용 초대 코드 8자 (서버 발급). 데모 데이터에는 없을 수 있다. */
+  invite_code?: string | null;
   created_at: string;
 }
 
