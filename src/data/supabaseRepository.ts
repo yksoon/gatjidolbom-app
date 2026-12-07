@@ -1,10 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { resolveTimeSlot } from '@/domain/timeSlot';
-import { resolveWeight } from '@/domain/weights';
+import { checkinMeta } from '@/domain/checkin';
 import { PAID_RETENTION_DAYS, FREE_HISTORY_DAYS } from '@/utils/plan';
 import type { CareSpace, CheckinLog, PlanTier, Reaction, ScheduleItem, SpaceMember, TaskWeight, WeightSlot, Category } from '@/domain/types';
-import type { NewCheckin, NewSchedule, Repository, Snapshot } from './repository';
+import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } from './repository';
 import { DEFAULT_WEIGHT_ROWS } from './defaults';
 
 function fail(error: { message: string } | null) {
@@ -93,11 +92,27 @@ export class SupabaseRepository implements Repository {
   async setScheduleActive(id: string, active: boolean) {
     fail((await this.client.from('schedule_items').update({ is_active: active }).eq('id', id)).error);
   }
+  async updateSchedule(id: string, patch: SchedulePatch) {
+    fail((await this.client.from('schedule_items').update(patch).eq('id', id)).error);
+  }
+  async deleteSchedule(id: string) {
+    fail((await this.client.from('schedule_items').delete().eq('id', id)).error); // 기록은 on delete set null 로 유지
+  }
+  async deleteCheckin(logId: string) {
+    fail((await this.client.from('checkin_logs').delete().eq('id', logId)).error);
+  }
+  async updateSpaceName(name: string) {
+    const sid = await this.space();
+    fail((await this.client.from('care_spaces').update({ name }).eq('id', sid)).error);
+  }
+  async updateMemberName(userId: string, name: string) {
+    const sid = await this.space();
+    fail((await this.client.from('space_members').update({ display_name: name }).eq('space_id', sid).eq('user_id', userId)).error);
+  }
   async addCheckin(c: NewCheckin): Promise<CheckinLog> {
     const sid = await this.space();
-    const slot = resolveTimeSlot(c.at);
     const { data: w } = await this.client.from('task_weights').select('*').eq('space_id', sid);
-    const applied = resolveWeight(((w ?? []) as TaskWeight[]).map((x) => ({ ...x, weight: Number(x.weight) })), c.category, slot);
+    const { time_slot: slot, applied_weight: applied } = checkinMeta(((w ?? []) as TaskWeight[]).map((x) => ({ ...x, weight: Number(x.weight) })), c.category, c.at);
     const { data, error } = await this.client
       .from('checkin_logs')
       .insert({

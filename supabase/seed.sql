@@ -10,11 +10,11 @@ begin
   insert into public.space_members (space_id, user_id, display_name, role) values
     (v_space, v_mom, '엄마', 'parent'), (v_space, v_dad, '아빠', 'parent') on conflict do nothing;
 
-  -- 합의 가중치: 야간 1.5, 외출(등·하원) 1.3
+  -- 합의 가중치: 야간 1.5, 외출(등·하원) 1.3, 투약·아플 때 집중 케어 1.2
   insert into public.task_weights (space_id, category, time_slot, weight, updated_by) values
     (v_space, 'feeding', 'night', 1.50, v_mom), (v_space, 'nap', 'night', 1.50, v_mom),
     (v_space, 'medicine', 'night', 1.50, v_mom), (v_space, 'hygiene', 'night', 1.50, v_mom),
-    (v_space, 'other', 'night', 1.50, v_mom), (v_space, 'outing', 'all', 1.30, v_dad)
+    (v_space, 'other', 'night', 1.50, v_mom), (v_space, 'outing', 'all', 1.30, v_dad), (v_space, 'medicine', 'all', 1.20, v_mom)
   on conflict do nothing;
 
   insert into public.schedule_items (space_id, title, category, schedule_type, scheduled_time, scheduled_date, recurrence_days) values

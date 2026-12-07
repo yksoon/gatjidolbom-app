@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { getRepository } from '@/data';
-import type { Snapshot, NewSchedule } from '@/data/repository';
+import type { Snapshot, NewSchedule, SchedulePatch } from '@/data/repository';
 import { saveWidgetState } from '@/native/widgetBridge';
 import { clampWeight, resolveWeight } from '@/domain/weights';
+import { coreWeightRows, coreWeightValue, type CoreWeightId } from '@/domain/coreWeights';
+import { QUICK_LOG_OPTIONS } from '@/domain/checkin';
 import type { Category, PlanTier, Reaction, Role, WeightSlot } from '@/domain/types';
 
 interface AppState extends Partial<Snapshot> {
@@ -12,6 +14,13 @@ interface AppState extends Partial<Snapshot> {
   init(): Promise<void>;
   switchUser(userId: string): Promise<void>;
   checkIn(itemId: string, note?: string): Promise<void>;
+  undoCheckin(logId: string): Promise<void>;
+  quickLog(optionKey: string): Promise<void>;
+  updateSchedule(id: string, patch: SchedulePatch): Promise<void>;
+  deleteSchedule(id: string): Promise<void>;
+  updateSpaceName(name: string): Promise<void>;
+  updateMemberName(userId: string, name: string): Promise<void>;
+  adjustCoreWeight(id: CoreWeightId, delta: number): Promise<void>;
   toggleReaction(logId: string, reaction: Reaction): Promise<void>;
   addSchedule(n: NewSchedule): Promise<void>;
   setScheduleActive(id: string, active: boolean): Promise<void>;
@@ -56,6 +65,31 @@ export const useApp = create<AppState>((set, get) => {
           note: note?.trim() ? note.trim() : null,
           at: new Date(),
         });
+        await refresh();
+      }),
+    undoCheckin: (logId) =>
+      guard(async () => {
+        await repo().deleteCheckin(logId);
+        await refresh();
+      }),
+    quickLog: (optionKey) =>
+      guard(async () => {
+        const opt = QUICK_LOG_OPTIONS.find((o) => o.key === optionKey);
+        const { currentUserId } = get();
+        if (!opt || !currentUserId) return;
+        // schedule_item_id = null, time_slot·applied_weight 는 Repository 가 시각·가중치로 자동 계산
+        await repo().addCheckin({ schedule_item_id: null, actor_user_id: currentUserId, category: opt.category, note: opt.label, at: new Date() });
+        await refresh();
+      }),
+    updateSchedule: (id, patch) => guard(async () => { await repo().updateSchedule(id, patch); await refresh(); }),
+    deleteSchedule: (id) => guard(async () => { await repo().deleteSchedule(id); await refresh(); }),
+    updateSpaceName: (name) => guard(async () => { await repo().updateSpaceName(name.trim()); await refresh(); }),
+    updateMemberName: (userId, name) => guard(async () => { await repo().updateMemberName(userId, name.trim()); await refresh(); }),
+    adjustCoreWeight: (id, delta) =>
+      guard(async () => {
+        const { weights, currentUserId } = get();
+        const next = coreWeightValue(weights ?? [], id) + delta;
+        for (const r of coreWeightRows(id, next)) await repo().setWeight(r.category, r.time_slot, r.weight, currentUserId ?? '');
         await refresh();
       }),
     toggleReaction: (logId, reaction) =>

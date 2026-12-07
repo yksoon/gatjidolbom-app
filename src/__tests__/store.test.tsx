@@ -78,13 +78,22 @@ describe('데이터 레이어', () => {
   });
 });
 
+/** 시각과 무관하게 오늘 반드시 미완료인 일정(23:59 단발)을 하나 추가한다. */
+async function addPendingToday(time = '23:59', category: 'medicine' | 'feeding' = 'medicine') {
+  await act(async () => {
+    await useApp.getState().addSchedule({ title: '테스트 일정', category, schedule_type: 'one_off', scheduled_time: time, scheduled_date: dateKey(new Date()), recurrence_days: null });
+  });
+  return useApp.getState().schedule!.find((i) => i.title === '테스트 일정')!.id;
+}
+
 describe('UI', () => {
   it('오늘 탭: 광고 없음, 체크인 버튼으로 완료 처리', async () => {
+    const id = await addPendingToday();
     await render(<TodayScreen />);
     expect(screen.queryByTestId('banner-ad-slot')).toBeNull();
-    const btn = await screen.findByTestId('checkin-s-ped');
+    const btn = await screen.findByTestId(`checkin-${id}`);
     await act(async () => { await fireEvent.press(btn); });
-    await waitFor(() => expect(screen.queryByTestId('checkin-s-ped')).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId(`checkin-${id}`)).toBeNull());
   });
 
   it('free ↔ paid 전환 시 배너 노출/제거', async () => {
@@ -113,11 +122,77 @@ describe('UI', () => {
 
   it('설정: 가중치 스테퍼가 값을 바꾸고 개발자 토글이 플랜을 바꾼다', async () => {
     await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('detail-weights-toggle'));
     expect(screen.getByTestId('weight-feeding-night-value').props.children.join('')).toBe('×1.5');
     await act(async () => { await fireEvent.press(screen.getByTestId('weight-feeding-night-inc')); });
     await waitFor(() => expect(screen.getByTestId('weight-feeding-night-value').props.children.join('')).toBe('×1.6'));
     expect(screen.getByTestId('plan-label')).toHaveTextContent('무료 플랜(광고 포함)');
     await act(async () => { await fireEvent(screen.getByTestId('plan-toggle'), 'valueChange', true); });
     await waitFor(() => expect(screen.getByTestId('plan-label')).toHaveTextContent('유료 아카이브(광고 제거)'));
+  });
+});
+
+describe('오늘 탭 새 UX', () => {
+  it('미완료 첫 카드에 다음 순서 배지, 체크인 후 완료 섹션으로 이동·되돌리기', async () => {
+    const id = await addPendingToday();
+    await render(<TodayScreen />);
+    expect(await screen.findByTestId('next-card')).toBeTruthy();
+    await act(async () => { await fireEvent.press(screen.getByTestId(`checkin-${id}`)); });
+    await waitFor(() => expect(screen.queryByTestId(`checkin-${id}`)).toBeNull());
+    const done = useApp.getState().logs!.find((l) => l.schedule_item_id === id)!;
+    expect(await screen.findByTestId(`log-${done.id}`)).toBeTruthy();
+    await act(async () => { await fireEvent.press(screen.getByTestId(`undo-${done.id}`)); });
+    await waitFor(() => expect(screen.getByTestId(`checkin-${id}`)).toBeTruthy());
+  });
+  it('빠른 기록 2탭: schedule_item_id null, time_slot·가중치 자동', async () => {
+    await render(<TodayScreen />);
+    const before = useApp.getState().logs!.length;
+    await fireEvent.press(screen.getByTestId('quick-log-open'));
+    await act(async () => { await fireEvent.press(await screen.findByTestId('quick-medicine')); });
+    await waitFor(() => expect(useApp.getState().logs!.length).toBe(before + 1));
+    const log = useApp.getState().logs!.at(-1)!;
+    expect(log).toMatchObject({ schedule_item_id: null, category: 'medicine', note: '투약' });
+    expect(['weekday_day', 'weekday_evening', 'night', 'weekend']).toContain(log.time_slot);
+    expect(log.applied_weight).toBeGreaterThanOrEqual(1.2);
+  });
+  it('헤더에 가족 이름과 호칭이 반영된다', async () => {
+    await act(async () => { await useApp.getState().updateSpaceName('  새싹네  '); await useApp.getState().updateMemberName('user-dad', '아버지'); });
+    await render(<TodayScreen />);
+    expect(screen.getByTestId('family-name')).toHaveTextContent('새싹네');
+    expect(screen.getByText('아버지')).toBeTruthy();
+    await boot(); // 영속화
+    expect(useApp.getState().space!.name).toBe('새싹네');
+  });
+});
+
+describe('설정 핵심 가중치', () => {
+  it('야간 +0.1 -> 모든 카테고리 night 행 반영, 투약 all 기본 1.2', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.getByTestId('core-medicine-value')).toHaveTextContent('×1.2');
+    await act(async () => { await fireEvent.press(screen.getByTestId('core-night-inc')); });
+    await waitFor(() => expect(screen.getByTestId('core-night-value')).toHaveTextContent('×1.6'));
+    const w = useApp.getState().weights!;
+    expect(w.filter((x) => x.time_slot === 'night').every((x) => x.weight === 1.6)).toBe(true);
+    expect(w.find((x) => x.category === 'medicine' && x.time_slot === 'all')!.weight).toBe(1.2);
+  });
+  it('가족 이름 인라인 편집', async () => {
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('space-name-edit'));
+    await fireEvent.changeText(screen.getByTestId('space-name-input'), '우리집');
+    await act(async () => { await fireEvent.press(screen.getByTestId('space-name-save')); });
+    await waitFor(() => expect(useApp.getState().space!.name).toBe('우리집'));
+  });
+});
+
+describe('일정 수정·삭제', () => {
+  it('repository update/delete 가 영속화되고 기록은 남는다', async () => {
+    const id = await addPendingToday();
+    await act(async () => { await useApp.getState().checkIn(id); });
+    await act(async () => { await useApp.getState().updateSchedule(id, { scheduled_time: '22:10', title: '수정됨' }); });
+    expect(useApp.getState().schedule!.find((i) => i.id === id)).toMatchObject({ scheduled_time: '22:10', title: '수정됨' });
+    await act(async () => { await useApp.getState().deleteSchedule(id); });
+    await boot();
+    expect(useApp.getState().schedule!.find((i) => i.id === id)).toBeUndefined();
+    expect(useApp.getState().logs!.some((l) => l.note === null && l.category === 'medicine')).toBe(true);
   });
 });

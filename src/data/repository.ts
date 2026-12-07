@@ -10,6 +10,8 @@ export interface Snapshot {
   logs: CheckinLog[];
   /** 현재 로그인한 사용자 (mock 에서는 엄마/아빠 전환 가능) */
   currentUserId: string;
+  /** LocalMock 저장 데이터 스키마 버전 (마이그레이션용) */
+  schemaVersion?: number;
 }
 
 export interface NewSchedule {
@@ -20,6 +22,8 @@ export interface NewSchedule {
   scheduled_date: string | null;
   recurrence_days: number[] | null;
 }
+
+export type SchedulePatch = Partial<Pick<NewSchedule, 'title' | 'scheduled_time' | 'scheduled_date' | 'recurrence_days'>>;
 
 export interface NewCheckin {
   schedule_item_id: string | null;
@@ -35,7 +39,13 @@ export interface Repository {
   setCurrentUser(userId: string): Promise<void>;
   addSchedule(s: NewSchedule): Promise<ScheduleItem>;
   setScheduleActive(id: string, active: boolean): Promise<void>;
+  updateSchedule(id: string, patch: SchedulePatch): Promise<void>;
+  deleteSchedule(id: string): Promise<void>;
   addCheckin(c: NewCheckin): Promise<CheckinLog>;
+  /** 체크인 취소(되돌리기) */
+  deleteCheckin(logId: string): Promise<void>;
+  updateSpaceName(name: string): Promise<void>;
+  updateMemberName(userId: string, name: string): Promise<void>;
   setReaction(logId: string, reaction: Reaction | null): Promise<void>;
   setWeight(category: Category, slot: WeightSlot, weight: number, by: string): Promise<void>;
   setPlan(tier: PlanTier): Promise<CareSpace>;

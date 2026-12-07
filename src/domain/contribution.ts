@@ -24,7 +24,7 @@ export interface BucketShare<K extends string> {
   /** 전체 돌봄 중 이 구간이 차지하는 비율 */
   percent: number;
   /** 이 구간 안에서의 구성원별 분담 비율 */
-  byMember: { userId: string; percent: number }[];
+  byMember: { userId: string; percent: number; count: number }[];
 }
 export interface ContributionResult {
   mode: ContributionMode;
@@ -71,6 +71,8 @@ export function computeContribution(
   const cntBy = new Map<string, number>();
   const slotMember = new Map<string, number>();
   const catMember = new Map<string, number>();
+  const slotCount = new Map<string, number>();
+  const catCount = new Map<string, number>();
   let total = 0;
   for (const log of logs) {
     const w = logWeight(log, weights, mode);
@@ -81,6 +83,8 @@ export function computeContribution(
     const ck = `${log.category}|${log.actor_user_id}`;
     slotMember.set(sk, (slotMember.get(sk) ?? 0) + w);
     catMember.set(ck, (catMember.get(ck) ?? 0) + w);
+    slotCount.set(sk, (slotCount.get(sk) ?? 0) + 1);
+    catCount.set(ck, (catCount.get(ck) ?? 0) + 1);
   }
   const sums = members.map((m) => sumBy.get(m.user_id) ?? 0);
   const pcts = toPercents(sums);
@@ -92,7 +96,7 @@ export function computeContribution(
     percent: pcts[i],
   }));
 
-  const bucket = <K extends string>(keys: K[], map: Map<string, number>): BucketShare<K>[] => {
+  const bucket = <K extends string>(keys: K[], map: Map<string, number>, counts: Map<string, number>): BucketShare<K>[] => {
     const totals = keys.map((k) => members.reduce((a, m) => a + (map.get(`${k}|${m.user_id}`) ?? 0), 0));
     const keyPct = toPercents(totals);
     return keys.map((k, i) => ({
@@ -102,7 +106,7 @@ export function computeContribution(
       byMember: (() => {
         const vals = members.map((m) => map.get(`${k}|${m.user_id}`) ?? 0);
         const p = toPercents(vals);
-        return members.map((m, j) => ({ userId: m.user_id, percent: p[j] }));
+        return members.map((m, j) => ({ userId: m.user_id, percent: p[j], count: counts.get(`${k}|${m.user_id}`) ?? 0 }));
       })(),
     }));
   };
@@ -112,7 +116,7 @@ export function computeContribution(
     total: Math.round(total * 100) / 100,
     count: logs.length,
     members: memberShares,
-    bySlot: bucket(TIME_SLOTS, slotMember),
-    byCategory: bucket(CATEGORIES, catMember),
+    bySlot: bucket(TIME_SLOTS, slotMember, slotCount),
+    byCategory: bucket(CATEGORIES, catMember, catCount),
   };
 }

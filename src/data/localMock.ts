@@ -1,8 +1,8 @@
-import { resolveTimeSlot } from '@/domain/timeSlot';
-import { resolveWeight } from '@/domain/weights';
+import { checkinMeta } from '@/domain/checkin';
 import { PAID_RETENTION_DAYS, FREE_HISTORY_DAYS } from '@/utils/plan';
 import type { CareSpace, CheckinLog, PlanTier, Reaction, Role, ScheduleItem, SpaceMember, WeightSlot, Category } from '@/domain/types';
-import type { NewCheckin, NewSchedule, Repository, Snapshot } from './repository';
+import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } from './repository';
+import { migrateSnapshot, SCHEMA_VERSION } from './migrate';
 import { buildSeed } from './seed';
 
 export interface KeyValueStore {
@@ -29,13 +29,17 @@ export class LocalMockRepository implements Repository {
     const raw = await this.store.getItem(STORAGE_KEY);
     if (raw) {
       try {
-        this.snap = JSON.parse(raw) as Snapshot;
-        return this.snap;
+        const migrated = migrateSnapshot(JSON.parse(raw), this.nowFn().toISOString());
+        if (migrated) {
+          this.snap = migrated;
+          await this.persist(); // 새 스키마 버전으로 저장
+          return this.snap;
+        }
       } catch {
         /* 손상된 데이터면 시드로 복구 */
       }
     }
-    this.snap = buildSeed(this.nowFn());
+    this.snap = { ...buildSeed(this.nowFn()), schemaVersion: SCHEMA_VERSION };
     await this.persist();
     return this.snap;
   }
@@ -68,13 +72,42 @@ export class LocalMockRepository implements Repository {
     if (it) it.is_active = active;
     await this.persist();
   }
+  async updateSchedule(id: string, patch: SchedulePatch) {
+    const s = await this.ensure();
+    const it = s.schedule.find((i) => i.id === id);
+    if (it) Object.assign(it, patch);
+    await this.persist();
+  }
+  async deleteSchedule(id: string) {
+    const s = await this.ensure();
+    s.schedule = s.schedule.filter((i) => i.id !== id);
+    // DB 의 on delete set null 과 동일하게 기록은 남기고 연결만 끊는다
+    s.logs.forEach((l) => { if (l.schedule_item_id === id) l.schedule_item_id = null; });
+    await this.persist();
+  }
+  async deleteCheckin(logId: string) {
+    const s = await this.ensure();
+    s.logs = s.logs.filter((l) => l.id !== logId);
+    await this.persist();
+  }
+  async updateSpaceName(name: string) {
+    const s = await this.ensure();
+    s.space.name = name;
+    await this.persist();
+  }
+  async updateMemberName(userId: string, name: string) {
+    const s = await this.ensure();
+    const m = s.members.find((x) => x.user_id === userId);
+    if (m) m.display_name = name;
+    await this.persist();
+  }
   async addCheckin(c: NewCheckin): Promise<CheckinLog> {
     const s = await this.ensure();
-    const slot = resolveTimeSlot(c.at);
+    const meta = checkinMeta(s.weights, c.category, c.at); // time_slot + applied_weight 스냅샷
     const log: CheckinLog = {
       id: uid('log'), space_id: s.space.id, schedule_item_id: c.schedule_item_id, actor_user_id: c.actor_user_id,
-      category: c.category, time_slot: slot, checked_at: c.at.toISOString(), note: c.note, reaction: null,
-      applied_weight: resolveWeight(s.weights, c.category, slot), // 스냅샷
+      category: c.category, time_slot: meta.time_slot, checked_at: c.at.toISOString(), note: c.note, reaction: null,
+      applied_weight: meta.applied_weight,
     };
     s.logs.push(log);
     await this.persist();
@@ -113,7 +146,7 @@ export class LocalMockRepository implements Repository {
     return m;
   }
   async resetDemo() {
-    this.snap = buildSeed(this.nowFn());
+    this.snap = { ...buildSeed(this.nowFn()), schemaVersion: SCHEMA_VERSION };
     await this.persist();
   }
 }

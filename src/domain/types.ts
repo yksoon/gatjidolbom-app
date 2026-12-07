@@ -85,21 +85,23 @@ export const CATEGORY_EMOJI: Record<Category, string> = {
   hygiene: '🛁',
   other: '🧸',
 };
-// 야간은 주말 밤도 포함하지만 표기는 정해진 라벨 '평일 야간'을 따른다.
+// 야간(23:00~07:00)은 요일과 무관하다.
 export const SLOT_LABEL: Record<WeightSlot, string> = {
   weekday_day: '평일 주간',
   weekday_evening: '평일 저녁',
-  night: '평일 야간',
+  night: '야간·새벽',
   weekend: '주말',
   all: '모든 시간대',
 };
+// DB enum('thanks','heart','night_hug')은 그대로 두고 라벨만 바꿨다: heart=💛 고마워 / thanks=👏 최고 / night_hug=🌙 야간 수고했어
+export const REACTIONS: Reaction[] = ['heart', 'thanks', 'night_hug'];
 export const REACTION_LABEL: Record<Reaction, string> = {
-  thanks: '고마워요',
-  heart: '하트',
-  night_hug: '야간 수고했어요',
+  heart: '고마워',
+  thanks: '최고',
+  night_hug: '야간 수고했어',
 };
 export const REACTION_EMOJI: Record<Reaction, string> = {
-  thanks: '🙏',
   heart: '💛',
-  night_hug: '🫂',
+  thanks: '👏',
+  night_hug: '🌙',
 };
