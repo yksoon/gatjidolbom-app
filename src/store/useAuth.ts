@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { setDemoMode } from '@/data';
 import { fetchMySpaceId, deleteMyAccount } from '@/auth/authService';
 import { mapAuthError } from '@/auth/errors';
-import { detectAuthProvider, type AuthProviderKind } from '@/auth/account';
+import { accountEmail, detectAuthProvider, type AuthProviderKind } from '@/auth/account';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import type { AuthStatus } from '@/lib/routeGuard';
 import { kakaoNativeLogout } from '@/auth/kakaoNative';
@@ -75,7 +75,7 @@ export const useAuth = create<AuthState>((set, get) => {
       const { data } = await client.auth.getSession();
       const user = data.session?.user;
       if (!user) return toSignedOut();
-      set({ status: 'authed', userId: user.id, email: user.email ?? null, provider: detectAuthProvider(user), hasSpace: null });
+      set({ status: 'authed', userId: user.id, email: accountEmail(user), provider: detectAuthProvider(user), hasSpace: null });
       try {
         const sid = await fetchMySpaceId(client, user.id);
         set({ hasSpace: !!sid });

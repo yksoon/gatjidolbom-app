@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthButtons } from '@/components/AuthButtons';
 import { Button, Card, H1, Screen, Soft } from '@/components/ui';
@@ -79,7 +79,7 @@ export default function LoginScreen() {
     <Screen>
       <IpHostBanner />
       <View style={styles.hero}>
-        <Text style={styles.logo}>🏡</Text>
+        <Image source={require('../../assets/images/icon.png')} style={styles.logo} accessibilityLabel="같이돌봄 로고" testID="login-logo" />
         <H1>같이돌봄</H1>
         <Soft style={{ textAlign: 'center' }}>둘이 함께하는 육아, 서로의 마음을 기록해요.</Soft>
       </View>
@@ -117,7 +117,7 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: 6, paddingTop: 24, paddingBottom: 12 },
-  logo: { fontSize: 56 },
+  logo: { width: 88, height: 88, borderRadius: 22 },
   notice: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.coralSoft, borderRadius: 12, padding: 12 },
   noticeText: { flex: 1, color: colors.coralDark, fontSize: 13, fontWeight: '600' },
   toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch.min },

@@ -1,14 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { PROVIDERS, type ProviderId, type ProviderInfo } from '@/auth/providers';
-
-function Mark({ p }: { p: ProviderInfo }) {
-  if (p.id === 'apple') return <Ionicons name="logo-apple" size={20} color={p.fg} />;
-  if (p.id === 'google') return <Ionicons name="logo-google" size={18} color="#4285F4" />;
-  if (p.id === 'kakao') return <Ionicons name="chatbubble" size={18} color={p.fg} />;
-  return <Text style={{ color: p.fg, fontSize: 18, fontWeight: '900' }}>N</Text>;
-}
+import { ProviderMark } from '@/components/ProviderIcon';
+import { PROVIDERS, type ProviderId } from '@/auth/providers';
 
 /** 브랜드 가이드 준수 소셜 로그인 버튼 4종 (높이 48px). */
 export function AuthButtons({ onPress, busy }: { onPress: (id: ProviderId) => void; busy?: ProviderId | null }) {
@@ -24,7 +17,7 @@ export function AuthButtons({ onPress, busy }: { onPress: (id: ProviderId) => vo
           onPress={() => onPress(p.id)}
           style={({ pressed }) => [styles.btn, { backgroundColor: p.bg, borderColor: p.border ?? p.bg, opacity: pressed || (busy && busy !== p.id) ? 0.75 : 1 }]}
         >
-          <View style={styles.mark}><Mark p={p} /></View>
+          <View style={styles.mark}><ProviderMark kind={p.id} size={p.id === 'google' ? 18 : 20} /></View>
           <Text style={[styles.label, { color: p.fg }]}>{busy === p.id ? '연결 중…' : p.label}</Text>
           <View style={styles.mark} />
         </Pressable>

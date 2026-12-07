@@ -5,7 +5,8 @@ import { router } from 'expo-router';
 import { CopyButton } from '@/components/CopyButton';
 import { formatInviteCode } from '@/lib/inviteCode';
 import { useAuth } from '@/store/useAuth';
-import { accountLabel, displayEmail, PROVIDER_BADGE } from '@/auth/account';
+import { ProviderIcon } from '@/components/ProviderIcon';
+import { accountLabel, displayEmail } from '@/auth/account';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
@@ -212,9 +213,7 @@ export default function SettingsScreen() {
         ) : (
           <>
             <View style={styles.accountRow} testID="account-info">
-              <View style={[styles.providerBadge, { backgroundColor: PROVIDER_BADGE[provider].bg, borderColor: PROVIDER_BADGE[provider].border ?? PROVIDER_BADGE[provider].bg }]}>
-                <Ionicons name={PROVIDER_BADGE[provider].icon as never} size={20} color={PROVIDER_BADGE[provider].fg} />
-              </View>
+              <ProviderIcon kind={provider} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.name} testID="account-label">{accountLabel(provider, members.find((m) => m.user_id === userId)?.display_name)}</Text>
                 <Soft>{displayEmail(email, provider)}</Soft>
@@ -255,7 +254,6 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   accountRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: touch.min },
-  providerBadge: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: touch.min },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: touch.min, flexShrink: 1 },
   name: { fontSize: 15, fontWeight: '700', color: colors.text },

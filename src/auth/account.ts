@@ -4,15 +4,19 @@ export type AuthProviderKind = 'apple' | 'google' | 'kakao' | 'naver' | 'email' 
 interface UserLike {
   email?: string | null;
   app_metadata?: { provider?: string; providers?: string[] } | null;
-  user_metadata?: { provider?: string } | null;
+  user_metadata?: { provider?: string; naver_email?: string | null; kakao_email?: string | null } | null;
 }
 
 const KNOWN: AuthProviderKind[] = ['apple', 'google', 'kakao', 'naver', 'email'];
 const NAVER_FAKE = /^naver_.*@naver\.gatjidolbom\.invalid$/i;
+const KAKAO_FAKE = /^kakao_.*@kakao\.gatjidolbom\.invalid$/i;
 const APPLE_RELAY = /@privaterelay\.appleid\.com$/i;
 
 export function isNaverSyntheticEmail(email?: string | null): boolean {
   return !!email && NAVER_FAKE.test(email);
+}
+export function isKakaoSyntheticEmail(email?: string | null): boolean {
+  return !!email && KAKAO_FAKE.test(email);
 }
 export function isApplePrivateRelay(email?: string | null): boolean {
   return !!email && APPLE_RELAY.test(email);
@@ -23,6 +27,7 @@ export function detectAuthProvider(user: UserLike | null | undefined): AuthProvi
   if (!user) return 'unknown';
   const main = (user.app_metadata?.provider ?? '').toLowerCase();
   const all = (user.app_metadata?.providers ?? []).map((p) => p.toLowerCase());
+  if (main === 'kakao' || user.user_metadata?.provider === 'kakao' || isKakaoSyntheticEmail(user.email)) return 'kakao';
   if (main === 'naver' || user.user_metadata?.provider === 'naver' || isNaverSyntheticEmail(user.email)) return 'naver';
   if ((KNOWN as string[]).includes(main)) return main as AuthProviderKind;
   const social = all.find((p) => (KNOWN as string[]).includes(p) && p !== 'email');
@@ -46,18 +51,22 @@ export function accountLabel(p: AuthProviderKind, displayName?: string | null): 
   return n ? `${n} · ${base}` : base;
 }
 
+/** 계정 카드에 보일 실제 이메일: 네이버·카카오는 가상 이메일 대신 user_metadata 의 실제 이메일, 그 외는 user.email. 없으면 null. */
+export function accountEmail(user: UserLike | null | undefined): string | null {
+  if (!user) return null;
+  const p = detectAuthProvider(user);
+  if (p === 'naver') return user.user_metadata?.naver_email || null;
+  if (p === 'kakao') return user.user_metadata?.kakao_email || null;
+  return isNaverSyntheticEmail(user.email) || isKakaoSyntheticEmail(user.email) ? null : (user.email ?? null);
+}
+
 /** 릴레이/가상 이메일은 숨기고 보조 문구, 실제 이메일은 그대로. */
 export function displayEmail(email: string | null | undefined, p: AuthProviderKind): string {
-  if (!email || isNaverSyntheticEmail(email)) return p === 'naver' ? '이메일 비공개(네이버 로그인)' : '이메일 정보 없음';
+  if (!email || isNaverSyntheticEmail(email) || isKakaoSyntheticEmail(email)) {
+    if (p === 'naver') return '이메일 정보 없음(네이버 로그인)';
+    if (p === 'kakao') return '이메일 정보 없음(카카오 로그인)';
+    return '이메일 정보 없음';
+  }
   if (isApplePrivateRelay(email)) return '이메일 비공개(Apple 이메일 가리기)';
   return email;
 }
-
-export const PROVIDER_BADGE: Record<AuthProviderKind, { icon: string; bg: string; fg: string; border?: string }> = {
-  apple: { icon: 'logo-apple', bg: '#000000', fg: '#FFFFFF' },
-  kakao: { icon: 'chatbubble', bg: '#FEE500', fg: 'rgba(0,0,0,0.85)' },
-  naver: { icon: 'leaf', bg: '#03C75A', fg: '#FFFFFF' },
-  google: { icon: 'logo-google', bg: '#FFFFFF', fg: '#1F1F1F', border: '#DADCE0' },
-  email: { icon: 'mail', bg: '#EFEAE0', fg: '#5B5346' },
-  unknown: { icon: 'person', bg: '#EFEAE0', fg: '#5B5346' },
-};
