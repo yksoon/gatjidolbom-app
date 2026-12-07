@@ -45,3 +45,10 @@ example
 .env
 .env.local
 supabase/.temp/
+
+# env files (all except example)
+.env.*
+!.env.example
+# local secret/temp scripts
+*.secret.*
+.tmp/
