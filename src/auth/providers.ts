@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 export type ProviderId = 'apple' | 'kakao' | 'naver' | 'google';
 
 export interface ProviderInfo {
@@ -39,9 +41,10 @@ export function readAuthEnv(): AuthEnv {
 
 const flagOn = (v?: string) => v === 'true' || v === '1';
 
-export function isProviderEnabled(id: ProviderId, env: AuthEnv): boolean {
+/** iOS 네이티브는 Apple 로그인이 항상 켜져 있다(entitlement + 네이티브 SDK). 웹/Android 는 env 플래그 기준. */
+export function isProviderEnabled(id: ProviderId, env: AuthEnv, os: string = Platform.OS): boolean {
   switch (id) {
-    case 'apple': return flagOn(env.EXPO_PUBLIC_AUTH_APPLE_ENABLED);
+    case 'apple': return os === 'ios' || flagOn(env.EXPO_PUBLIC_AUTH_APPLE_ENABLED);
     case 'kakao': return flagOn(env.EXPO_PUBLIC_AUTH_KAKAO_ENABLED);
     case 'google': return flagOn(env.EXPO_PUBLIC_AUTH_GOOGLE_ENABLED);
     case 'naver': return flagOn(env.EXPO_PUBLIC_AUTH_NAVER_ENABLED) && !!env.EXPO_PUBLIC_NAVER_CLIENT_ID;
@@ -51,9 +54,9 @@ export function isProviderEnabled(id: ProviderId, env: AuthEnv): boolean {
 export const MSG_SERVER_OFF = '아직 서버가 연결되지 않았어요. 지금은 데모로 둘러볼 수 있어요.';
 
 /** 누르면 안내해야 하는 사유. null 이면 진행 가능. */
-export function loginBlockReason(id: ProviderId, opts: { serverConfigured: boolean; env: AuthEnv }): string | null {
+export function loginBlockReason(id: ProviderId, opts: { serverConfigured: boolean; env: AuthEnv; os?: string }): string | null {
   if (!opts.serverConfigured) return MSG_SERVER_OFF;
-  if (!isProviderEnabled(id, opts.env)) {
+  if (!isProviderEnabled(id, opts.env, opts.os)) {
     const name = PROVIDERS.find((p) => p.id === id)?.name ?? id;
     return `아직 ${name} 로그인 키가 연결되지 않았어요.`;
   }

@@ -3,6 +3,7 @@ import { Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, Vi
 import { Ionicons } from '@expo/vector-icons';
 import { AuthButtons } from '@/components/AuthButtons';
 import { Button, Card, H1, Screen, Soft } from '@/components/ui';
+import { signInWithAppleNative } from '@/auth/appleNative';
 import { signInWithEmail, signInWithProvider, signUpWithEmail } from '@/auth/authService';
 import { mapAuthError, readPreviewHost } from '@/auth/errors';
 import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
@@ -46,7 +47,7 @@ export default function LoginScreen() {
     setNotice(null);
     setBusy(id);
     try {
-      const done = await signInWithProvider(client, id); // 웹은 페이지가 이동한다
+      const done = id === 'apple' && Platform.OS === 'ios' ? await signInWithAppleNative(client) : await signInWithProvider(client, id); // 웹은 페이지가 이동한다
       if (done) await refresh();
     } catch (e) {
       setNotice(mapAuthError(e instanceof Error ? e : String(e)));

@@ -79,3 +79,7 @@ Supabase 환경변수가 없으면 로그인 화면의 "로그인 없이 데모�
 
 ### 계정 삭제 정책 (delete_my_account)
 본인 멤버십 삭제 -> 혼자 남은 공간은 공간째(체크인·일정·가중치 cascade) 삭제 -> 공간이 남으면 본인이 남긴 체크인 기록 삭제, 가중치의 updated_by 는 비움 -> auth.users 삭제.
+
+## 미완 항목 (Apple 로그인)
+- 회원 탈퇴 시 Apple 토큰 revoke(Sign in with Apple REST `revoke`)는 아직 구현하지 않았다. 별도 Edge Function(서버 측 client secret 필요)으로 추후 추가.
+- 웹 Apple OAuth는 Services ID 미설정으로 비활성(`EXPO_PUBLIC_AUTH_APPLE_ENABLED` 플래그 기준).

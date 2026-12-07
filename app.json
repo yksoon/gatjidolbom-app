@@ -12,6 +12,7 @@
       "icon": "./assets/expo.icon",
       "supportsTablet": false,
       "bundleIdentifier": "com.yksoon.gatjidolbom",
+      "usesAppleSignIn": true,
       "appleTeamId": "JJ2PDB3Q6S",
       "config": {
         "usesNonExemptEncryption": false
@@ -37,6 +38,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-apple-authentication",
       [
         "expo-splash-screen",
         {
