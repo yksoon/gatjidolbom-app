@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { setDemoMode } from '@/data';
 import { fetchMySpaceId, deleteMyAccount } from '@/auth/authService';
 import { mapAuthError } from '@/auth/errors';
+import { detectAuthProvider, type AuthProviderKind } from '@/auth/account';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import type { AuthStatus } from '@/lib/routeGuard';
 import { useApp } from './useApp';
@@ -13,6 +14,8 @@ interface AuthState {
   status: AuthStatus;
   userId: string | null;
   email: string | null;
+  /** 로그인 공급자 (세션 app_metadata 기준) */
+  provider: AuthProviderKind;
   /** authed 일 때 소속 공간 유무 (null = 확인 중) */
   hasSpace: boolean | null;
   serverConfigured: boolean;
@@ -33,12 +36,13 @@ export const useAuth = create<AuthState>((set, get) => {
   const app = () => useApp.getState();
   const toSignedOut = () => {
     app().reset();
-    set({ status: 'signedOut', userId: null, email: null, hasSpace: null });
+    set({ status: 'signedOut', userId: null, email: null, provider: 'unknown', hasSpace: null });
   };
   return {
     status: 'loading',
     userId: null,
     email: null,
+    provider: 'unknown' as AuthProviderKind,
     hasSpace: null,
     serverConfigured: isSupabaseConfigured(),
     bootstrap: async () => {
@@ -70,7 +74,7 @@ export const useAuth = create<AuthState>((set, get) => {
       const { data } = await client.auth.getSession();
       const user = data.session?.user;
       if (!user) return toSignedOut();
-      set({ status: 'authed', userId: user.id, email: user.email ?? null, hasSpace: null });
+      set({ status: 'authed', userId: user.id, email: user.email ?? null, provider: detectAuthProvider(user), hasSpace: null });
       try {
         const sid = await fetchMySpaceId(client, user.id);
         set({ hasSpace: !!sid });
@@ -84,14 +88,14 @@ export const useAuth = create<AuthState>((set, get) => {
       await AsyncStorage.setItem(DEMO_KEY, 'demo');
       setDemoMode(true);
       app().reset();
-      set({ status: 'demo', userId: null, email: null, hasSpace: null });
+      set({ status: 'demo', userId: null, email: null, provider: 'unknown', hasSpace: null });
       await app().init();
     },
     exitDemo: async () => {
       await AsyncStorage.removeItem(DEMO_KEY);
       setDemoMode(false);
       app().reset();
-      set({ status: 'signedOut', userId: null, email: null, hasSpace: null });
+      set({ status: 'signedOut', userId: null, email: null, provider: 'unknown', hasSpace: null });
       await get().refreshFromSession();
     },
     onSpaceReady: async () => {

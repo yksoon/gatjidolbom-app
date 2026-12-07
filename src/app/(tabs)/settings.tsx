@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { CopyButton } from '@/components/CopyButton';
 import { formatInviteCode } from '@/lib/inviteCode';
 import { useAuth } from '@/store/useAuth';
+import { accountLabel, displayEmail, PROVIDER_BADGE } from '@/auth/account';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
@@ -55,7 +56,7 @@ function EditableName({ value, onSave, testID, big }: { value: string; onSave: (
 export default function SettingsScreen() {
   const { space, members = [], weights = [], adjustWeight, adjustCoreWeight, updateSpaceName, updateMemberName, setPlan, addMember, resetDemo, repoKind } = useApp();
   const plan = usePlan();
-  const { status, email, signOut, deleteAccount, exitDemo } = useAuth();
+  const { status, email, provider, userId, signOut, deleteAccount, exitDemo } = useAuth();
   const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
   const [busy, setBusy] = useState(false);
   const [paywall, setPaywall] = useState(false);
@@ -193,7 +194,15 @@ export default function SettingsScreen() {
           </>
         ) : (
           <>
-            {email ? <Soft>{email}</Soft> : null}
+            <View style={styles.accountRow} testID="account-info">
+              <View style={[styles.providerBadge, { backgroundColor: PROVIDER_BADGE[provider].bg, borderColor: PROVIDER_BADGE[provider].border ?? PROVIDER_BADGE[provider].bg }]}>
+                <Ionicons name={PROVIDER_BADGE[provider].icon as never} size={20} color={PROVIDER_BADGE[provider].fg} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.name} testID="account-label">{accountLabel(provider, members.find((m) => m.user_id === userId)?.display_name)}</Text>
+                <Soft>{displayEmail(email, provider)}</Soft>
+              </View>
+            </View>
             <Button label="로그아웃" tone="ghost" icon="log-out-outline" onPress={doSignOut} testID="logout" />
             {confirmStep === 0 ? (
               <Button label="회원 탈퇴" tone="ghost" icon="trash-outline" onPress={() => setConfirmStep(1)} testID="delete-account" />
@@ -228,6 +237,8 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  accountRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: touch.min },
+  providerBadge: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: touch.min },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: touch.min, flexShrink: 1 },
   name: { fontSize: 15, fontWeight: '700', color: colors.text },
