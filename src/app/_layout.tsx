@@ -1,8 +1,9 @@
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { BootSplash } from '@/components/BootSplash';
 import { resolveRoute } from '@/lib/routeGuard';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
@@ -13,10 +14,11 @@ function useRouteGuard() {
   const pathname = usePathname();
   const status = useAuth((s) => s.status);
   const hasSpace = useAuth((s) => s.hasSpace);
+  const welcomeSeen = useAuth((s) => s.welcomeSeen);
   useEffect(() => {
-    const to = resolveRoute({ status, hasSpace, pathname });
+    const to = resolveRoute({ status, hasSpace, pathname, welcomeSeen });
     if (to && to !== pathname) router.replace(to as never);
-  }, [status, hasSpace, pathname, router]);
+  }, [status, hasSpace, welcomeSeen, pathname, router]);
 }
 
 /** 로그인된 Supabase 모드에서만 Realtime 구독. 로그아웃·화면 이탈 시 해제, 앱이 다시 활성화되면 재로드. */
@@ -39,18 +41,38 @@ function useRealtimeSync() {
   }, [live]);
 }
 
+/** 앱이 다시 켜지거나 네트워크가 돌아오면, 오프라인이라 미뤄 둔 세션 검증을 다시 한다. */
+function useSessionRevalidate() {
+  useEffect(() => {
+    const run = () => void useAuth.getState().revalidateIfNeeded();
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && run());
+    const w = Platform.OS === 'web' ? (globalThis as unknown as { addEventListener?: (t: string, f: () => void) => void; removeEventListener?: (t: string, f: () => void) => void }) : null;
+    w?.addEventListener?.('online', run);
+    return () => {
+      sub.remove();
+      w?.removeEventListener?.('online', run);
+    };
+  }, []);
+}
+
 export default function RootLayout() {
   const bootstrap = useAuth((s) => s.bootstrap);
+  const status = useAuth((s) => s.status);
+  const hasSpace = useAuth((s) => s.hasSpace);
+  const returning = useAuth((s) => s.returning);
+  const bootReady = status !== 'loading' && !(status === 'authed' && hasSpace === null);
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
   useRouteGuard();
   useRealtimeSync();
+  useSessionRevalidate();
   return (
     <SafeAreaProvider>
       {/* Edge-to-Edge: 배경색을 강제하지 않고 아이콘 스타일만 지정 */}
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }} />
+      <BootSplash ready={bootReady} returning={returning} />
     </SafeAreaProvider>
   );
 }

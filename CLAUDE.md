@@ -11,6 +11,13 @@
 - 플랜 판정은 `src/utils/plan.ts` 한 곳.
 - ATT 미사용: NSUserTrackingUsageDescription 금지. Edge-to-Edge: StatusBar/NavigationBar 색 강제 금지.
 
+## 부팅 흐름 (JS·에셋만, 네이티브 변경 없음)
+네이티브 스플래시(아이콘+크림, 변경 금지) -> `BootSplash`(JS, RN Animated; 첫 실행 약 1.5초 머리->하트 팔->아이 튀어오름->카피, 재방문·웹·동작 줄이기는 0.6초 페이드) + 병렬로 `useAuth.bootstrap()`.
+- 분기(`src/lib/bootRoute.ts`, `routeGuard.ts`): 세션+공간 -> 오늘 탭 / 세션+공간없음 -> /onboarding / 세션없음+웰컴미열람 -> /welcome / 웰컴열람 -> /login. 웰컴 플래그 `gatjidolbom.welcome.v1`.
+- 잔여 세션 방지: 로컬 세션이 있어도 `auth.getUser()`로 서버 확인(8초 타임아웃). `judgeSessionError`(`src/lib/sessionCheck.ts`)가 signOut(user_not_found/401/bad_jwt/refresh 실패) | retry(오프라인·5xx·JWT 만료 직후: 로컬 세션으로 진입, 앱 복귀/online 때 재검증) | keep 판정. signOut이면 `signOut({scope:'local'})`+카카오 SDK+위젯 상태+Zustand 정리. 실행 중에는 onAuthStateChange(SIGNED_OUT/세션 소멸)와 저장소·RPC 오류(`reportApiError`)로 같은 정리.
+- 데모 진입 경로 없음(LocalMock은 테스트·개발용). 부팅 시 예전 데모 플래그 해제. 이메일 로그인은 '이메일로 계속하기' 링크(심사용 계정 경로 유지).
+- OTA 호환: 이 흐름은 새 네이티브 패키지·app.json 변경이 없어 fingerprint 불변이어야 한다(`npx expo-updates fingerprint:generate --platform ios`).
+
 ## 데이터
 - Repository 인터페이스: Supabase(환경변수 있을 때) / LocalMock(폴백). service_role 키 금지.
 - 스키마는 supabase/migrations/ 로만 변경. 모든 테이블 RLS.
