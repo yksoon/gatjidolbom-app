@@ -65,7 +65,7 @@
 - JS·에셋만 변경 → OTA: `eas update --channel production --environment production --message "<한글 요약>" --non-interactive` (eas update는 --non-interactive와 --environment 필수).
 - 네이티브 변경 → 새 빌드(`eas build`) 후 제출. 새 빌드가 새 런타임이 된다.
 - 현재 런타임: iOS TestFlight 빌드 9 = `4600fe7f6962…`(production 채널). Android APK는 preview 채널이라 production OTA를 받지 않는다(Android production 런타임 `25f7a3a460ff…`).
-- 최근 OTA(2026-12-07, production): 감성 스플래시·웰컴, 로그인 개편(데모 제거), 삭제 계정 잔여 세션 정리 — iOS 그룹 `c621ec65-d03a-4afe-b8d1-290bbc371c13`. 실기기 확인 대기.
+- 최근 OTA(2026-12-07, production): 백그라운드 15초 후 Realtime 해제·복귀 재구독 — iOS 그룹 `a2e96c66-b0f8-414c-80f7-40c467ab816d`(런타임 4600fe7f…), Android 그룹 `afdc428e-14f4-43ea-80d8-f3eec15555a3`(런타임 25f7a3a4…). 직전 OTA(2026-12-07): 감성 스플래시·웰컴, 로그인 개편(데모 제거), 삭제 계정 잔여 세션 정리 — iOS 그룹 `c621ec65-d03a-4afe-b8d1-290bbc371c13`. 실기기 확인 대기.
 - 앱은 시작 시 확인(ON_LOAD)하고 다음 실행에 적용. 설정 탭에 채널·런타임·업데이트 ID와 '업데이트 확인' 버튼(릴리스 네이티브에서만 표시, 웹·개발 숨김). 로직은 `src/utils/ota.ts`.
 
 ## 운영 병목 방지 (Supabase 무료 플랜)
@@ -74,7 +74,7 @@
 - Realtime 200 동시접속 한도: `src/lib/realtimeLifecycle.ts`. 백그라운드(AppState)/hidden(visibilitychange)/offline 이 15초 넘게 이어지면 채널 해제, 15초 안에 복귀하면 유지. 복귀·online 시 재구독(idempotent) + `resync()` silent refresh 각 1회. 로그아웃·세션 정리로 `live` 가 꺼지면 dispose 로 타이머·채널 모두 정리. `_layout.tsx` `useRealtimeSync` 에서 연결.
 
 ## 남은 일(TODO)
-- **0006 원격 적용 대기** (keepalive_ping RPC. 적용 전에는 keep-alive 가 폴백만 쓴다).
+- **0006 원격 적용 대기** (승인됨, 단 Supabase 액세스 토큰이 컨테이너에 없어 미적용 — 토큰 경로/값 제공 필요. keepalive_ping RPC. 적용 전에는 keep-alive 가 폴백만 쓴다).
 - 웹 카카오 OAuth는 iCloud 비공개 릴레이 사용 시 카카오 2단계 인증에서 차단될 수 있음(웹은 제한 안내). 네이티브 카카오 SDK 로그인은 iOS 실기기 확인 완료, Android 실기기는 미확인.
 - Expo(EAS Update)를 개인정보처리방침 처리위탁 항목에 추가할지 검토.
 - 회원 탈퇴 시 Apple 연결 해제(Sign in with Apple token revoke) — App Store 심사 필수(가이드라인 5.1.1(v)). Apple 로그인 키 Key ID T5V3K7UAXX(.p8는 /root/.persist/secrets/, 커밋 금지), Team ID JJ2PDB3Q6S, client_id com.yksoon.gatjidolbom. 구현 방향: 로그인 시 authorizationCode 저장 또는 탈퇴 시 재인증으로 code 획득 -> Edge Function에서 client_secret(JWT) 생성 -> https://appleid.apple.com/auth/revoke 호출 -> 이후 delete_my_account.
