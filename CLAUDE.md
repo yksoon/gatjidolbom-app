@@ -31,7 +31,7 @@
 - 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
 
 ## 인프라 (비밀값은 적지 않는다 — 위치·이름만)
-- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0005 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별). seed.sql은 원격 미적용(로컬 전용).
+- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0006 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별, 0006 = keepalive_ping — 2026-12-07 SQL Editor로 수동 적용, CLI 이력(schema_migrations) 미확인이라 `db push` 전 `migration list` 확인 필수). seed.sql은 원격 미적용(로컬 전용).
 - Edge Function `naver-auth`·`kakao-auth` 둘 다 배포됨. 공용 로직 `_shared/session.ts`: `admin.createUser(email_confirm: true)` → (이미 있으면 `isEmailExistsError`로 통과) → `generateLink(magiclink)` → `verifyOtp`로 세션 발급. createUser를 먼저 하지 않으면 첫 로그인 때 미확인 사용자가 생겨 "세션을 만들지 못했어요"가 난다.
 - **두 함수 모두 `verify_jwt = false`** (`supabase/config.toml`). naver-auth는 네이버 302 리다이렉트라 Authorization 헤더가 없고, kakao-auth는 새 Publishable 키(`sb_publishable_`)가 JWT가 아니라 게이트웨이 검증을 통과 못 함. 대신 함수 내부 검증: 네이버는 state(CSRF 난수 n)·redirect 허용목록(`isAllowedRedirect`: 앱 스킴 `gatjidolbom://auth/callback`, 사설망/Tailscale http, `APP_REDIRECT_ORIGINS`), 카카오는 `access_token_info`로 app_id 1682834 확인.
 - 배포 명령: `npx supabase functions deploy <name> --no-verify-jwt --use-api --yes` (원격 변경은 사용자 승인 후).
@@ -74,7 +74,6 @@
 - Realtime 200 동시접속 한도: `src/lib/realtimeLifecycle.ts`. 백그라운드(AppState)/hidden(visibilitychange)/offline 이 15초 넘게 이어지면 채널 해제, 15초 안에 복귀하면 유지. 복귀·online 시 재구독(idempotent) + `resync()` silent refresh 각 1회. 로그아웃·세션 정리로 `live` 가 꺼지면 dispose 로 타이머·채널 모두 정리. `_layout.tsx` `useRealtimeSync` 에서 연결.
 
 ## 남은 일(TODO)
-- **0006 원격 적용 대기** (승인됨, 단 Supabase 액세스 토큰이 컨테이너에 없어 미적용 — 토큰 경로/값 제공 필요. keepalive_ping RPC. 적용 전에는 keep-alive 가 폴백만 쓴다).
 - 웹 카카오 OAuth는 iCloud 비공개 릴레이 사용 시 카카오 2단계 인증에서 차단될 수 있음(웹은 제한 안내). 네이티브 카카오 SDK 로그인은 iOS 실기기 확인 완료, Android 실기기는 미확인.
 - Expo(EAS Update)를 개인정보처리방침 처리위탁 항목에 추가할지 검토.
 - 회원 탈퇴 시 Apple 연결 해제(Sign in with Apple token revoke) — App Store 심사 필수(가이드라인 5.1.1(v)). Apple 로그인 키 Key ID T5V3K7UAXX(.p8는 /root/.persist/secrets/, 커밋 금지), Team ID JJ2PDB3Q6S, client_id com.yksoon.gatjidolbom. 구현 방향: 로그인 시 authorizationCode 저장 또는 탈퇴 시 재인증으로 code 획득 -> Edge Function에서 client_secret(JWT) 생성 -> https://appleid.apple.com/auth/revoke 호출 -> 이후 delete_my_account.
