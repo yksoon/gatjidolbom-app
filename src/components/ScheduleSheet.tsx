@@ -1,10 +1,12 @@
-import React, { useRef, useState } from 'react';
-import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useState } from 'react';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BottomSheet, Button, Chip, Soft } from './ui';
-import { DOW_LABEL } from '@/domain/kst';
+import { TimePickerSheet } from './TimePickerSheet';
+import { DOW_LABEL, addDaysKey, dateKey, dowOfKey, parseDateKey, timeLabel } from '@/domain/kst';
+import { DURATION_MAIN, DURATION_MORE, QUICK_KINDS, QUICK_LABEL, endOf, formatDuration, formatTimeKo, quickPick } from '@/domain/timePicker';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, type Category, type ScheduleItem, type ScheduleType } from '@/domain/types';
 import type { NewSchedule } from '@/data/repository';
-import { colors, touch } from '@/theme';
+import { colors, radius, space, touch } from '@/theme';
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -35,23 +37,35 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   const [err, setErr] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
 
-  const timeRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const dateRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  // 길이·종료는 화면 안내용(저장하지 않는다). 일정 데이터는 시작 시각만 가진다.
+  const [duration, setDuration] = useState(60);
+  const [moreDur, setMoreDur] = useState(false);
+
+  const applyQuick = (k: (typeof QUICK_KINDS)[number]) => {
+    const now = new Date();
+    const r = quickPick(k, { date: dateKey(now), time: timeLabel(now) });
+    setTime(r.time);
+    if (type === 'one_off') setDate(r.date);
+  };
+  const dateLabel = (key: string) => { const { month, day } = parseDateKey(key); return `${month}월 ${day}일 (${DOW_LABEL[dowOfKey(key)]})`; };
+  const dateOk = DATE_RE.test(date);
+  const end = endOf({ date: dateOk ? date : defaultDate, time: TIME_RE.test(time) ? time : '09:00' }, duration);
 
   const save = () => {
     Keyboard.dismiss();
     if (!title.trim()) return setErr('일정 이름을 적어 주세요.');
-    if (!TIME_RE.test(time)) return setErr('시각은 09:30 처럼 24시간 형식으로 적어 주세요.');
+    if (!TIME_RE.test(time)) return setErr('시작 시간을 골라 주세요.');
     if (type === 'recurring' && days.length === 0) return setErr('반복할 요일을 하나 이상 골라 주세요.');
     const d = type === 'one_off' ? date || defaultDate : null;
-    if (d && !DATE_RE.test(d)) return setErr('날짜는 2026-12-24 형식으로 적어 주세요.');
+    if (d && !DATE_RE.test(d)) return setErr('날짜를 확인해 주세요.');
     setErr(null);
     onSave({ title: title.trim(), category, schedule_type: type, scheduled_time: time, scheduled_date: d, recurrence_days: type === 'recurring' ? [...days].sort() : null });
   };
 
   return (
     <>
-      <TextInput testID="schedule-title" value={title} onChangeText={setTitle} placeholder="예) 저녁 이유식" placeholderTextColor={colors.textSoft} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => timeRef.current?.focus()} style={styles.input} />
+      <TextInput testID="schedule-title" value={title} onChangeText={setTitle} placeholder="예) 저녁 이유식" placeholderTextColor={colors.textSoft} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} style={styles.input} />
       <Soft>카테고리</Soft>
       <View style={styles.wrap}>{CATEGORIES.map((c) => <Chip key={c} label={`${CATEGORY_EMOJI[c]} ${CATEGORY_LABEL[c]}`} selected={category === c} onPress={() => setCategory(c)} />)}</View>
       {!editing ? (
@@ -63,8 +77,41 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
           </View>
         </>
       ) : null}
-      <Soft>시각 (HH:mm)</Soft>
-      <TextInput ref={timeRef} testID="schedule-time" value={time} onChangeText={setTime} style={styles.input} maxLength={5} keyboardType="numbers-and-punctuation" returnKeyType={type === 'one_off' ? 'next' : 'done'} blurOnSubmit={type !== 'one_off'} onSubmitEditing={() => (type === 'one_off' ? dateRef.current?.focus() : Keyboard.dismiss())} />
+      <Soft>빠른 선택</Soft>
+      <View style={styles.wrap}>{QUICK_KINDS.map((k) => <Chip key={k} testID={`quick-${k}`} label={QUICK_LABEL[k]} onPress={() => applyQuick(k)} />)}</View>
+      <View style={styles.panel}>
+        {type === 'one_off' ? (
+          <View style={styles.line}>
+            <Text style={styles.lineLabel}>날짜</Text>
+            <View style={styles.lineRight}>
+              <Pressable testID="date-prev" accessibilityRole="button" accessibilityLabel="하루 전" onPress={() => setDate(addDaysKey(dateOk ? date : defaultDate, -1))} style={styles.step}><Text style={styles.stepText}>‹</Text></Pressable>
+              <View style={styles.dateChip} accessible accessibilityLabel={`날짜 ${dateLabel(dateOk ? date : defaultDate)}`}><Text style={styles.dateText}>{dateLabel(dateOk ? date : defaultDate)}</Text></View>
+              <Pressable testID="date-next" accessibilityRole="button" accessibilityLabel="하루 뒤" onPress={() => setDate(addDaysKey(dateOk ? date : defaultDate, 1))} style={styles.step}><Text style={styles.stepText}>›</Text></Pressable>
+            </View>
+          </View>
+        ) : null}
+        <View style={styles.line}>
+          <Text style={styles.lineLabel}>시작</Text>
+          <Pressable testID="schedule-time" accessibilityRole="button" accessibilityLabel={`시작 시간 ${formatTimeKo(time)}, 눌러서 바꾸기`} onPress={() => { Keyboard.dismiss(); setPickerOpen(true); }} style={styles.timeChip}>
+            <Text style={styles.timeText}>{TIME_RE.test(time) ? formatTimeKo(time) : time}</Text>
+          </Pressable>
+        </View>
+        <View style={styles.line}>
+          <Text style={styles.lineLabel}>길이</Text>
+          <View style={[styles.lineRight, { flexWrap: 'wrap' }]}>
+            {DURATION_MAIN.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={duration === d} onPress={() => setDuration(d)} />)}
+            <Chip testID="dur-more" label="…" selected={moreDur || !(DURATION_MAIN as readonly number[]).includes(duration)} onPress={() => setMoreDur((v) => !v)} />
+          </View>
+        </View>
+        {moreDur ? (
+          <View style={styles.wrap}>{DURATION_MORE.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={duration === d} onPress={() => setDuration(d)} />)}</View>
+        ) : null}
+        <View style={styles.line}>
+          <Text style={styles.lineLabel}>종료</Text>
+          <Text style={styles.endText} testID="schedule-end">{`${end.nextDay ? '다음날 ' : ''}${formatTimeKo(end.time)} · 자동 계산`}</Text>
+        </View>
+      </View>
+      <TimePickerSheet visible={pickerOpen} value={TIME_RE.test(time) ? time : '09:00'} onClose={() => setPickerOpen(false)} onChange={setTime} />
       {type === 'recurring' ? (
         <>
           <Soft>반복 요일</Soft>
@@ -72,12 +119,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
             {DOW_LABEL.map((l, i) => <Chip key={l} testID={`dow-${i}`} label={l} selected={days.includes(i)} onPress={() => setDays((d) => (d.includes(i) ? d.filter((x) => x !== i) : [...d, i]))} />)}
           </View>
         </>
-      ) : (
-        <>
-          <Soft>날짜 (YYYY-MM-DD)</Soft>
-          <TextInput ref={dateRef} testID="schedule-date" value={date} onChangeText={setDate} style={styles.input} maxLength={10} keyboardType="numbers-and-punctuation" returnKeyType="done" onSubmitEditing={save} />
-        </>
-      )}
+      ) : null}
       {err ? <Text style={{ color: colors.coralDark }}>{err}</Text> : null}
       <View style={styles.actions}>
         <View style={{ flex: 1 }}><Button label="닫기" tone="ghost" onPress={onClose} /></View>
@@ -103,6 +145,17 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
 const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, minHeight: touch.comfy, backgroundColor: colors.card, color: colors.text, fontSize: 16 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  panel: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xs },
+  line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch.min, gap: space.sm },
+  lineLabel: { fontSize: 15, fontWeight: '700', color: colors.text },
+  lineRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, justifyContent: 'flex-end' },
+  step: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
+  stepText: { fontSize: 24, color: colors.primary, fontWeight: '700' },
+  dateChip: { minHeight: touch.min, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
+  dateText: { fontSize: 14, fontWeight: '700', color: colors.text },
+  timeChip: { minHeight: touch.comfy, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.sageSoft, borderWidth: 1.5, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  timeText: { fontSize: 16, fontWeight: '800', color: colors.primary },
+  endText: { fontSize: 14, color: colors.textSoft },
   actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
   confirm: { backgroundColor: colors.coralSoft, borderRadius: 14, padding: 12, gap: 8 },
   confirmText: { color: colors.coralDark, fontWeight: '700', fontSize: 13 },
