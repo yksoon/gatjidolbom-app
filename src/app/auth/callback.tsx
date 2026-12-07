@@ -37,7 +37,7 @@ export default function AuthCallback() {
         if (status !== 'authed') return setError('로그인을 확인하지 못했어요. 다시 시도해 주세요.');
         router.replace(hasSpace ? '/' : '/onboarding');
       } catch (e) {
-        setError(mapAuthError(e instanceof Error ? e.message : String(e)));
+        setError(mapAuthError(e instanceof Error ? e : String(e)));
       }
     })();
   }, [nativeUrl]);

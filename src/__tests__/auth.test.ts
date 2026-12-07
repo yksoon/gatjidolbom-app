@@ -3,7 +3,8 @@ import { resolveRoute } from '@/lib/routeGuard';
 import { execCommandCopy, copyText, type ClipboardEnv } from '@/lib/clipboard';
 import { formatInviteCode, isPlausibleInviteCode, normalizeInviteCode } from '@/lib/inviteCode';
 import { loginBlockReason, isProviderEnabled, MSG_SERVER_OFF } from '@/auth/providers';
-import { mapAuthError } from '@/auth/errors';
+import { mapAuthError, previewOrigin } from '@/auth/errors';
+import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
 import { buildNaverAuthorizeUrl, encodeNaverState, naverFunctionUrl } from '@/auth/naver';
 import { applyRealtimeEvent, backoffMs, type RtEvent } from '@/data/realtime';
 import { buildRedirect, decodeState, isAllowedRedirect, syntheticEmail } from '../../supabase/functions/naver-auth/helpers';
@@ -196,5 +197,26 @@ describe('Realtime 이벤트 반영 (순수 함수)', () => {
   });
   it('재연결 백오프는 1s 부터 2배, 최대 30s', () => {
     expect([0, 1, 2, 3, 10].map(backoffMs)).toEqual([1000, 2000, 4000, 8000, 30000]);
+  });
+  it('WAF 차단(403/HTML/AuthUnknownError)은 이름 주소 안내', () => {
+    const host = 'sa6400.example.ts.net:8081';
+    expect(mapAuthError({ message: 'x', status: 403 }, host)).toContain('http://sa6400.example.ts.net:8081');
+    expect(mapAuthError({ message: 'Unexpected token < in JSON', name: 'AuthUnknownError' }, host)).toMatch(/보안 필터/);
+    expect(mapAuthError('<!DOCTYPE html><title>Attention Required! | Cloudflare</title>', null)).toMatch(/ts\.net/);
+  });
+  it('일반 문구에는 짧은 오류 코드 덧붙임, 비밀값은 없음', () => {
+    expect(mapAuthError({ message: 'weird', status: 500 })).toBe('문제가 생겼어요. 잠시 후 다시 시도해 주세요. (오류 코드: 500)');
+    expect(mapAuthError({ message: 'weird', code: 'unexpected_failure' })).toMatch(/unexpected_failure/);
+    expect(mapAuthError({ message: 'weird', code: 'eyJ secret token with spaces' })).not.toMatch(/오류 코드/);
+    expect(mapAuthError('weird')).not.toMatch(/오류 코드/);
+  });
+  it('IP 호스트 감지·이름 주소 링크', () => {
+    expect(isTailscaleIpHost('100.101.102.103')).toBe(true);
+    expect(isTailscaleIpHost('192.168.0.5')).toBe(false);
+    expect(isTailscaleIpHost('sa6400.tail1.ts.net')).toBe(false);
+    expect(isTailscaleIpHost('100.1.2.999')).toBe(false);
+    expect(previewOrigin('https://a.ts.net:8081/')).toBe('https://a.ts.net:8081');
+    expect(namedAddressUrl('a.ts.net:8081', '/login', '?x=1')).toBe('http://a.ts.net:8081/login?x=1');
+    expect(namedAddressUrl(undefined, '/login')).toBeNull();
   });
 });

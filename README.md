@@ -35,6 +35,7 @@ kill $(cat /tmp/gatjidolbom-preview.pid)
 | 키 | 용도 |
 | --- | --- |
 | `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase (service_role 키 금지) |
+| `EXPO_PUBLIC_PREVIEW_HOST` | (선택, 공개 값) Tailscale 이름 주소 예: `http://<호스트>.ts.net:8081`. 100.x IP 접속 시 WAF 차단 안내·링크에 사용 |
 | `EXPO_PUBLIC_AUTH_APPLE_ENABLED` / `_KAKAO_` / `_GOOGLE_` / `_NAVER_ENABLED` | 공급자별 로그인 버튼 활성 플래그 (`true` 일 때만 진행, 아니면 안내 문구) |
 | `EXPO_PUBLIC_NAVER_CLIENT_ID` | 네이버 Client ID (공개 값). Secret 은 Edge Function 시크릿 |
 | `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID` / `EXPO_PUBLIC_ADMOB_IOS_APP_ID` | AdMob 앱 ID |

@@ -3,7 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { currentRedirectTo, parseAuthParams } from '@/lib/authFlow';
-import { mapAuthError } from './errors';
+import { mapAuthError, type AuthErrorLike } from './errors';
 import { buildNaverAuthorizeUrl, makeNonce } from './naver';
 import { readAuthEnv, type ProviderId } from './providers';
 import { getFlowType, readSupabaseEnv } from '@/lib/supabase';
@@ -12,8 +12,8 @@ import type { CareSpace } from '@/domain/types';
 
 const NAVER_STATE_KEY = 'gatjidolbom.naver.state.v1';
 
-function fail(error: { message: string } | null | undefined) {
-  if (error) throw new Error(mapAuthError(error.message));
+function fail(error: AuthErrorLike | null | undefined) {
+  if (error) throw new Error(mapAuthError(error));
 }
 
 /** 돌아온 URL(쿼리/해시)에서 세션을 만든다. 해시 토큰(implicit·네이버) 또는 PKCE code 를 처리. */
@@ -83,7 +83,7 @@ export async function signUpWithEmail(client: SupabaseClient, email: string, pas
 
 export async function fetchMySpaceId(client: SupabaseClient, userId: string): Promise<string | null> {
   const { data, error } = await client.from('space_members').select('space_id').eq('user_id', userId).limit(1);
-  if (error) throw new Error(mapAuthError(error.message));
+  if (error) throw new Error(mapAuthError(error));
   return data?.length ? (data[0].space_id as string) : null;
 }
 

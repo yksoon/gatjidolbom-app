@@ -1,14 +1,31 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthButtons } from '@/components/AuthButtons';
 import { Button, Card, H1, Screen, Soft } from '@/components/ui';
 import { signInWithEmail, signInWithProvider, signUpWithEmail } from '@/auth/authService';
-import { mapAuthError } from '@/auth/errors';
+import { mapAuthError, readPreviewHost } from '@/auth/errors';
+import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
 import { loginBlockReason, MSG_SERVER_OFF, readAuthEnv, type ProviderId } from '@/auth/providers';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/store/useAuth';
 import { colors, touch } from '@/theme';
+
+function IpHostBanner() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !isTailscaleIpHost(window.location.hostname)) return null;
+  const url = namedAddressUrl(readPreviewHost(), window.location.pathname, window.location.search);
+  return (
+    <View style={styles.notice} testID="ip-host-banner">
+      <Ionicons name="alert-circle-outline" size={18} color={colors.coralDark} />
+      <Text style={styles.noticeText}>
+        로그인은 이름 주소에서 해 주세요.
+        {url ? (
+          <Text accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => void Linking.openURL(url)}>{` ${url}`}</Text>
+        ) : null}
+      </Text>
+    </View>
+  );
+}
 
 export default function LoginScreen() {
   const enterDemo = useAuth((s) => s.enterDemo);
@@ -30,7 +47,7 @@ export default function LoginScreen() {
       const done = await signInWithProvider(client, id); // 웹은 페이지가 이동한다
       if (done) await refresh();
     } catch (e) {
-      setNotice(mapAuthError(e instanceof Error ? e.message : String(e)));
+      setNotice(mapAuthError(e instanceof Error ? e : String(e)));
     } finally {
       setBusy(null);
     }
@@ -47,7 +64,7 @@ export default function LoginScreen() {
       if (r === 'needsConfirm') setNotice('메일함의 확인 링크를 눌러 주세요. 확인이 끝나면 이 화면에서 로그인할 수 있어요.');
       else await refresh();
     } catch (e) {
-      setNotice(mapAuthError(e instanceof Error ? e.message : String(e)));
+      setNotice(mapAuthError(e instanceof Error ? e : String(e)));
     } finally {
       setEmailBusy(false);
     }
@@ -55,6 +72,7 @@ export default function LoginScreen() {
 
   return (
     <Screen>
+      <IpHostBanner />
       <View style={styles.hero}>
         <Text style={styles.logo}>🏡</Text>
         <H1>같이돌봄</H1>

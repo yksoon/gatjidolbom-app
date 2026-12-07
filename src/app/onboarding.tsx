@@ -29,7 +29,7 @@ export default function OnboardingScreen() {
     try {
       await fn();
     } catch (e) {
-      setErr(mapAuthError(e instanceof Error ? e.message : String(e)));
+      setErr(mapAuthError(e instanceof Error ? e : String(e)));
     } finally {
       setBusy(false);
     }
