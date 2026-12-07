@@ -13,6 +13,7 @@ import { POLICY_URLS } from '@/constants';
 import { CORE_WEIGHT_RULES, coreWeightValue } from '@/domain/coreWeights';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, SLOT_LABEL, TIME_SLOTS } from '@/domain/types';
 import { resolveWeight, WEIGHT_STEP } from '@/domain/weights';
+import { checkAndApplyUpdate, otaInfo } from '@/utils/ota';
 import { usePlan } from '@/store/selectors';
 import { useApp } from '@/store/useApp';
 import { colors, radius, shadow, touch } from '@/theme';
@@ -62,6 +63,9 @@ export default function SettingsScreen() {
   const [paywall, setPaywall] = useState(false);
   const [detail, setDetail] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [otaMsg, setOtaMsg] = useState<string | null>(null);
+  const [otaBusy, setOtaBusy] = useState(false);
+  const ota = otaInfo();
   if (!space) return <Screen><Soft>불러오는 중이에요…</Soft></Screen>;
   // 서버 발급 초대 코드(8자). 데모 데이터에는 없어서 안내용 코드를 보여 준다.
   const rawCode = space.invite_code ?? `DEMO${space.id.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase()}`;
@@ -92,6 +96,12 @@ export default function SettingsScreen() {
     if (plan.tier === 'free') return setPaywall(true);
     const err = await addMember('돌봄 도우미', 'caregiver');
     setMsg(err ?? '돌봄 도우미를 가족 공간에 초대했어요.');
+  };
+  const checkUpdate = async () => {
+    setOtaBusy(true);
+    const r = await checkAndApplyUpdate();
+    setOtaBusy(false);
+    setOtaMsg(r === 'latest' ? '최신 버전이에요.' : r === 'error' ? '업데이트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.' : r === 'reloading' ? '새 버전을 적용하는 중이에요…' : null);
   };
   const open = (url: string) => void Linking.openURL(url);
 
@@ -184,6 +194,13 @@ export default function SettingsScreen() {
         <Pressable onPress={() => open(POLICY_URLS.terms)} testID="link-terms" style={styles.linkRow}><Text style={styles.link}>이용약관</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         <Pressable onPress={() => open(POLICY_URLS.home)} style={styles.linkRow}><Text style={styles.link}>같이돌봄 소개</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         <Soft>{Platform.OS === 'web' ? '웹 미리보기' : '앱'} · 같이돌봄 v1.0.0</Soft>
+        {ota ? (
+          <>
+            <Soft>채널 {ota.channel} · 런타임 {ota.runtime} · 업데이트 {ota.updateId}</Soft>
+            <Button label={otaBusy ? '확인 중…' : '업데이트 확인'} tone="ghost" icon="refresh-outline" onPress={checkUpdate} disabled={otaBusy} testID="check-update" />
+            {otaMsg ? <Soft>{otaMsg}</Soft> : null}
+          </>
+        ) : null}
       </Card>
       <Card>
         <H2>계정</H2>

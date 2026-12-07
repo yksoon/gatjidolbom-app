@@ -77,6 +77,13 @@
         "projectId": "34647621-c6e7-46fe-9e3e-0080f6c1e7fc"
       }
     },
-    "owner": "yksoon"
+    "owner": "yksoon",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/34647621-c6e7-46fe-9e3e-0080f6c1e7fc",
+      "checkAutomatically": "ON_LOAD"
+    }
   }
 }

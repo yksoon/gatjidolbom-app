@@ -47,6 +47,13 @@
 - ASC API 키 Key ID `6WMS7RQ29P` (Issuer·.p8는 `/root/.persist/secrets/`, 커밋 금지). ascAppId `6843891942`, TestFlight 내부 그룹 'Team (Expo)'.
 - App Group은 Apple 미등록 → entitlements 보류 (위젯 도입 시 등록).
 
+## OTA 업데이트 (expo-updates)
+- app.json: `runtimeVersion: {policy: "fingerprint"}`, `updates.url`(프로젝트 34647621-...). 네이티브 변경(패키지·플러그인·app.json 네이티브 필드)이 있으면 fingerprint가 바뀌어 새 런타임이 되므로, 호환되지 않는 빌드에 OTA가 내려가지 않는다.
+- 채널: development / preview / production (eas.json 프로필과 동일).
+- JS·에셋만 변경 → OTA: `eas update --channel production --environment production --message "<한글 요약>" --non-interactive` (eas update는 --non-interactive와 --environment 필수).
+- 네이티브 변경 → 새 빌드(`eas build`) 후 제출. 새 빌드가 새 런타임이 된다.
+- 앱은 시작 시 확인(ON_LOAD)하고 다음 실행에 적용. 설정 탭에 채널·런타임·업데이트 ID와 '업데이트 확인' 버튼(릴리스 네이티브에서만 표시, 웹·개발 숨김). 로직은 `src/utils/ota.ts`.
+
 ## 남은 일(TODO)
 - 웹 카카오 OAuth는 iCloud 비공개 릴레이 사용 시 카카오 2단계 인증에서 차단될 수 있음(웹은 제한 안내). 네이티브 카카오 SDK 로그인은 TestFlight/Android 빌드로 실기기 확인 필요.
 - 회원 탈퇴 시 Apple 연결 해제(Sign in with Apple token revoke) — App Store 심사 필수(가이드라인 5.1.1(v)). Apple 로그인 키 Key ID T5V3K7UAXX(.p8는 /root/.persist/secrets/, 커밋 금지), Team ID JJ2PDB3Q6S, client_id com.yksoon.gatjidolbom. 구현 방향: 로그인 시 authorizationCode 저장 또는 탈퇴 시 재인증으로 code 획득 -> Edge Function에서 client_secret(JWT) 생성 -> https://appleid.apple.com/auth/revoke 호출 -> 이후 delete_my_account.
@@ -55,4 +62,4 @@
 - 비밀값 재발급(대화 기록 노출): Supabase secret key·DB 비밀번호·sbp_ 토큰, 카카오/네이버 Client Secret → 재등록.
 - Supabase 커스텀 SMTP (기본 메일 시간당 2통 제한).
 - 결제(구독)·서버 검증 후 `plan_tier` 컬럼 권한 회수.
-- AdMob SDK 실연동, 푸시 알림, expo-updates(OTA), 위젯(App Group 등록).
+- AdMob SDK 실연동, 푸시 알림, 위젯(App Group 등록).
