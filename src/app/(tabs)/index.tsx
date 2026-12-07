@@ -11,7 +11,7 @@ import { dateKey } from '@/domain/kst';
 import { splitToday } from '@/domain/today';
 import { CATEGORY_LABEL } from '@/domain/types';
 import { useApp } from '@/store/useApp';
-import { colors, radius, touch } from '@/theme';
+import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 const PREVIEW_COUNT = 2;
 
@@ -26,6 +26,8 @@ function smooth() {
 
 /** 오늘 탭: 광고를 절대 두지 않는다 (원탭 체크인 동선 보호). */
 export default function TodayScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { ready, space, members = [], schedule = [], logs = [], currentUserId, checkIn, toggleReaction, switchUser, undoCheckin, quickLog, error } = useApp();
   const key = dateKey(new Date());
   const view = useMemo(() => splitToday(schedule, logs, key), [schedule, logs, key]);
@@ -71,7 +73,7 @@ export default function TodayScreen() {
             const on = m.user_id === currentUserId;
             return (
               <Pressable key={m.user_id} testID={`switch-${m.user_id}`} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => switchUser(m.user_id)} hitSlop={{ top: 4, bottom: 4 }} style={[styles.seg, on && styles.segOn]}>
-                <Text style={[styles.segText, on && { color: '#fff' }]}>{m.display_name}</Text>
+                <Text style={[styles.segText, on && { color: colors.onPrimary }]}>{m.display_name}</Text>
               </Pressable>
             );
           })}
@@ -120,7 +122,7 @@ export default function TodayScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   family: { fontSize: 22, fontWeight: '800', color: colors.text },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.sand, overflow: 'hidden' },

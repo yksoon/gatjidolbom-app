@@ -8,10 +8,12 @@ import { addDaysKey, dateKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
 import { itemsForDate } from '@/domain/schedule';
 import type { ScheduleItem } from '@/domain/types';
 import { useApp } from '@/store/useApp';
-import { colors, radius, touch } from '@/theme';
+import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 export default function CalendarScreen() {
   const { schedule = [], addSchedule, setScheduleActive, updateSchedule, deleteSchedule } = useApp();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const todayKey = dateKey(new Date());
   const [selected, setSelected] = useState(todayKey);
   const [open, setOpen] = useState(false);
@@ -43,9 +45,9 @@ export default function CalendarScreen() {
             const on = k === selected;
             return (
               <Pressable key={k} testID={`day-${k}`} accessibilityState={{ selected: on }} onPress={() => setSelected(k)} style={[styles.cell, on && styles.cellOn]}>
-                <Text style={[styles.dow, on && { color: '#fff' }]}>{DOW_LABEL[i]}</Text>
-                <Text style={[styles.day, on && { color: '#fff' }]}>{Number(k.slice(8))}</Text>
-                <View style={[styles.dot, k === todayKey && { backgroundColor: on ? '#fff' : colors.primary }]} />
+                <Text style={[styles.dow, on && { color: colors.onPrimary }]}>{DOW_LABEL[i]}</Text>
+                <Text style={[styles.day, on && { color: colors.onPrimary }]}>{Number(k.slice(8))}</Text>
+                <View style={[styles.dot, k === todayKey && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />
               </Pressable>
             );
           })}
@@ -75,7 +77,7 @@ export default function CalendarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   weekNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   week: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
   cell: { flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, borderRadius: radius.md, backgroundColor: colors.bg },

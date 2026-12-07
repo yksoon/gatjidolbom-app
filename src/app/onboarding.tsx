@@ -8,11 +8,13 @@ import { mapAuthError } from '@/auth/errors';
 import { formatInviteCode, isPlausibleInviteCode, normalizeInviteCode } from '@/lib/inviteCode';
 import { getSupabase } from '@/lib/supabase';
 import { useAuth } from '@/store/useAuth';
-import { colors, touch } from '@/theme';
+import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 type Mode = 'choose' | 'create' | 'join' | 'created';
 
 export default function OnboardingScreen() {
+  const { keyboardAppearance } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const onSpaceReady = useAuth((s) => s.onSpaceReady);
   const signOut = useAuth((s) => s.signOut);
   const [mode, setMode] = useState<Mode>('choose');
@@ -80,8 +82,8 @@ export default function OnboardingScreen() {
         <Card>
           <H2>우리 가족 공간 만들기</H2>
           <Soft>공간 이름과, 이 공간에서 나를 부를 호칭을 정해 주세요. 나중에 설정에서 바꿀 수 있어요.</Soft>
-          <TextInput testID="space-name-input" value={spaceName} onChangeText={setSpaceName} placeholder="공간 이름 (예: 우리 가족)" maxLength={20} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => nameRef.current?.focus()} style={styles.input} />
-          <TextInput ref={nameRef} testID="my-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 엄마)" maxLength={12} returnKeyType="done" onSubmitEditing={() => void create()} style={styles.input} />
+          <TextInput testID="space-name-input" value={spaceName} onChangeText={setSpaceName} keyboardAppearance={keyboardAppearance} placeholder="공간 이름 (예: 우리 가족)" maxLength={20} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => nameRef.current?.focus()} style={styles.input} />
+          <TextInput ref={nameRef} keyboardAppearance={keyboardAppearance} testID="my-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 엄마)" maxLength={12} returnKeyType="done" onSubmitEditing={() => void create()} style={styles.input} />
           <Button label={busy ? '만드는 중…' : '공간 만들기'} onPress={create} disabled={busy} testID="onb-create-submit" />
           <Button label="뒤로" tone="ghost" onPress={() => { setMode('choose'); setErr(null); }} />
         </Card>
@@ -91,8 +93,8 @@ export default function OnboardingScreen() {
         <Card>
           <H2>초대 코드로 합류하기</H2>
           <Soft>배우자의 설정 화면에 있는 초대 코드를 입력해 주세요. 대소문자·하이픈은 상관없어요.</Soft>
-          <TextInput testID="join-code-input" value={code} onChangeText={(t) => setCode(formatInviteCode(normalizeInviteCode(t).slice(0, 8)))} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => joinNameRef.current?.focus()} style={[styles.input, styles.codeInput]} />
-          <TextInput ref={joinNameRef} testID="join-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 아빠)" maxLength={12} returnKeyType="done" onSubmitEditing={() => void join()} style={styles.input} />
+          <TextInput testID="join-code-input" value={code} onChangeText={(t) => setCode(formatInviteCode(normalizeInviteCode(t).slice(0, 8)))} keyboardAppearance={keyboardAppearance} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => joinNameRef.current?.focus()} style={[styles.input, styles.codeInput]} />
+          <TextInput ref={joinNameRef} keyboardAppearance={keyboardAppearance} testID="join-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 아빠)" maxLength={12} returnKeyType="done" onSubmitEditing={() => void join()} style={styles.input} />
           <Button label={busy ? '합류하는 중…' : '합류하기'} onPress={join} disabled={busy} testID="onb-join-submit" />
           <Button label="뒤로" tone="ghost" onPress={() => { setMode('choose'); setErr(null); }} />
         </Card>
@@ -113,7 +115,7 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   input: { minHeight: touch.comfy, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, backgroundColor: colors.bg, color: colors.text, fontSize: 16 },
   codeInput: { fontSize: 20, fontWeight: '800', letterSpacing: 2, color: colors.primary },
   code: { fontSize: 30, fontWeight: '900', letterSpacing: 4, color: colors.primary, textAlign: 'center', paddingVertical: 8 },

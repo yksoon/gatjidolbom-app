@@ -2,10 +2,12 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { IconButton } from './ui';
 import { WEIGHT_MAX, WEIGHT_MIN } from '@/domain/weights';
-import { colors, touch } from '@/theme';
+import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 /** -/+ 0.1 스테퍼 (0.5~3.0). 버튼은 44px 이상. */
 export function WeightStepper({ value, onDec, onInc, testID, big }: { value: number; onDec: () => void; onInc: () => void; testID: string; big?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.row}>
       <IconButton testID={`${testID}-dec`} name="remove" label="줄이기" onPress={value <= WEIGHT_MIN ? undefined : onDec} color={colors.primary} bg={colors.sageSoft} size={22} />
@@ -15,7 +17,7 @@ export function WeightStepper({ value, onDec, onInc, testID, big }: { value: num
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   value: { width: 56, textAlign: 'center', fontWeight: '800', color: colors.text, fontSize: 16, minHeight: touch.min / 2 },
 });

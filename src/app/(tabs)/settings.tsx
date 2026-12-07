@@ -7,6 +7,7 @@ import { formatInviteCode } from '@/lib/inviteCode';
 import { useAuth } from '@/store/useAuth';
 import { ProviderIcon } from '@/components/ProviderIcon';
 import { accountLabel, displayEmail } from '@/auth/account';
+import { ThemeCard } from '@/components/ThemeCard';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
@@ -18,12 +19,14 @@ import { resolveWeight, WEIGHT_STEP } from '@/domain/weights';
 import { checkAndApplyUpdate, otaInfo } from '@/utils/ota';
 import { usePlan } from '@/store/selectors';
 import { useApp } from '@/store/useApp';
-import { colors, radius, shadow, touch } from '@/theme';
+import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 const NAME_MAX = 12;
 
 /** 인라인 이름 편집 행. 저장 시 trim, 1~12자. */
 function EditableName({ value, onSave, testID, big }: { value: string; onSave: (v: string) => Promise<void> | void; testID: string; big?: boolean }) {
+  const { colors, keyboardAppearance } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(value);
   const [err, setErr] = useState<string | null>(null);
@@ -47,8 +50,8 @@ function EditableName({ value, onSave, testID, big }: { value: string; onSave: (
   return (
     <View style={{ gap: 6 }}>
       <View style={styles.nameRow}>
-        <TextInput testID={`${testID}-input`} value={text} onChangeText={setText} maxLength={NAME_MAX + 4} autoFocus style={styles.input} onSubmitEditing={save} returnKeyType="done" />
-        <IconButton testID={`${testID}-save`} name="checkmark" label="저장" onPress={save} color="#fff" bg={colors.primary} />
+        <TextInput testID={`${testID}-input`} value={text} onChangeText={setText} maxLength={NAME_MAX + 4} autoFocus keyboardAppearance={keyboardAppearance} style={styles.input} onSubmitEditing={save} returnKeyType="done" />
+        <IconButton testID={`${testID}-save`} name="checkmark" label="저장" onPress={save} color={colors.onPrimary} bg={colors.primary} />
         <IconButton name="close" label="취소" onPress={() => { setEditing(false); setErr(null); }} />
       </View>
       {err ? <Text style={{ color: colors.coralDark, fontSize: 12 }}>{err}</Text> : null}
@@ -57,6 +60,8 @@ function EditableName({ value, onSave, testID, big }: { value: string; onSave: (
 }
 
 export default function SettingsScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { space, members = [], weights = [], adjustWeight, adjustCoreWeight, updateSpaceName, updateMemberName, setPlan, addMember, resetDemo, repoKind } = useApp();
   const plan = usePlan();
   const { status, email, provider, userId, signOut, deleteAccount, exitDemo } = useAuth();
@@ -129,6 +134,8 @@ export default function SettingsScreen() {
         {plan.tier === 'free' ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 유료 아카이브에서 제공돼요.</Soft> : null}
         {msg ? <Soft>{msg}</Soft> : null}
       </Card>
+
+      <ThemeCard />
 
       <NotificationSettingsCard />
 
@@ -255,7 +262,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   accountRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: touch.min },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: touch.min },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: touch.min, flexShrink: 1 },

@@ -6,10 +6,12 @@ import { LEAD_OPTIONS, canReceive, permissionHint } from '@/lib/pushPrefs';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type Theme } from '@/theme';
 
 /** 설정 탭: 사용자별 알림 설정. 일정 알림과 체크인 알림을 따로 켜고 끈다. */
 export function NotificationSettingsCard() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const userId = useAuth((s) => s.userId);
   const repoKind = useApp((s) => s.repoKind);
   const { permission, token, prefs, busy, enable, updatePrefs } = usePush();
@@ -61,7 +63,7 @@ export function NotificationSettingsCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   chips: { flexDirection: 'row', gap: 8 },
   label: { fontSize: 15, fontWeight: '700', color: colors.text },

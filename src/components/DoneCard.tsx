@@ -4,13 +4,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { Badge, IconButton } from './ui';
 import { timeLabel } from '@/domain/kst';
 import { REACTIONS, REACTION_EMOJI, REACTION_LABEL, type CheckinLog, type Reaction, type SpaceMember } from '@/domain/types';
-import { colors, radius } from '@/theme';
+import { radius, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 /** 완료한 돌봄 카드: '엄마 · 07:39 완료' + 공감 리액션 미니 칩 + 되돌리기. */
 export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }: {
   log: CheckinLog; title: string; members: SpaceMember[]; currentUserId: string;
   onReact: (id: string, r: Reaction) => void; onUndo: (id: string) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const who = members.find((m) => m.user_id === log.actor_user_id)?.display_name ?? '가족';
   const mine = log.actor_user_id === currentUserId;
   return (
@@ -47,13 +49,13 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   card: { backgroundColor: colors.sageSoft, borderRadius: radius.md, padding: 12, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
   sub: { fontSize: 12, color: colors.textSoft },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingLeft: 34 },
-  chip: { minHeight: 36, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  chip: { minHeight: 36, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: colors.coralSoft, borderColor: colors.coral },
   chipText: { fontSize: 12, fontWeight: '700', color: colors.text },
 });

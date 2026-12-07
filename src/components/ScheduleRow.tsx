@@ -4,13 +4,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { Badge, Card } from './ui';
 import { formatRecurrence } from '@/domain/recurrence';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem } from '@/domain/types';
-import { colors, touch } from '@/theme';
+import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 /**
  * 캘린더 일정 카드. 본문(시간·제목·칩) 전체가 수정 진입 버튼이고, 토글은 형제 요소라 서로 탭이 겹치지 않는다.
  * 연필 아이콘은 본문 안의 장식(별도 터치 대상 아님)이라 작아도 누르기 어렵지 않다.
  */
 export function ScheduleRow({ item: it, onEdit, onToggle }: { item: ScheduleItem; onEdit: () => void; onToggle: (v: boolean) => void }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Card style={!it.is_active && { opacity: 0.5 }}>
       <View style={styles.row}>
@@ -39,7 +41,7 @@ export function ScheduleRow({ item: it, onEdit, onToggle }: { item: ScheduleItem
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: touch.min, borderRadius: 10, paddingVertical: 2 },
   pressed: { opacity: 0.55, backgroundColor: colors.sand },

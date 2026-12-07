@@ -3,7 +3,7 @@ import { Keyboard, StyleSheet, View } from 'react-native';
 import mobileAds, { BannerAd, BannerAdSize, MaxAdContentRating } from 'react-native-google-mobile-ads';
 import { AD_REQUEST_OPTIONS, bannerUnitId } from '@/config/ads';
 import { usePlan } from '@/store/selectors';
-import { colors } from '@/theme';
+import { useThemedStyles, type Theme } from '@/theme';
 
 let initialized = false;
 function initAdsOnce() {
@@ -23,6 +23,7 @@ function initAdsOnce() {
  */
 export function BannerAdSlot() {
   const plan = usePlan();
+  const styles = useThemedStyles(makeStyles);
   const [loaded, setLoaded] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
   useEffect(() => {
@@ -51,7 +52,7 @@ export function BannerAdSlot() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   slot: { alignItems: 'center', paddingTop: 8, paddingBottom: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, backgroundColor: colors.card },
   hidden: { height: 0, overflow: 'hidden', paddingTop: 0, paddingBottom: 0, borderTopWidth: 0 },
 });

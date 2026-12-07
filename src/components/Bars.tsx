@@ -1,12 +1,14 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type Palette, type Theme } from '@/theme';
 
 /** 구성원 고정 순서 색: 첫 번째=파스텔 코랄, 두 번째=파스텔 블루 (승패 뉘앙스 없는 중립 파스텔) */
-export const MEMBER_COLORS = [colors.pastelA, colors.pastelB, '#E8C26B', '#9DBFA8'];
+export const memberColors = (c: Palette) => [c.pastelA, c.pastelB, c.pastelC, c.pastelD];
 
 /** 구성원별 분담을 한 줄로 쌓아 보여 주는 바. 순위 정렬 없이 구성원 고정 순서. */
 export function SplitBar({ parts, height = 14 }: { parts: { id: string; percent: number }[]; height?: number }) {
+  const styles = useThemedStyles(makeStyles);
+  const MEMBER_COLORS = memberColors(useTheme().colors);
   const empty = parts.every((p) => p.percent === 0);
   return (
     <View style={[styles.track, { height }]}>
@@ -17,6 +19,9 @@ export function SplitBar({ parts, height = 14 }: { parts: { id: string; percent:
 
 /** 통합 밸런스 게이지: 좌(첫 구성원) % ↔ 우(둘째 구성원) %. 굵고 선명한 파스텔 바. */
 export function BalanceGauge({ parts, empty }: { parts: { id: string; name: string; percent: number }[]; empty?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  const MEMBER_COLORS = memberColors(colors);
   return (
     <View style={{ gap: 8 }} testID="balance-gauge">
       <View style={styles.names}>
@@ -39,6 +44,8 @@ export function BalanceGauge({ parts, empty }: { parts: { id: string; name: stri
 }
 
 export function Legend({ items }: { items: { name: string; percent: number }[] }) {
+  const styles = useThemedStyles(makeStyles);
+  const MEMBER_COLORS = memberColors(useTheme().colors);
   return (
     <View style={styles.legend}>
       {items.map((m, i) => (
@@ -51,10 +58,10 @@ export function Legend({ items }: { items: { name: string; percent: number }[] }
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   track: { flexDirection: 'row', borderRadius: 999, overflow: 'hidden', backgroundColor: colors.sand },
   gauge: { flexDirection: 'row', height: 36, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.sand },
-  pct: { fontSize: 15, fontWeight: '800', color: '#3A3630' },
+  pct: { fontSize: 15, fontWeight: '800', color: colors.onPastel },
   names: { flexDirection: 'row', justifyContent: 'space-between' },
   nameItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { fontSize: 15, fontWeight: '800', color: colors.text },

@@ -2,12 +2,14 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomSheet, Button } from './ui';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type Theme } from '@/theme';
 
 const PERKS = ['광고 없이 편안하게', '30일 이전의 오래된 돌봄 기록', '월간 맥락 리포트와 심층 추세'];
 
 /** 페이월 바텀시트. 구형 Modal 속성은 쓰지 않는다. (testID 유지: paywall-modal / paywall-upgrade / paywall-close) */
 export function PaywallModal({ visible, feature, onClose, onUpgrade }: { visible: boolean; feature: string; onClose: () => void; onUpgrade?: () => void }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <BottomSheet visible={visible} onClose={onClose} testID="paywall-modal">
       <View style={styles.icon}><Ionicons name="leaf" size={28} color={colors.primary} /></View>
@@ -29,7 +31,7 @@ export function PaywallModal({ visible, feature, onClose, onUpgrade }: { visible
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   icon: { alignSelf: 'center', width: 56, height: 56, borderRadius: 28, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 18, fontWeight: '800', color: colors.text, textAlign: 'center' },
   body: { fontSize: 14, color: colors.textSoft, lineHeight: 21, textAlign: 'center' },

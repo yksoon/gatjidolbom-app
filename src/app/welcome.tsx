@@ -6,13 +6,14 @@ import { Button } from '@/components/ui';
 import { BalanceIllustration, CheckinIllustration, ReactionIllustration } from '@/components/welcome/Illustrations';
 import { WELCOME_SLIDES } from '@/lib/welcomeSlides';
 import { useAuth } from '@/store/useAuth';
-import { colors, touch } from '@/theme';
+import { touch, useThemedStyles, type Theme } from '@/theme';
 
 const ART = { checkin: CheckinIllustration, reaction: ReactionIllustration, balance: BalanceIllustration } as const;
 
 /** 처음 한 번 보는 소개 화면. 가로 스와이프 3장, 건너뛰기/시작하기 -> 로그인. */
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
+  const styles = useThemedStyles(makeStyles);
   const { width } = useWindowDimensions();
   const markSeen = useAuth((s) => s.markWelcomeSeen);
   const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -64,8 +65,8 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#FBF6EC' },
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
   top: { height: touch.comfy, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 12 },
   skip: { minHeight: touch.min, minWidth: touch.min, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   skipText: { fontSize: 15, fontWeight: '700', color: colors.textSoft },

@@ -28,6 +28,13 @@
 - 데모 진입 경로 없음(LocalMock은 테스트·개발용). 부팅 시 예전 데모 플래그 해제. 이메일 로그인은 '이메일로 계속하기' 링크(심사용 계정 경로 유지).
 - OTA 호환: 이 흐름은 새 네이티브 패키지·app.json 변경이 없어 fingerprint 불변이어야 한다(`npx expo-updates fingerprint:generate --platform ios`).
 
+## 테마 (라이트/다크)
+- **색·그림자·키보드 모양은 반드시 `useTheme()` 토큰으로만 쓴다. 하드코딩(#fff, 'white', rgba 등) 금지.** 스타일은 모듈 최상위 `makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create(...)` + 컴포넌트에서 `useThemedStyles(makeStyles)`. 예외는 브랜드 색 고정물(`ProviderIcon`/`auth/providers`의 로그인 버튼, `BrandMark`)뿐이다(Apple 버튼은 다크에서 흰 배경 허용: `providerBrandFor`).
+- 팔레트는 `src/theme/palettes.ts`(light/dark는 같은 키, 테스트로 검증). 새 색이 필요하면 두 팔레트에 함께 추가한다. 버튼 위 글자는 `onPrimary`/`onCoral`/`onPastel`, 막은 `scrim`.
+- 다크 원칙: 따뜻한 차콜·브라운 바탕(#1C1814 계열) + 크림 글자, 밝힌 세이지(primary)·산호. **차가운 회색·남색 금지, 순수 검정/흰색 금지.** 본문·버튼 글자 대비 4.5:1 이상(`theme.test.tsx`가 계산). 그림자는 다크에서 없애고 테두리(border)로 경계를 만든다.
+- 선택: 설정 탭 `ThemeCard`(시스템/라이트/다크), 기기 AsyncStorage `gatjidolbom.theme.v1`에만 저장(서버 저장 없음). 상태바는 글자색(style)만 테마에 맞추고 배경은 강제하지 않는다(Edge-to-Edge). BootSplash는 네이티브 스플래시(크림)에서 시작해 저장된 테마가 다크면 배경을 부드럽게 전환한다.
+- **TODO(다음 네이티브 빌드):** app.json `userInterfaceStyle`이 현재 `"light"`라 네이티브에서 `useColorScheme`이 항상 light다(OTA로는 못 바꿈). 그래서 네이티브는 '시스템' 선택지를 숨기고 기본값을 라이트로 둔다(웹은 prefers-color-scheme 지원). 다음 네이티브 빌드 때 `"automatic"`으로 바꾸면 `isSystemThemeSupported()`가 true가 되어 '시스템'이 나타나고 기본값이 '시스템'이 된다.
+
 ## 데이터
 - Repository 인터페이스: Supabase(환경변수 있을 때) / LocalMock(폴백). service_role 키 금지.
 - 스키마는 supabase/migrations/ 로만 변경. 모든 테이블 RLS.

@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, StyleSheet } from 'react-native';
 import { BrandMark, BRAND, type BrandMarkAnim } from '@/components/BrandMark';
 import { planSplash } from '@/lib/bootRoute';
 import { nativeDriver, useReduceMotion } from '@/utils/motion';
-import { colors } from '@/theme';
+import { useTheme, useThemeStore, useThemedStyles, type Theme } from '@/theme';
 
 export const SPLASH_COPY = '둘이 함께, 하루를 안아요.';
 const HARD_CAP_MS = 12000;
@@ -14,6 +14,15 @@ const HARD_CAP_MS = 12000;
  */
 export function BootSplash({ ready, returning }: { ready: boolean; returning: boolean | null }) {
   const reduce = useReduceMotion();
+  const { colors, isDark } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  const hydrated = useThemeStore((s) => s.hydrated);
+  // 네이티브 스플래시(크림)에서 시작해, 저장된 테마가 다크면 배경을 부드럽게 어두운 색으로 잇는다.
+  const [tint] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!hydrated) return;
+    Animated.timing(tint, { toValue: isDark ? 1 : 0, duration: 260, useNativeDriver: false }).start();
+  }, [hydrated, isDark, tint]);
   const [gone, setGone] = useState(false);
   const [minDone, setMinDone] = useState(false);
   const [forced, setForced] = useState(false);
@@ -71,7 +80,7 @@ export function BootSplash({ ready, returning }: { ready: boolean; returning: bo
     return () => clearTimeout(cap);
   }, []);
 
-  const hide = forced || (minDone && ready);
+  const hide = forced || (minDone && ready && hydrated);
   useEffect(() => {
     if (!hide) return;
     Animated.timing(v.overlay, { toValue: 0, duration: plan?.sequence ? 320 : 200, useNativeDriver: nativeDriver }).start(() => setGone(true));
@@ -80,6 +89,7 @@ export function BootSplash({ ready, returning }: { ready: boolean; returning: bo
   if (gone) return null;
   return (
     <Animated.View style={[styles.root, { opacity: v.overlay }]} pointerEvents="auto" testID="boot-splash">
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint.interpolate({ inputRange: [0, 1], outputRange: [BRAND.cream, colors.bg] }) }]} />
       <Animated.View style={{ alignItems: 'center', gap: 20, transform: [{ scale: v.breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] }}>
         <BrandMark size={176} anim={v} />
         <Animated.Text style={[styles.copy, { opacity: v.copy }]}>{SPLASH_COPY}</Animated.Text>
@@ -88,7 +98,7 @@ export function BootSplash({ ready, returning }: { ready: boolean; returning: bo
   );
 }
 
-const styles = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFill, backgroundColor: BRAND.cream, alignItems: 'center', justifyContent: 'center', zIndex: 100 },
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
+  root: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 100 },
   copy: { fontSize: 17, fontWeight: '700', color: colors.text, letterSpacing: -0.2 },
 });

@@ -10,6 +10,7 @@ import { configureNotifications } from '@/native/push';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
+import { useTheme, useThemeStore } from '@/theme';
 
 /** 세션/데모/공간 유무에 따른 리다이렉트. */
 function useRouteGuard() {
@@ -77,19 +78,24 @@ export default function RootLayout() {
   const status = useAuth((s) => s.status);
   const hasSpace = useAuth((s) => s.hasSpace);
   const returning = useAuth((s) => s.returning);
+  const { statusBarStyle, colors } = useTheme();
+  const hydrateTheme = useThemeStore((s) => s.hydrate);
   const bootReady = status !== 'loading' && !(status === 'authed' && hasSpace === null);
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
+  useEffect(() => {
+    void hydrateTheme();
+  }, [hydrateTheme]);
   useRouteGuard();
   useRealtimeSync();
   usePushSync();
   useSessionRevalidate();
   return (
     <SafeAreaProvider>
-      {/* Edge-to-Edge: 배경색을 강제하지 않고 아이콘 스타일만 지정 */}
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      {/* Edge-to-Edge: 배경색은 강제하지 않고 글자색(style)만 테마에 맞춘다 */}
+      <StatusBar style={statusBarStyle} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       <BootSplash ready={bootReady} returning={returning} />
     </SafeAreaProvider>
   );

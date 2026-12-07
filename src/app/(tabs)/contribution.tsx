@@ -16,12 +16,14 @@ import { resolveWeight } from '@/domain/weights';
 import { usePlan } from '@/store/selectors';
 import { useApp } from '@/store/useApp';
 import { archivedLogs, FREE_HISTORY_DAYS, visibleLogs } from '@/utils/plan';
-import { colors, radius } from '@/theme';
+import { radius, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 type Period = 'recent' | 'archive';
 type Locked = null | '30일 이전 장기 기록' | '심층 추세' | '월간 리포트 내보내기';
 
 export default function ContributionScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { ready, members = [], weights = [], logs = [] } = useApp();
   const plan = usePlan();
   const [period, setPeriod] = useState<Period>('recent');
@@ -133,8 +135,8 @@ export default function ContributionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.border, boxShadow: '0 4px 14px rgba(58,54,48,0.08)' },
+const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
+  hero: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.border, ...shadow.hero },
   heroCopy: { color: colors.sageDark, fontSize: 13, fontWeight: '700', lineHeight: 19 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

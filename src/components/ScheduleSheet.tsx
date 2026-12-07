@@ -6,7 +6,7 @@ import { DOW_LABEL, addDaysKey, dateKey, dowOfKey, parseDateKey, timeLabel } fro
 import { DURATION_MAIN, DURATION_MORE, QUICK_KINDS, QUICK_LABEL, endOf, formatDuration, formatTimeKo, quickPick } from '@/domain/timePicker';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, type Category, type ScheduleItem, type ScheduleType } from '@/domain/types';
 import type { NewSchedule } from '@/data/repository';
-import { colors, radius, space, touch } from '@/theme';
+import { radius, space, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,6 +27,8 @@ export function ScheduleSheet({ visible, item, defaultDate, onClose, onSave, onD
 function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   item?: ScheduleItem | null; defaultDate: string; onClose: () => void; onSave: (n: NewSchedule) => void; onDelete?: (id: string) => void;
 }) {
+  const { colors, keyboardAppearance } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const editing = !!item;
   const [title, setTitle] = useState(item?.title ?? '');
   const [category, setCategory] = useState<Category>(item?.category ?? 'feeding');
@@ -87,7 +89,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
 
   return (
     <SheetBody footer={footer}>
-      <TextInput testID="schedule-title" value={title} onChangeText={setTitle} placeholder="예) 저녁 이유식" placeholderTextColor={colors.textSoft} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} style={styles.input} />
+      <TextInput testID="schedule-title" value={title} onChangeText={setTitle} placeholder="예) 저녁 이유식" placeholderTextColor={colors.textSoft} keyboardAppearance={keyboardAppearance} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} style={styles.input} />
       <Soft>카테고리</Soft>
       <View style={styles.wrap}>{CATEGORIES.map((c) => <Chip key={c} label={`${CATEGORY_EMOJI[c]} ${CATEGORY_LABEL[c]}`} selected={category === c} onPress={() => setCategory(c)} />)}</View>
       {!editing ? (
@@ -147,7 +149,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, minHeight: touch.comfy, backgroundColor: colors.card, color: colors.text, fontSize: 16 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   panel: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xs },

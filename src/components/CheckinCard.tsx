@@ -3,10 +3,12 @@ import { Animated, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, V
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, FadeIn } from './ui';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem } from '@/domain/types';
-import { colors, radius, shadow, touch } from '@/theme';
+import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 /** 미완료 체크인 카드. 이 카드 주변에는 광고를 두지 않는다. */
 export function CheckinCard({ item, isNext, onCheck }: { item: ScheduleItem; isNext?: boolean; onCheck: (note: string) => void }) {
+  const { colors, keyboardAppearance } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [note, setNote] = useState('');
   const [open, setOpen] = useState(false);
   const [scale] = useState(() => new Animated.Value(1));
@@ -38,18 +40,18 @@ export function CheckinCard({ item, isNext, onCheck }: { item: ScheduleItem; isN
               onPress={() => { Keyboard.dismiss(); onCheck(note); setNote(''); setOpen(false); }}
               style={styles.checkBtn}
             >
-              <Ionicons name="checkmark" size={20} color="#fff" />
+              <Ionicons name="checkmark" size={20} color={colors.onPrimary} />
               <Text style={styles.checkText}>체크인</Text>
             </Pressable>
           </Animated.View>
         </View>
-        {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder="한 줄 메모 (선택)" placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} /> : null}
+        {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder="한 줄 메모 (선택)" placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} keyboardAppearance={keyboardAppearance} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} /> : null}
       </View>
     </FadeIn>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.border, ...shadow.card },
   next: { borderWidth: 2, borderColor: colors.primary, ...shadow.lifted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -59,6 +61,6 @@ const styles = StyleSheet.create({
   memoLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28, alignSelf: 'flex-start' },
   memoText: { fontSize: 13, color: colors.textSoft, fontWeight: '600' },
   checkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: touch.comfy, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.primary },
-  checkText: { color: '#fff', fontWeight: '800', fontSize: 15 },
+  checkText: { color: colors.onPrimary, fontWeight: '800', fontSize: 15 },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, backgroundColor: colors.bg, color: colors.text, minHeight: touch.min },
 });

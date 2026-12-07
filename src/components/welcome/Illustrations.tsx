@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { nativeDriver, useReduceMotion } from '@/utils/motion';
-import { colors, radius, shadow } from '@/theme';
+import { radius, useTheme, useThemedStyles, type Palette, type Theme } from '@/theme';
 
 /** 0 -> 1 로 반복 재생되는 값. 동작 줄이기면 완성 상태(1)로 고정. 위젯 해제 시 정지. */
 function useLoop(total: number, reduce: boolean | null, useNative: boolean): Animated.Value {
@@ -29,6 +29,8 @@ function useLoop(total: number, reduce: boolean | null, useNative: boolean): Ani
 
 /** 1) 체크인 카드가 체크되는 모습 */
 export function CheckinIllustration() {
+  const { colors, shadow } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const reduce = useReduceMotion();
   const v = useLoop(900, reduce, nativeDriver);
   return (
@@ -42,7 +44,7 @@ export function CheckinIllustration() {
         <View style={styles.checkWrap}>
           <Animated.View style={[styles.checkFill, { opacity: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0.2, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]} />
           <Animated.View style={{ opacity: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.2, 0.2, 1] }) }] }}>
-            <Ionicons name="checkmark" size={26} color="#fff" />
+            <Ionicons name="checkmark" size={26} color={colors.onPrimary} />
           </Animated.View>
         </View>
       </View>
@@ -50,7 +52,7 @@ export function CheckinIllustration() {
   );
 }
 
-const CHIPS = [
+const chipsFor = (colors: Palette) => [
   { emoji: '💛', label: '고마워', bg: colors.coralSoft },
   { emoji: '👏', label: '최고', bg: colors.sageSoft },
   { emoji: '🌙', label: '야간 수고했어', bg: colors.sand },
@@ -58,6 +60,8 @@ const CHIPS = [
 
 /** 2) 리액션 칩이 톡톡 떠오름 */
 export function ReactionIllustration() {
+  const styles = useThemedStyles(makeStyles);
+  const CHIPS = chipsFor(useTheme().colors);
   const reduce = useReduceMotion();
   const v = useLoop(1200, reduce, nativeDriver);
   return (
@@ -83,6 +87,8 @@ export function ReactionIllustration() {
 
 /** 3) 엄마-아빠 밸런스 게이지가 천천히 채워짐 (정답·순위 없이 흐름만) */
 export function BalanceIllustration() {
+  const { colors, shadow } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const reduce = useReduceMotion();
   const v = useLoop(1800, reduce, false);
   const left = v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '54%'] });
@@ -103,7 +109,7 @@ export function BalanceIllustration() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   stage: { height: 210, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
   card: { width: 280, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border },
   cardTitle: { fontSize: 16, fontWeight: '800', color: colors.text },

@@ -3,7 +3,7 @@ import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BannerAdSlot } from '@/components/BannerAdSlot';
-import { colors, radius, shadow, touch } from '@/theme';
+import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -18,6 +18,7 @@ export const screenAvoidProps = { enabled: Platform.OS === 'android', behavior: 
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
 export function Screen({ children, header, scroll = true, banner = false }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean }) {
   const insets = useSafeAreaInsets();
+  const styles = useThemedStyles(makeStyles);
   return (
     <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} {...screenAvoidProps}>
       {header}
@@ -40,23 +41,30 @@ export function Screen({ children, header, scroll = true, banner = false }: { ch
 }
 
 export function Card({ children, style, warm }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; warm?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return <View style={[styles.card, warm && { backgroundColor: colors.cardWarm }, style]}>{children}</View>;
 }
 
 export function H1({ children }: { children: React.ReactNode }) {
+  const styles = useThemedStyles(makeStyles);
   return <Text style={styles.h1}>{children}</Text>;
 }
 export function H2({ children }: { children: React.ReactNode }) {
+  const styles = useThemedStyles(makeStyles);
   return <Text style={styles.h2}>{children}</Text>;
 }
 export function Soft({ children, style }: { children: React.ReactNode; style?: object }) {
+  const styles = useThemedStyles(makeStyles);
   return <Text style={[styles.soft, style]}>{children}</Text>;
 }
 
 export type BadgeTone = 'sage' | 'coral' | 'sand' | 'solid';
 export function Badge({ label, tone = 'sage', icon }: { label: string; tone?: BadgeTone; icon?: IconName }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const bg = tone === 'sage' ? colors.sageSoft : tone === 'coral' ? colors.coralSoft : tone === 'solid' ? colors.primary : colors.sand;
-  const fg = tone === 'sage' ? colors.sageDark : tone === 'coral' ? colors.coralDark : tone === 'solid' ? '#fff' : colors.textSoft;
+  const fg = tone === 'sage' ? colors.sageDark : tone === 'coral' ? colors.coralDark : tone === 'solid' ? colors.onPrimary : colors.textSoft;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
       {icon ? <Ionicons name={icon} size={12} color={fg} /> : null}
@@ -66,7 +74,10 @@ export function Badge({ label, tone = 'sage', icon }: { label: string; tone?: Ba
 }
 
 export function Chip({ label, selected, onPress, testID, tone = 'sage', icon }: { label: string; selected?: boolean; onPress?: () => void; testID?: string; tone?: 'sage' | 'coral'; icon?: IconName }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const on = tone === 'sage' ? colors.primary : colors.coral;
+  const onFg = tone === 'sage' ? colors.onPrimary : colors.onCoral;
   return (
     <Pressable
       testID={testID}
@@ -75,15 +86,17 @@ export function Chip({ label, selected, onPress, testID, tone = 'sage', icon }: 
       onPress={onPress}
       style={[styles.chip, selected && { backgroundColor: on, borderColor: on }]}
     >
-      {icon ? <Ionicons name={icon} size={15} color={selected ? '#fff' : colors.textSoft} /> : null}
-      <Text style={[styles.chipText, selected && { color: '#fff' }]}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={15} color={selected ? onFg : colors.textSoft} /> : null}
+      <Text style={[styles.chipText, selected && { color: onFg }]}>{label}</Text>
     </Pressable>
   );
 }
 
 export function Button({ label, onPress, tone = 'sage', testID, disabled, icon }: { label: string; onPress?: () => void; tone?: 'sage' | 'coral' | 'ghost' | 'danger'; testID?: string; disabled?: boolean; icon?: IconName }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const bg = tone === 'sage' ? colors.primary : tone === 'coral' ? colors.coral : tone === 'danger' ? colors.coralDark : 'transparent';
-  const fg = tone === 'ghost' ? colors.primary : '#fff';
+  const fg = tone === 'ghost' ? colors.primary : tone === 'sage' ? colors.onPrimary : colors.onCoral;
   return (
     <Pressable
       testID={testID}
@@ -99,7 +112,9 @@ export function Button({ label, onPress, tone = 'sage', testID, disabled, icon }
 }
 
 /** 44px 이상 터치 영역을 보장하는 아이콘 버튼. */
-export function IconButton({ name, label, onPress, testID, color = colors.textSoft, size = 22, bg }: { name: IconName; label: string; onPress?: () => void; testID?: string; color?: string; size?: number; bg?: string }) {
+export function IconButton({ name, label, onPress, testID, color, size = 22, bg }: { name: IconName; label: string; onPress?: () => void; testID?: string; color?: string; size?: number; bg?: string }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       testID={testID}
@@ -109,7 +124,7 @@ export function IconButton({ name, label, onPress, testID, color = colors.textSo
       hitSlop={4}
       style={({ pressed }) => [styles.iconBtn, bg ? { backgroundColor: bg } : null, { opacity: pressed ? 0.6 : 1 }]}
     >
-      <Ionicons name={name} size={size} color={color} />
+      <Ionicons name={name} size={size} color={color ?? colors.textSoft} />
     </Pressable>
   );
 }
@@ -133,6 +148,7 @@ export function FadeIn({ children, style }: { children: React.ReactNode; style?:
  */
 export function BottomSheet({ visible, onClose, children, testID, title, bare }: { visible: boolean; onClose: () => void; children: React.ReactNode; testID?: string; title?: string; bare?: boolean }) {
   const insets = useSafeAreaInsets();
+  const styles = useThemedStyles(makeStyles);
   const { height: winH } = useWindowDimensions();
   const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -168,6 +184,7 @@ export function BottomSheet({ visible, onClose, children, testID, title, bare }:
 
 /** BottomSheet(bare) 안에서 쓰는 본문: 스크롤 영역 + 하단 고정 footer(저장·취소 등). */
 export function SheetBody({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <>
       <ScrollView testID="sheet-scroll" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 8, paddingBottom: 8 }} style={styles.sheetScroll}>
@@ -178,7 +195,7 @@ export function SheetBody({ children, footer }: { children: React.ReactNode; foo
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, paddingBottom: 32, gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
   contentWithBanner: { paddingBottom: 56 },
@@ -193,7 +210,7 @@ const styles = StyleSheet.create({
   btn: { flexDirection: 'row', gap: 6, minHeight: touch.comfy, paddingHorizontal: 18, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   btnText: { fontSize: 15, fontWeight: '700' },
   iconBtn: { width: touch.min, height: touch.min, borderRadius: touch.min / 2, alignItems: 'center', justifyContent: 'center' },
-  backdropFill: { flex: 1, backgroundColor: 'rgba(58,54,48,0.45)' },
+  backdropFill: { flex: 1, backgroundColor: colors.scrim },
   backdrop: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheetWrap: { width: '100%', maxWidth: 560, flexShrink: 1 },
   sheetScroll: { flexShrink: 1, flexGrow: 0 },

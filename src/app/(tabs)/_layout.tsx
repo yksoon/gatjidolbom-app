@@ -3,13 +3,15 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '@/theme';
+import { useTheme, useThemedStyles, type Theme } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /** 활성: 채워진 아이콘 + Pill 인디케이터 / 비활성: outline + 웜그레이 */
 function tabIcon(active: IconName, inactive: IconName) {
   return function TabIcon({ focused }: { focused: boolean }) {
+    const { colors } = useTheme();
+    const styles = useThemedStyles(makeStyles);
     const color = focused ? colors.primary : colors.warmGray;
     return (
       <View style={[styles.pill, focused && styles.pillOn]}>
@@ -20,6 +22,7 @@ function tabIcon(active: IconName, inactive: IconName) {
 }
 
 export default function TabsLayout() {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   // 모바일 Safari 하단 주소창/홈 인디케이터 위에서도 답답하지 않도록 여유 패딩
   const bottom = Math.max(insets.bottom, 10);
@@ -48,7 +51,7 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   pillOn: { backgroundColor: colors.sageSoft },
 });

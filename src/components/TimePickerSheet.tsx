@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheet, Button } from './ui';
 import { from12h, formatTimeKo, nearestMinuteChip, to12h, type Period } from '@/domain/timePicker';
-import { colors, radius, space, touch } from '@/theme';
+import { radius, space, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 const HOURS = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]];
 const MINUTES = [0, 10, 20, 30, 40, 50];
@@ -19,6 +19,8 @@ export function TimePickerSheet({ visible, value, title = '시작 시간', onClo
 }
 
 function PickerBody({ value, title, onClose, onChange }: { value: string; title: string; onClose: () => void; onChange: (hhmm: string) => void }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const init = to12h(value);
   const [period, setPeriod] = useState<Period>(init.period);
   const [hour12, setHour12] = useState(init.hour12);
@@ -62,14 +64,16 @@ function PickerBody({ value, title, onClose, onChange }: { value: string; title:
 }
 
 function Cell({ label, a11y, on, onPress, testID, height }: { label: string; a11y: string; on: boolean; onPress: () => void; testID: string; height: number }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: on }} onPress={onPress} style={[styles.cell, { minHeight: height }, on && styles.cellOn]}>
-      <Text style={[styles.cellText, on && { color: '#fff' }]}>{label}</Text>
+      <Text style={[styles.cellText, on && { color: colors.onPrimary }]}>{label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   title: { fontSize: 18, fontWeight: '800', color: colors.text },
   value: { fontSize: 28, fontWeight: '800', color: colors.primary },

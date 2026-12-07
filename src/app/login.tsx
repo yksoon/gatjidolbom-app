@@ -10,9 +10,11 @@ import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
 import { loginBlockReason, MSG_SERVER_OFF, readAuthEnv, type ProviderId } from '@/auth/providers';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/store/useAuth';
-import { colors, touch } from '@/theme';
+import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 function IpHostBanner() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   if (Platform.OS !== 'web' || typeof window === 'undefined' || !isTailscaleIpHost(window.location.hostname)) return null;
   const url = namedAddressUrl(readPreviewHost(), window.location.pathname, window.location.search);
   return (
@@ -29,6 +31,8 @@ function IpHostBanner() {
 }
 
 export default function LoginScreen() {
+  const { colors, keyboardAppearance } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const refresh = useAuth((s) => s.refreshFromSession);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<ProviderId | null>(null);
@@ -98,8 +102,8 @@ export default function LoginScreen() {
       </Pressable>
       {emailOpen ? (
         <View style={{ gap: 8 }}>
-          <TextInput testID="email-input" value={email} onChangeText={setEmail} placeholder="이메일" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => pwRef.current?.focus()} style={styles.input} />
-          <TextInput ref={pwRef} testID="password-input" value={pw} onChangeText={setPw} placeholder="비밀번호 (6자 이상)" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete={intent === 'up' ? 'new-password' : 'current-password'} textContentType={intent === 'up' ? 'newPassword' : 'password'} returnKeyType="done" onSubmitEditing={() => void onEmail('in')} style={styles.input} />
+          <TextInput testID="email-input" value={email} onChangeText={setEmail} placeholder="이메일" autoCapitalize="none" autoCorrect={false} keyboardAppearance={keyboardAppearance} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => pwRef.current?.focus()} style={styles.input} />
+          <TextInput ref={pwRef} testID="password-input" value={pw} onChangeText={setPw} keyboardAppearance={keyboardAppearance} placeholder="비밀번호 (6자 이상)" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete={intent === 'up' ? 'new-password' : 'current-password'} textContentType={intent === 'up' ? 'newPassword' : 'password'} returnKeyType="done" onSubmitEditing={() => void onEmail('in')} style={styles.input} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <View style={{ flex: 1 }}><Button label="로그인" onPress={() => onEmail('in')} disabled={emailBusy} testID="email-signin" /></View>
             <View style={{ flex: 1 }}><Button label="가입하기" tone="ghost" onPress={() => onEmail('up')} disabled={emailBusy} testID="email-signup" /></View>
@@ -111,7 +115,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   hero: { alignItems: 'center', gap: 8, paddingTop: 16, paddingBottom: 12 },
   logo: { width: 64, height: 64, borderRadius: 16 },
   notice: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.coralSoft, borderRadius: 12, padding: 12 },
