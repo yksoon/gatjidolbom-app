@@ -1,5 +1,6 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ScheduleSheet } from '@/components/ScheduleSheet';
 import type { ScheduleItem } from '@/domain/types';
 
@@ -34,5 +35,21 @@ describe('일정 시간 선택 UI', () => {
     expect(screen.getByTestId('schedule-end').props.children).toBe('오후 9:00 · 자동 계산');
     await fireEvent.press(screen.getByTestId('schedule-save'));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ scheduled_time: '19:00' }));
+  });
+  it('스크롤 영역은 flexShrink 를 갖고, 저장·닫기는 스크롤 밖 하단 고정 footer 에 있다', async () => {
+    await render(<ScheduleSheet visible item={null} defaultDate="2026-12-07" onClose={() => {}} onSave={() => {}} />);
+    const scroll = screen.getByTestId('sheet-scroll');
+    const flat = StyleSheet.flatten(scroll.props.style);
+    expect(flat.flexShrink).toBe(1);
+    expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
+    const footer = screen.getByTestId('sheet-footer');
+    expect(within(footer).getByTestId('schedule-save')).toBeTruthy();
+    expect(within(scroll).queryByTestId('schedule-save')).toBeNull();
+    expect(within(scroll).getByTestId('schedule-title')).toBeTruthy();
+    expect(within(scroll).getByTestId('dow-0')).toBeTruthy();
+  });
+  it('수정 모드에서도 삭제 버튼이 footer 에 있다', async () => {
+    await render(<ScheduleSheet visible item={item} defaultDate="2026-12-07" onClose={() => {}} onSave={() => {}} onDelete={() => {}} />);
+    expect(within(screen.getByTestId('sheet-footer')).getByTestId('schedule-delete')).toBeTruthy();
   });
 });

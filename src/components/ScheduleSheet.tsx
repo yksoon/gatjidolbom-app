@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { BottomSheet, Button, Chip, Soft } from './ui';
+import { BottomSheet, Button, Chip, SheetBody, Soft } from './ui';
 import { TimePickerSheet } from './TimePickerSheet';
 import { DOW_LABEL, addDaysKey, dateKey, dowOfKey, parseDateKey, timeLabel } from '@/domain/kst';
 import { DURATION_MAIN, DURATION_MORE, QUICK_KINDS, QUICK_LABEL, endOf, formatDuration, formatTimeKo, quickPick } from '@/domain/timePicker';
@@ -17,7 +17,7 @@ export function ScheduleSheet({ visible, item, defaultDate, onClose, onSave, onD
   onSave: (n: NewSchedule) => void; onDelete?: (id: string) => void;
 }) {
   return (
-    <BottomSheet visible={visible} onClose={onClose} testID={item ? 'edit-schedule-modal' : 'add-schedule-modal'} title={item ? '일정 수정' : '새 일정 추가'}>
+    <BottomSheet visible={visible} onClose={onClose} testID={item ? 'edit-schedule-modal' : 'add-schedule-modal'} bare title={item ? '일정 수정' : '새 일정 추가'}>
       {/* Modal 이 닫히면 폼이 언마운트되므로 열 때마다 초기값으로 시작한다 */}
       <ScheduleForm item={item} defaultDate={defaultDate} onClose={onClose} onSave={onSave} onDelete={onDelete} />
     </BottomSheet>
@@ -63,8 +63,30 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
     onSave({ title: title.trim(), category, schedule_type: type, scheduled_time: time, scheduled_date: d, recurrence_days: type === 'recurring' ? [...days].sort() : null });
   };
 
-  return (
+  const footer = (
     <>
+      <View style={styles.actions}>
+        <View style={{ flex: 1 }}><Button label="닫기" tone="ghost" onPress={onClose} /></View>
+        <View style={{ flex: 1 }}><Button label="저장" onPress={save} testID="schedule-save" /></View>
+      </View>
+      {editing && onDelete ? (
+        confirmDel ? (
+          <View style={styles.confirm}>
+            <Text style={styles.confirmText}>정말 삭제할까요? 이미 남긴 체크인 기록은 그대로 남아요.</Text>
+            <View style={styles.actions}>
+              <View style={{ flex: 1 }}><Button label="취소" tone="ghost" onPress={() => setConfirmDel(false)} /></View>
+              <View style={{ flex: 1 }}><Button label="삭제 확인" tone="danger" onPress={() => onDelete(item!.id)} testID="schedule-delete-confirm" /></View>
+            </View>
+          </View>
+        ) : (
+          <Button label="이 일정 삭제" tone="ghost" icon="trash-outline" onPress={() => setConfirmDel(true)} testID="schedule-delete" />
+        )
+      ) : null}
+    </>
+  );
+
+  return (
+    <SheetBody footer={footer}>
       <TextInput testID="schedule-title" value={title} onChangeText={setTitle} placeholder="예) 저녁 이유식" placeholderTextColor={colors.textSoft} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} style={styles.input} />
       <Soft>카테고리</Soft>
       <View style={styles.wrap}>{CATEGORIES.map((c) => <Chip key={c} label={`${CATEGORY_EMOJI[c]} ${CATEGORY_LABEL[c]}`} selected={category === c} onPress={() => setCategory(c)} />)}</View>
@@ -121,24 +143,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
         </>
       ) : null}
       {err ? <Text style={{ color: colors.coralDark }}>{err}</Text> : null}
-      <View style={styles.actions}>
-        <View style={{ flex: 1 }}><Button label="닫기" tone="ghost" onPress={onClose} /></View>
-        <View style={{ flex: 1 }}><Button label="저장" onPress={save} testID="schedule-save" /></View>
-      </View>
-      {editing && onDelete ? (
-        confirmDel ? (
-          <View style={styles.confirm}>
-            <Text style={styles.confirmText}>정말 삭제할까요? 이미 남긴 체크인 기록은 그대로 남아요.</Text>
-            <View style={styles.actions}>
-              <View style={{ flex: 1 }}><Button label="취소" tone="ghost" onPress={() => setConfirmDel(false)} /></View>
-              <View style={{ flex: 1 }}><Button label="삭제 확인" tone="danger" onPress={() => onDelete(item!.id)} testID="schedule-delete-confirm" /></View>
-            </View>
-          </View>
-        ) : (
-          <Button label="이 일정 삭제" tone="ghost" icon="trash-outline" onPress={() => setConfirmDel(true)} testID="schedule-delete" />
-        )
-      ) : null}
-    </>
+    </SheetBody>
   );
 }
 

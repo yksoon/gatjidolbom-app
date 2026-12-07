@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, shadow, touch } from '@/theme';
@@ -128,8 +128,9 @@ export function FadeIn({ children, style }: { children: React.ReactNode; style?:
  * 바텀시트. Modal(transparent) + 페이드 백드롭 + 슬라이드 업.
  * Edge-to-Edge: 구형 Modal 속성(statusBarTranslucent 등)은 쓰지 않고 인셋은 safe-area-context 로 처리한다.
  */
-export function BottomSheet({ visible, onClose, children, testID, title }: { visible: boolean; onClose: () => void; children: React.ReactNode; testID?: string; title?: string }) {
+export function BottomSheet({ visible, onClose, children, testID, title, bare }: { visible: boolean; onClose: () => void; children: React.ReactNode; testID?: string; title?: string; bare?: boolean }) {
   const insets = useSafeAreaInsets();
+  const { height: winH } = useWindowDimensions();
   const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (visible) {
@@ -137,22 +138,40 @@ export function BottomSheet({ visible, onClose, children, testID, title }: { vis
       Animated.timing(v, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
     }
   }, [visible, v]);
+  // 시트 최대 높이는 화면 기준(상단 인셋 + 여백 제외). 키보드가 올라오면 KAV padding 이 공간을 줄이고 시트는 flexShrink 로 줄어든다.
+  const maxH = Math.max(280, winH - insets.top - 24);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdropFill} onPress={onClose} accessibilityLabel="닫기">
+      <View style={styles.backdropFill}>
+        {/* 백드롭 탭은 형제 Pressable 로 처리한다. 시트를 Pressable 로 감싸면 스크롤 터치와 responder 가 경쟁한다. */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
         <KeyboardAvoidingView style={styles.backdrop} behavior="padding" enabled={Platform.OS !== 'web'} pointerEvents="box-none">
-        <Animated.View style={[styles.sheetWrap, { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }]}>
-          <Pressable testID={testID} onPress={() => {}} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
-            <View style={styles.handle} />
-            {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
-            <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 8 }} style={{ maxHeight: 560 }}>
-              {children}
-            </ScrollView>
-          </Pressable>
-        </Animated.View>
+          <Animated.View style={[styles.sheetWrap, { maxHeight: maxH, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }]}>
+            <View testID={testID} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
+              <View style={styles.handle} />
+              {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
+              {bare ? children : (
+                <ScrollView testID="sheet-scroll" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 8 }} style={styles.sheetScroll}>
+                  {children}
+                </ScrollView>
+              )}
+            </View>
+          </Animated.View>
         </KeyboardAvoidingView>
-      </Pressable>
+      </View>
     </Modal>
+  );
+}
+
+/** BottomSheet(bare) 안에서 쓰는 본문: 스크롤 영역 + 하단 고정 footer(저장·취소 등). */
+export function SheetBody({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+  return (
+    <>
+      <ScrollView testID="sheet-scroll" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 8, paddingBottom: 8 }} style={styles.sheetScroll}>
+        {children}
+      </ScrollView>
+      {footer ? <View testID="sheet-footer" style={styles.sheetFooter}>{footer}</View> : null}
+    </>
   );
 }
 
@@ -173,6 +192,8 @@ const styles = StyleSheet.create({
   backdropFill: { flex: 1, backgroundColor: 'rgba(58,54,48,0.45)' },
   backdrop: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheetWrap: { width: '100%', maxWidth: 560, flexShrink: 1 },
+  sheetScroll: { flexShrink: 1, flexGrow: 0 },
+  sheetFooter: { gap: 8, paddingTop: 8 },
   sheet: { backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, gap: 8, borderTopLeftRadius: 26, borderTopRightRadius: 26, width: '100%', flexShrink: 1 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: 6 },
   sheetTitle: { fontSize: 18, fontWeight: '800', color: colors.text, marginBottom: 4 },
