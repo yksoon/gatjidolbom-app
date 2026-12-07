@@ -71,6 +71,7 @@
 - app.json: `runtimeVersion: {policy: "fingerprint"}`, `updates.url`(프로젝트 34647621-...). 네이티브 변경(패키지·플러그인·app.json 네이티브 필드)이 있으면 fingerprint가 바뀌어 새 런타임이 되므로, 호환되지 않는 빌드에 OTA가 내려가지 않는다.
 - 채널: development / preview / production (eas.json 프로필과 동일).
 - JS·에셋만 변경 → OTA: `eas update --channel production --environment production --message "<한글 요약>" --non-interactive` (eas update는 --non-interactive와 --environment 필수).
+- **배포 후 push (사용자 지시):** OTA·빌드를 배포(사용자 요청 시)한 뒤에는 이어서 관련 커밋을 `git push origin main` 한다. 순서: 검증 통과 → 커밋 → 배포 → push. 배포를 하지 않은 작업은 기존대로 로컬 커밋까지만.
 - 네이티브 변경 → 새 빌드(`eas build`) 후 제출. 새 빌드가 새 런타임이 된다.
 - 현재 런타임: iOS TestFlight 빌드 9 = `4600fe7f6962…`(production 채널). Android APK는 preview 채널이라 production OTA를 받지 않는다(Android production 런타임 `25f7a3a460ff…`).
 - 최근 OTA(2026-12-07, production): 백그라운드 15초 후 Realtime 해제·복귀 재구독 — iOS 그룹 `a2e96c66-b0f8-414c-80f7-40c467ab816d`(런타임 4600fe7f…), Android 그룹 `afdc428e-14f4-43ea-80d8-f3eec15555a3`(런타임 25f7a3a4…). 직전 OTA(2026-12-07): 감성 스플래시·웰컴, 로그인 개편(데모 제거), 삭제 계정 잔여 세션 정리 — iOS 그룹 `c621ec65-d03a-4afe-b8d1-290bbc371c13`. 실기기 확인 대기.
