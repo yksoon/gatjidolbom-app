@@ -1,42 +1,64 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { Badge, Button, Card, Soft } from './ui';
-import { timeLabel } from '@/domain/kst';
-import { CATEGORY_EMOJI, CATEGORY_LABEL, type CheckinLog, type ScheduleItem } from '@/domain/types';
-import { colors } from '@/theme';
+import { Animated, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Badge, FadeIn } from './ui';
+import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem } from '@/domain/types';
+import { colors, radius, shadow, touch } from '@/theme';
 
-/** 원탭 체크인 카드. 이 카드 주변에는 광고를 두지 않는다. */
-export function CheckinCard({ item, done, doneBy, onCheck }: { item: ScheduleItem; done?: CheckinLog; doneBy?: string; onCheck: (note: string) => void }) {
+/** 미완료 체크인 카드. 이 카드 주변에는 광고를 두지 않는다. */
+export function CheckinCard({ item, isNext, onCheck }: { item: ScheduleItem; isNext?: boolean; onCheck: (note: string) => void }) {
   const [note, setNote] = useState('');
   const [open, setOpen] = useState(false);
+  const [scale] = useState(() => new Animated.Value(1));
+  const press = (to: number) => Animated.spring(scale, { toValue: to, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: 0 }).start();
+
   return (
-    <Card style={done && { backgroundColor: colors.sageSoft }}>
-      <View style={styles.top}>
-        <Text style={styles.time}>{item.scheduled_time}</Text>
-        <Badge label={`${CATEGORY_EMOJI[item.category]} ${CATEGORY_LABEL[item.category]}`} />
-      </View>
-      <Text style={styles.title}>{item.title}</Text>
-      {done ? (
-        <Soft>✓ {doneBy} · {timeLabel(new Date(done.checked_at))}에 챙겼어요{done.note ? ` · “${done.note}”` : ''}</Soft>
-      ) : (
-        <View style={{ gap: 8 }}>
-          {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder="한 줄 메모 (선택)" placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} /> : null}
-          <View style={styles.actions}>
-            <View style={{ flex: 1 }}>
-              <Button testID={`checkin-${item.id}`} label="챙겼어요" onPress={() => { onCheck(note); setNote(''); setOpen(false); }} />
+    <FadeIn>
+      <View style={[styles.card, isNext && styles.next]} testID={isNext ? 'next-card' : undefined}>
+        <View style={styles.row}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <View style={styles.meta}>
+              <Text style={[styles.time, isNext && { color: colors.primary }]}>{item.scheduled_time}</Text>
+              {isNext ? <Badge tone="solid" label="다음 순서" icon="flag" /> : null}
+              <Badge label={`${CATEGORY_EMOJI[item.category]} ${CATEGORY_LABEL[item.category]}`} tone="sand" />
             </View>
-            <Button label={open ? '메모 닫기' : '메모'} tone="ghost" onPress={() => setOpen((o) => !o)} />
+            <Text style={styles.title}>{item.title}</Text>
+            <Pressable testID={`memo-toggle-${item.id}`} accessibilityRole="button" onPress={() => setOpen((o) => !o)} style={styles.memoLink} hitSlop={6}>
+              <Ionicons name={open ? 'close-circle-outline' : 'create-outline'} size={16} color={colors.textSoft} />
+              <Text style={styles.memoText}>{open ? '메모 닫기' : '메모 추가'}</Text>
+            </Pressable>
           </View>
+          <Animated.View style={{ transform: [{ scale }] }}>
+            <Pressable
+              testID={`checkin-${item.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.title} 체크인`}
+              onPressIn={() => press(0.95)}
+              onPressOut={() => press(1)}
+              onPress={() => { onCheck(note); setNote(''); setOpen(false); }}
+              style={styles.checkBtn}
+            >
+              <Ionicons name="checkmark" size={20} color="#fff" />
+              <Text style={styles.checkText}>체크인</Text>
+            </Pressable>
+          </Animated.View>
         </View>
-      )}
-    </Card>
+        {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder="한 줄 메모 (선택)" placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} /> : null}
+      </View>
+    </FadeIn>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  time: { fontSize: 15, fontWeight: '800', color: colors.sageDark },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.border, ...shadow.card },
+  next: { borderWidth: 2, borderColor: colors.primary, ...shadow.lifted },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  time: { fontSize: 15, fontWeight: '800', color: colors.textSoft },
   title: { fontSize: 18, fontWeight: '700', color: colors.text },
-  actions: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10, backgroundColor: colors.bg, color: colors.text },
+  memoLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28, alignSelf: 'flex-start' },
+  memoText: { fontSize: 13, color: colors.textSoft, fontWeight: '600' },
+  checkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: touch.comfy, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.primary },
+  checkText: { color: '#fff', fontWeight: '800', fontSize: 15 },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, backgroundColor: colors.bg, color: colors.text, minHeight: touch.min },
 });

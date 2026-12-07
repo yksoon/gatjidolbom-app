@@ -1,0 +1,59 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Badge, IconButton } from './ui';
+import { timeLabel } from '@/domain/kst';
+import { REACTIONS, REACTION_EMOJI, REACTION_LABEL, type CheckinLog, type Reaction, type SpaceMember } from '@/domain/types';
+import { colors, radius } from '@/theme';
+
+/** 완료한 돌봄 카드: '엄마 · 07:39 완료' + 공감 리액션 미니 칩 + 되돌리기. */
+export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }: {
+  log: CheckinLog; title: string; members: SpaceMember[]; currentUserId: string;
+  onReact: (id: string, r: Reaction) => void; onUndo: (id: string) => void;
+}) {
+  const who = members.find((m) => m.user_id === log.actor_user_id)?.display_name ?? '가족';
+  const mine = log.actor_user_id === currentUserId;
+  return (
+    <View style={styles.card} testID={`log-${log.id}`}>
+      <View style={styles.row}>
+        <Ionicons name="checkmark-circle" size={24} color={colors.sage} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.sub}>{who} · {timeLabel(new Date(log.checked_at))} 완료{log.note && log.schedule_item_id ? ` · “${log.note}”` : ''}</Text>
+        </View>
+        {log.applied_weight > 1 ? <Badge tone="coral" label={`×${log.applied_weight.toFixed(1)}`} /> : null}
+        {mine ? <IconButton testID={`undo-${log.id}`} name="arrow-undo-outline" label="체크인 되돌리기" onPress={() => onUndo(log.id)} size={20} /> : null}
+      </View>
+      {mine ? (
+        log.reaction ? <Text style={styles.sub}>{REACTION_EMOJI[log.reaction]} 상대가 “{REACTION_LABEL[log.reaction]}”라고 마음을 전했어요</Text> : null
+      ) : (
+        <View style={styles.chips}>
+          {REACTIONS.map((r) => (
+            <Pressable
+              key={r}
+              testID={`reaction-${log.id}-${r}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected: log.reaction === r }}
+              onPress={() => onReact(log.id, r)}
+              hitSlop={{ top: 6, bottom: 6 }}
+              style={[styles.chip, log.reaction === r && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, log.reaction === r && { color: colors.coralDark }]}>{REACTION_EMOJI[r]} {REACTION_LABEL[r]}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.sageSoft, borderRadius: radius.md, padding: 12, gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  title: { fontSize: 15, fontWeight: '700', color: colors.text },
+  sub: { fontSize: 12, color: colors.textSoft },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingLeft: 34 },
+  chip: { minHeight: 36, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.coralSoft, borderColor: colors.coral },
+  chipText: { fontSize: 12, fontWeight: '700', color: colors.text },
+});
