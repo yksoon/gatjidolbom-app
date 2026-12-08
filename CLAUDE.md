@@ -62,6 +62,7 @@
 - **두 함수 모두 `verify_jwt = false`** (`supabase/config.toml`). naver-auth는 네이버 302 리다이렉트라 Authorization 헤더가 없고, kakao-auth는 새 Publishable 키(`sb_publishable_`)가 JWT가 아니라 게이트웨이 검증을 통과 못 함. 대신 함수 내부 검증: 네이버는 state(CSRF 난수 n)·redirect 허용목록(`isAllowedRedirect`: 앱 스킴 `gatjidolbom://auth/callback`, 사설망/Tailscale http, `APP_REDIRECT_ORIGINS`), 카카오는 `access_token_info`로 app_id 1682834 확인.
 - 배포 명령: `npx supabase functions deploy <name> --no-verify-jwt --use-api --yes` (원격 변경은 사용자 승인 후).
 - 시크릿 `NAVER_CLIENT_ID`/`NAVER_CLIENT_SECRET`/`APP_REDIRECT_ORIGINS`(현재 `http://sa6400.tail444962.ts.net:8081,https://sa6400.tail444962.ts.net`)는 Supabase에만 저장. 출시 시 `https://yksoon.github.io` 등 실제 origin 추가 필요.
+- **API 키 구성 (2026-12-08):** legacy JWT 키(anon·service_role)는 **비활성화**했다(`PUT /v1/projects/{ref}/api-keys/legacy?enabled=false`; 되돌리려면 `enabled=true`). 클라이언트·keepalive 스크립트는 publishable(`sb_publishable_`, apikey 헤더만), 서버는 secret key `server_rotated_20261208`. Edge Function은 자동 주입되는 `SUPABASE_SECRET_KEYS`/`SUPABASE_PUBLISHABLE_KEYS`(JSON 사전)를 `_shared/keys.ts`로 읽고 없으면 legacy env 로 폴백한다. pg_cron·Vault 는 `x-notify-secret` 방식이라 키 무관.
 - 오류 조사: Management API analytics `/logs`(source `logs`/`function_logs`)로 Auth·함수 로그 확인 (예: 카카오 422 `provider_email_needs_verification` 원인 추적). `mailer_autoconfirm`은 계정 선점 위험으로 켜지 않는다.
 
 ## 소셜 로그인 현황
