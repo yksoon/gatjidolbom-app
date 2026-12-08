@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BalanceGauge, SplitBar } from '@/components/Bars';
 import { BucketCard } from '@/components/BucketCard';
+import { DEV_TOOLS_ENABLED } from '@/config/features';
 import { PaywallModal } from '@/components/PaywallModal';
 import { Badge, Card, Chip, H1, H2, Screen, Soft } from '@/components/ui';
 import { BANNER_COPY } from '@/constants';
@@ -130,7 +131,7 @@ export default function ContributionScreen() {
         ) : null}
       </Card>
 
-      <PaywallModal visible={!!locked} feature={locked ?? ''} onClose={() => setLocked(null)} onUpgrade={() => { setLocked(null); router.push('/settings'); }} />
+      <PaywallModal visible={!!locked} feature={locked ?? ''} onClose={() => setLocked(null)} onUpgrade={DEV_TOOLS_ENABLED ? () => { setLocked(null); router.push('/settings'); } : undefined} />
     </Screen>
   );
 }

@@ -9,6 +9,7 @@ import { ProviderIcon } from '@/components/ProviderIcon';
 import { accountLabel, displayEmail } from '@/auth/account';
 import { ThemeCard } from '@/components/ThemeCard';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
+import { DEV_TOOLS_ENABLED } from '@/config/features';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
@@ -183,21 +184,23 @@ export default function SettingsScreen() {
         ) : null}
       </Card>
 
-      <Card warm>
-        <View style={styles.rowBetween}>
-          <H2>개발자 검증</H2>
-          <View testID="plan-badge"><Badge tone={plan.tier === 'paid' ? 'solid' : 'sand'} label={plan.tier === 'paid' ? '유료 · 광고 없음' : '무료 · 광고 포함'} /></View>
-        </View>
-        <Soft>결제 연동 전, 플랜별 화면(광고·아카이브)을 확인하는 용도예요. 저장소: {repoKind === 'supabase' ? 'Supabase' : '로컬 데모 데이터'}</Soft>
-        <View style={styles.rowBetween}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.name} testID="plan-label">{plan.tier === 'paid' ? '유료 아카이브(광고 제거)' : '무료 플랜(광고 포함)'}</Text>
-            <Soft>plan_tier={space.plan_tier} · ads_removed={String(space.ads_removed)}</Soft>
+      {DEV_TOOLS_ENABLED ? (
+        <Card warm>
+          <View style={styles.rowBetween}>
+            <H2>개발자 검증</H2>
+            <View testID="plan-badge"><Badge tone={plan.tier === 'paid' ? 'solid' : 'sand'} label={plan.tier === 'paid' ? '유료 · 광고 없음' : '무료 · 광고 포함'} /></View>
           </View>
-          <Switch testID="plan-toggle" value={plan.tier === 'paid'} onValueChange={(v) => setPlan(v ? 'paid' : 'free')} trackColor={{ true: colors.primary, false: colors.border }} />
-        </View>
-        {repoKind === 'local-mock' ? <Button label="데모 데이터 초기화" tone="ghost" onPress={resetDemo} testID="reset-demo" /> : null}
-      </Card>
+          <Soft>결제 연동 전, 플랜별 화면(광고·아카이브)을 확인하는 용도예요. 저장소: {repoKind === 'supabase' ? 'Supabase' : '로컬 데모 데이터'}</Soft>
+          <View style={styles.rowBetween}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name} testID="plan-label">{plan.tier === 'paid' ? '유료 아카이브(광고 제거)' : '무료 플랜(광고 포함)'}</Text>
+              <Soft>plan_tier={space.plan_tier} · ads_removed={String(space.ads_removed)}</Soft>
+            </View>
+            <Switch testID="plan-toggle" value={plan.tier === 'paid'} onValueChange={(v) => setPlan(v ? 'paid' : 'free')} trackColor={{ true: colors.primary, false: colors.border }} />
+          </View>
+          {repoKind === 'local-mock' ? <Button label="데모 데이터 초기화" tone="ghost" onPress={resetDemo} testID="reset-demo" /> : null}
+        </Card>
+      ) : null}
 
       <Card>
         <H2>약관 및 정책</H2>
@@ -238,7 +241,9 @@ export default function SettingsScreen() {
                 <Soft>
                   {confirmStep === 1
                     ? '탈퇴하면 계정과 내가 남긴 체크인 기록이 삭제돼요. 배우자가 없는 공간은 함께 삭제돼요.'
-                    : '이 작업은 되돌릴 수 없어요. 계속하려면 아래 버튼을 눌러 주세요.'}
+                    : provider === 'apple'
+                      ? '이 작업은 되돌릴 수 없어요. 탈퇴하면 Apple 연결도 해제돼요. 아래 버튼을 누르면 Apple 확인 화면이 한 번 나와요.'
+                      : '이 작업은 되돌릴 수 없어요. 계속하려면 아래 버튼을 눌러 주세요.'}
                 </Soft>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <View style={{ flex: 1 }}><Button label="취소" tone="ghost" onPress={() => setConfirmStep(0)} testID="delete-cancel" /></View>

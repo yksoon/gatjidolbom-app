@@ -17,3 +17,7 @@ verify_jwt = false
 [functions.checkin-notify]
 # checkin_logs INSERT 트리거(pg_net)가 호출한다. 마찬가지로 x-notify-secret 으로 인증한다.
 verify_jwt = false
+
+[functions.apple-revoke]
+# 새 Publishable 키 호환을 위해 게이트웨이 JWT 검증을 끈다. 함수 안에서 Authorization(사용자 JWT)을 admin.auth.getUser 로 직접 검증한다.
+verify_jwt = false

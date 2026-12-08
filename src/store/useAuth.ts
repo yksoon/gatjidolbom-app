@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { setDemoMode } from '@/data';
 import { fetchMySpaceId, deleteMyAccount } from '@/auth/authService';
+import { needsAppleRevoke, revokeAppleBeforeDelete } from '@/auth/appleRevoke';
 import { mapAuthError } from '@/auth/errors';
 import { accountEmail, detectAuthProvider, type AuthProviderKind } from '@/auth/account';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
@@ -222,6 +224,8 @@ export const useAuth = create<AuthState>((set, get) => {
     deleteAccount: async () => {
       const client = getSupabase();
       if (!client) throw new Error('아직 서버가 연결되지 않았어요.');
+      // Apple 로그인 사용자는 먼저 Apple 연결을 해제한다(실패·취소면 여기서 중단, 계정은 그대로).
+      if (needsAppleRevoke(get().provider, Platform.OS)) await revokeAppleBeforeDelete(client);
       app().stopRealtime();
       await usePush.getState().unregister(); // 계정 삭제 시 토큰·설정·로그는 auth.users cascade 로도 정리된다
       await deleteMyAccount(client);

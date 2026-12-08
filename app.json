@@ -132,7 +132,7 @@
         "privacy": "https://yksoon.github.io/gatjidolbom/privacy.html",
         "terms": "https://yksoon.github.io/gatjidolbom/terms.html"
       },
-      "adsNote": "AdMob non-personalized only, no ATT. Never add NSUserTrackingUsageDescription / expo-tracking-transparency. Banner: src/components/BannerAdSlot(.native).tsx. TEST App IDs in plugin config above: replace with real AdMob App IDs before store release.",
+      "adsNote": "AdMob non-personalized only, no ATT. Never add NSUserTrackingUsageDescription / expo-tracking-transparency. Banner: src/components/BannerAdSlot(.native).tsx. Real AdMob App IDs are set in the react-native-google-mobile-ads plugin options; banner unit IDs live in src/config/ads.ts (Google test IDs in __DEV__/Jest).",
       "router": {
         "asyncRoutes": {
           "web": true

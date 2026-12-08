@@ -30,7 +30,8 @@
     "production": {
       "ios": {
         "ascAppId": "6843891942",
-        "appleTeamId": "JJ2PDB3Q6S"
+        "appleTeamId": "JJ2PDB3Q6S",
+        "metadataPath": "./store/ios/store.config.json"
       },
       "android": {
         "track": "internal",
