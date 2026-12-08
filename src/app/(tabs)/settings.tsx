@@ -9,7 +9,7 @@ import { ProviderIcon } from '@/components/ProviderIcon';
 import { accountLabel, displayEmail } from '@/auth/account';
 import { ThemeCard } from '@/components/ThemeCard';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
-import { DEV_TOOLS_ENABLED } from '@/config/features';
+import { DEV_TOOLS_ENABLED, PAID_UPSELL_VISIBLE } from '@/config/features';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
@@ -131,8 +131,8 @@ export default function SettingsScreen() {
           <Text style={styles.code} testID="invite-code" selectable>{code}</Text>
           <CopyButton text={rawCode} testID="copy-invite" />
         </View>
-        <Button label="돌봄 도우미 추가" icon="person-add-outline" tone="ghost" onPress={addCaregiver} testID="add-caregiver" />
-        {plan.tier === 'free' ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 유료 아카이브에서 제공돼요.</Soft> : null}
+        {plan.tier === 'paid' || PAID_UPSELL_VISIBLE ? <Button label="돌봄 도우미 추가" icon="person-add-outline" tone="ghost" onPress={addCaregiver} testID="add-caregiver" /> : null}
+        {plan.tier === 'free' && PAID_UPSELL_VISIBLE ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 유료 아카이브에서 제공돼요.</Soft> : null}
         {msg ? <Soft>{msg}</Soft> : null}
       </Card>
 
@@ -262,7 +262,7 @@ export default function SettingsScreen() {
           </>
         )}
       </Card>
-      <PaywallModal visible={paywall} feature="돌봄 도우미 추가" onClose={() => setPaywall(false)} />
+      {PAID_UPSELL_VISIBLE ? <PaywallModal visible={paywall} feature="돌봄 도우미 추가" onClose={() => setPaywall(false)} /> : null}
     </Screen>
   );
 }

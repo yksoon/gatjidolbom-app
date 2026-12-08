@@ -42,7 +42,7 @@ npx supabase functions deploy apple-revoke --no-verify-jwt --use-api --yes --pro
 - 확인: 토큰 없이 호출하면 401(`unauthorized`), 이메일 사용자 JWT 로 호출하면 400(`not_apple_user`). 실제 해제는 Apple 실기기 계정 탈퇴로 확인(점검표 A).
 
 ## 4. 마이그레이션
-- 이번 변경에 **새 마이그레이션 없음**(Apple 토큰을 저장하지 않으므로 스키마 변경 없음). 0001~0007 적용 상태 유지.
+- [완료 2026-12-08] 0008_lock_plan_columns 적용: authenticated 는 care_spaces.name 만 update 가능. plan 컬럼은 서버 측에서만 변경.
 - 참고: 클라이언트가 `plan_tier`를 직접 바꿀 수 있는 컬럼 권한은 결제 도입 전까지 회수되지 않았다. 출시 빌드는 플랜 전환 UI 를 숨기지만, 서버 측 회수는 별도 결정 사항(결제 도입 때 함께 해도 됨).
 
 ## 5. 심사용 데모 계정

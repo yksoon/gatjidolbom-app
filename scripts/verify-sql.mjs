@@ -1,4 +1,4 @@
-// 마이그레이션 0001~0007 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
+// 마이그레이션 0001~0008 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
 // 사용: npm run verify:sql
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -27,6 +27,7 @@ await db.exec(sql('0004_user_profiles_auth_provider.sql'));
 await db.exec(sql('0005_user_profiles_kakao_synthetic.sql'));
 await db.exec(sql('0006_keepalive_ping.sql'));
 await db.exec(sql('0007_push_notifications.sql'));
+await db.exec(sql('0008_lock_plan_columns.sql'));
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -101,8 +102,17 @@ assert.equal((await as(A, `select count(*)::int n from public.checkin_logs`)).ro
 // 컬럼 제한: invite_code, space_id 직접 수정 불가
 await fails(A, `update public.care_spaces set invite_code = 'AAAAAAAA'`, /permission denied/);
 await fails(A, `update public.space_members set space_id = gen_random_uuid()`, /permission denied/);
-// paid 이면 한도 해제
-await as(A, `update public.care_spaces set plan_tier = 'paid'`);
+// 0008: 플랜 컬럼은 클라이언트가 못 바꾼다(이름은 가능). paid 전환은 서버 권한(superuser/service_role)만.
+await fails(A, `update public.care_spaces set plan_tier = 'paid'`, /permission denied/);
+await fails(A, `update public.care_spaces set ads_removed = true`, /permission denied/);
+await fails(A, `update public.care_spaces set archive_retention_days = 9999`, /permission denied/);
+await as(A, `update public.care_spaces set name = '우리집'`);
+assert.equal((await db.query(`select name, plan_tier from public.care_spaces where id = '${created.id}'`)).rows[0].plan_tier, 'free');
+await db.exec(`set role anon`);
+await assert.rejects(() => db.query(`update public.care_spaces set name = 'x'`), /permission denied/);
+await db.exec('reset role');
+// paid 이면 한도 해제 (서버 측 전환)
+await db.exec(`update public.care_spaces set plan_tier = 'paid' where id = '${created.id}'`);
 await as(C, `select * from public.join_care_space_by_code($1, '삼촌')`, [code]);
 
 // 탈퇴: 공간이 남으면 본인 기록 삭제, 마지막 1명이면 공간 삭제

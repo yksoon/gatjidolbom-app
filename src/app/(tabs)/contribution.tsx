@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BalanceGauge, SplitBar } from '@/components/Bars';
 import { BucketCard } from '@/components/BucketCard';
-import { DEV_TOOLS_ENABLED } from '@/config/features';
+import { DEV_TOOLS_ENABLED, PAID_UPSELL_VISIBLE } from '@/config/features';
 import { PaywallModal } from '@/components/PaywallModal';
 import { Badge, Card, Chip, H1, H2, Screen, Soft } from '@/components/ui';
 import { BANNER_COPY } from '@/constants';
@@ -57,6 +57,8 @@ export default function ContributionScreen() {
 
   const gate = (feature: Exclude<Locked, null>, action: () => void) => (plan.archiveEnabled ? action() : setLocked(feature));
   const nightWeight = coreWeightValue(weights, 'night');
+  // 결제가 없는 출시 빌드: 무료 플랜에는 유료 잠금 UI 를 보이지 않는다.
+  const showPaidUi = plan.archiveEnabled || PAID_UPSELL_VISIBLE;
 
   if (!ready) return <Screen><Soft>돌봄 흐름을 살펴보는 중이에요…</Soft></Screen>;
 
@@ -72,7 +74,7 @@ export default function ContributionScreen() {
 
       <View style={styles.row}>
         <Chip label={`최근 ${FREE_HISTORY_DAYS}일`} selected={period === 'recent'} onPress={() => setPeriod('recent')} testID="period-recent" />
-        <Chip icon={plan.archiveEnabled ? undefined : 'lock-closed'} label="30일 이전 장기 기록" selected={period === 'archive' && plan.archiveEnabled} onPress={() => gate('30일 이전 장기 기록', () => setPeriod('archive'))} testID="period-archive" />
+        {showPaidUi ? <Chip icon={plan.archiveEnabled ? undefined : 'lock-closed'} label="30일 이전 장기 기록" selected={period === 'archive' && plan.archiveEnabled} onPress={() => gate('30일 이전 장기 기록', () => setPeriod('archive'))} testID="period-archive" /> : null}
       </View>
 
       <H2>시간대별 분담</H2>
@@ -105,7 +107,7 @@ export default function ContributionScreen() {
         </View>
       </Card>
 
-      <Card>
+      {showPaidUi ? <Card>
         <H2>더 깊이 돌아보기</H2>
         <View style={styles.row}>
           <Chip icon={plan.archiveEnabled ? 'trending-up' : 'lock-closed'} label="심층 추세" onPress={() => gate('심층 추세', () => setPanel(panel === 'trend' ? null : 'trend'))} testID="open-trend" />
@@ -129,9 +131,9 @@ export default function ContributionScreen() {
             ))}
           </View>
         ) : null}
-      </Card>
+      </Card> : null}
 
-      <PaywallModal visible={!!locked} feature={locked ?? ''} onClose={() => setLocked(null)} onUpgrade={DEV_TOOLS_ENABLED ? () => { setLocked(null); router.push('/settings'); } : undefined} />
+      {showPaidUi ? <PaywallModal visible={!!locked} feature={locked ?? ''} onClose={() => setLocked(null)} onUpgrade={DEV_TOOLS_ENABLED ? () => { setLocked(null); router.push('/settings'); } : undefined} /> : null}
     </Screen>
   );
 }

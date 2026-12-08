@@ -129,7 +129,8 @@ export class SupabaseRepository implements Repository {
     );
   }
   async setPlan(tier: PlanTier): Promise<CareSpace> {
-    // 개발자 검증용. 운영에서는 결제 검증(서버)이 plan_tier 를 갱신해야 한다.
+    // 개발자 검증용. 0008 이후 plan_tier·ads_removed·archive_retention_days 는 클라이언트 update 가 거부된다(permission denied).
+    // 플랜 전환은 서버(service_role·관리 SQL·향후 결제 검증)만 가능하며, 프리뷰의 플랜 토글은 Supabase 모드에서 실패한다.
     const sid = await this.space();
     const { data, error } = await this.client
       .from('care_spaces')

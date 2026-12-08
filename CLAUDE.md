@@ -57,7 +57,7 @@
 - 0003 SQL 은 `npm run verify:sql` (PGlite)로 로컬 검증. 원격 적용은 사용자 승인 후에만.
 
 ## 인프라 (비밀값은 적지 않는다 — 위치·이름만)
-- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0006 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별, 0006 = keepalive_ping — 2026-12-07 SQL Editor로 수동 적용, CLI 이력(schema_migrations) 미확인이라 `db push` 전 `migration list` 확인 필수). seed.sql은 원격 미적용(로컬 전용). 0007(푸시)도 Management API로 적용(상세는 아래 푸시 알림 섹션).
+- Supabase project ref `accsckywjupwnustjtoc`. 마이그레이션 0001~0008 원격 적용 완료 (0004 = user_profiles.auth_provider, 0005 = 카카오 가상 이메일 판별, 0006 = keepalive_ping — 2026-12-07 SQL Editor로 수동 적용, CLI 이력(schema_migrations) 미확인이라 `db push` 전 `migration list` 확인 필수). seed.sql은 원격 미적용(로컬 전용). 0007(푸시)도 Management API로 적용(상세는 아래 푸시 알림 섹션).
 - Edge Function `naver-auth`·`kakao-auth` 둘 다 배포됨. 공용 로직 `_shared/session.ts`: `admin.createUser(email_confirm: true)` → (이미 있으면 `isEmailExistsError`로 통과) → `generateLink(magiclink)` → `verifyOtp`로 세션 발급. createUser를 먼저 하지 않으면 첫 로그인 때 미확인 사용자가 생겨 "세션을 만들지 못했어요"가 난다.
 - **두 함수 모두 `verify_jwt = false`** (`supabase/config.toml`). naver-auth는 네이버 302 리다이렉트라 Authorization 헤더가 없고, kakao-auth는 새 Publishable 키(`sb_publishable_`)가 JWT가 아니라 게이트웨이 검증을 통과 못 함. 대신 함수 내부 검증: 네이버는 state(CSRF 난수 n)·redirect 허용목록(`isAllowedRedirect`: 앱 스킴 `gatjidolbom://auth/callback`, 사설망/Tailscale http, `APP_REDIRECT_ORIGINS`), 카카오는 `access_token_info`로 app_id 1682834 확인.
 - 배포 명령: `npx supabase functions deploy <name> --no-verify-jwt --use-api --yes` (원격 변경은 사용자 승인 후).
@@ -114,7 +114,9 @@
 - Google OAuth 앱 프로덕션 게시, 카카오 출시 전 점검.
 - 비밀값 재발급(대화 기록 노출): Supabase secret key·DB 비밀번호·sbp_ 토큰, 카카오/네이버 Client Secret → 재등록.
 - Supabase 커스텀 SMTP (기본 메일 시간당 2통 제한).
-- 결제(구독)·서버 검증 후 `plan_tier` 컬럼 권한 회수.
+- [완료 2026-12-08] `plan_tier`·`ads_removed`·`archive_retention_days` 클라이언트 update 권한 회수(0008, Management API로 원격 적용·검증). 플랜 전환은 service_role·관리 SQL만. 결제 도입 시 서버 검증이 갱신. 프리뷰 '개발자 검증' 플랜 토글은 Supabase 모드에서 permission denied(로컬 모크에서만 동작).
+- [출시 빌드] 유료 유도 UI(잠금 칩·페이월 시트·돌봄 도우미 추가 유도)는 `PAID_UPSELL_VISIBLE`(=DEV_TOOLS_ENABLED, src/config/features.ts)로 숨김. 이미 paid 인 플랜의 기능은 그대로.
+- [원격 2026-12-08] Auth uri_allow_list 에 `https://yksoon.github.io/gatjidolbom/**` 추가(site_url 은 NAS 프리뷰 그대로), 함수 시크릿 `APP_REDIRECT_ORIGINS`에 `https://yksoon.github.io` 추가·`APPLE_KEY_ID`/`APPLE_PRIVATE_KEY` 등록, `apple-revoke` 배포. 심사용 데모 계정 정보: `/root/.persist/secrets/gatjidolbom-review-account.txt`(600).
 - **[완료] AdMob 실제 ID 교체**: 실제 App ID는 app.json `react-native-google-mobile-ads` 플러그인 `iosAppId`/`androidAppId`, 실제 배너 unit ID는 `src/config/ads.ts`의 `PROD_BANNER_UNIT_ID`(EAS env 미사용, 공개값). `__DEV__`·Jest에서는 항상 Google 테스트 unit ID, 실제 광고는 release 빌드에서만 요청.
 - **[완료] SKAdNetwork 전체 목록 확장**: app.json `react-native-google-mobile-ads` 플러그인 `skAdNetworkItems`에 Google AdMob iOS 문서(developers.google.com/admob/ios/quick-start, 'Update your Info.plist')의 권장 목록 50개(중복 없음, 소문자 `xxxx.skadnetwork`)를 넣음 (2026-12-07).
 - 위젯(App Group 등록).
