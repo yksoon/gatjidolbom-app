@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import mobileAds, { BannerAd, BannerAdSize, MaxAdContentRating } from 'react-native-google-mobile-ads';
 import { AD_REQUEST_OPTIONS, bannerUnitId } from '@/config/ads';
+import { useAdStatus } from '@/store/useAdStatus';
 import { usePlan } from '@/store/selectors';
 import { useThemedStyles, type Theme } from '@/theme';
 
@@ -32,7 +33,10 @@ export function BannerAdSlot() {
     return () => { a.remove(); b.remove(); };
   }, []);
   useEffect(() => {
-    if (plan.showAds) initAdsOnce();
+    if (plan.showAds) {
+      initAdsOnce();
+      useAdStatus.getState().recordRequest();
+    }
   }, [plan.showAds]);
   if (!plan.showAds) return null;
   return (
@@ -45,8 +49,15 @@ export function BannerAdSlot() {
         unitId={bannerUnitId()}
         size={BannerAdSize.BANNER}
         requestOptions={AD_REQUEST_OPTIONS}
-        onAdLoaded={() => setLoaded(true)}
-        onAdFailedToLoad={() => setLoaded(false)}
+        onAdLoaded={() => {
+          console.warn('[ads] banner loaded');
+          useAdStatus.getState().recordLoaded();
+          setLoaded(true);
+        }}
+        onAdFailedToLoad={(error) => {
+          useAdStatus.getState().recordFailed(error);
+          setLoaded(false);
+        }}
       />
     </View>
   );
