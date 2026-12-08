@@ -2,9 +2,10 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomSheet, Button } from './ui';
+import { PREMIUM_PERKS } from './PremiumCard';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
 
-const PERKS = ['광고 없이 편안하게', '30일 이전의 오래된 돌봄 기록', '월간 맥락 리포트와 심층 추세'];
+const PERKS = PREMIUM_PERKS;
 
 /** 페이월 바텀시트. 구형 Modal 속성은 쓰지 않는다. (testID 유지: paywall-modal / paywall-upgrade / paywall-close) */
 export function PaywallModal({ visible, feature, onClose, onUpgrade }: { visible: boolean; feature: string; onClose: () => void; onUpgrade?: () => void }) {
@@ -13,8 +14,8 @@ export function PaywallModal({ visible, feature, onClose, onUpgrade }: { visible
   return (
     <BottomSheet visible={visible} onClose={onClose} testID="paywall-modal">
       <View style={styles.icon}><Ionicons name="leaf" size={28} color={colors.primary} /></View>
-      <Text style={styles.title}>{feature}은 유료 아카이브에서 볼 수 있어요</Text>
-      <Text style={styles.body}>무료 플랜에서는 최근 30일의 돌봄 기록을 보여 드려요. 유료 아카이브로 우리 가족의 흐름을 천천히 돌아보세요.</Text>
+      <Text style={styles.title}>{feature}은 프리미엄에서 이용할 수 있어요</Text>
+      <Text style={styles.body}>무료 플랜에서는 최근 30일의 돌봄 기록을 보여 드려요. 한 번 결제로 평생 이용하며 우리 가족의 흐름을 천천히 돌아보세요.</Text>
       <View style={styles.perks}>
         {PERKS.map((p) => (
           <View key={p} style={styles.perk}>
@@ -24,7 +25,7 @@ export function PaywallModal({ visible, feature, onClose, onUpgrade }: { visible
         ))}
       </View>
       <View style={{ gap: 8, marginTop: 4 }}>
-        {onUpgrade ? <Button label="유료 아카이브 살펴보기" onPress={onUpgrade} testID="paywall-upgrade" /> : null}
+        {onUpgrade ? <Button label="프리미엄 살펴보기" onPress={onUpgrade} testID="paywall-upgrade" /> : null}
         <Button label="나중에 볼게요" tone="ghost" onPress={onClose} testID="paywall-close" />
       </View>
     </BottomSheet>

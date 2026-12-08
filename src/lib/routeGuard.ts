@@ -1,6 +1,6 @@
 import { resolveBootRoute } from './bootRoute';
 
-export type AuthStatus = 'loading' | 'signedOut' | 'demo' | 'authed';
+export type AuthStatus = 'loading' | 'signedOut' | 'authed';
 
 export interface GuardInput {
   status: AuthStatus;
@@ -21,7 +21,6 @@ export function resolveRoute({ status, hasSpace, pathname, welcomeSeen = true }:
   const onLogin = pathname === '/login' || pathname === '/welcome';
   const onOnboarding = pathname === '/onboarding';
   if (status === 'signedOut') return onLogin ? null : resolveBootRoute({ hasSession: false, hasSpace: null, welcomeSeen });
-  if (status === 'demo') return onLogin || onOnboarding ? '/' : null;
   // authed
   if (hasSpace === null) return null;
   if (!hasSpace) return onOnboarding ? null : '/onboarding';

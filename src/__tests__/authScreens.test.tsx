@@ -91,12 +91,4 @@ describe('설정: 로그아웃/회원 탈퇴', () => {
     expect(screen.getByTestId('delete-account')).toBeTruthy();
     expect(deleteAccount).not.toHaveBeenCalled();
   });
-
-  it('데모 모드에서는 "데모 종료"가 보이고 탈퇴는 없다', async () => {
-    useAuth.setState({ status: 'demo' });
-    await render(<SettingsScreen />);
-    expect(screen.getByTestId('exit-demo')).toBeTruthy();
-    expect(screen.queryByTestId('delete-account')).toBeNull();
-    expect(screen.queryByTestId('logout')).toBeNull();
-  });
 });

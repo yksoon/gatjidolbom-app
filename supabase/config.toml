@@ -21,3 +21,8 @@ verify_jwt = false
 [functions.apple-revoke]
 # 새 Publishable 키 호환을 위해 게이트웨이 JWT 검증을 끈다. 함수 안에서 Authorization(사용자 JWT)을 admin.auth.getUser 로 직접 검증한다.
 verify_jwt = false
+
+[functions.iap-verify]
+# 새 Publishable 키 호환 + Apple 서버 알림(Authorization 없음) 때문에 게이트웨이 JWT 검증을 끈다.
+# 구매 요청은 함수 안에서 admin.auth.getUser(jwt)로, 알림은 서명 체인(Apple Root CA G3 핀닝)으로 검증한다.
+verify_jwt = false

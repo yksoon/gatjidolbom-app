@@ -1,4 +1,4 @@
-// 마이그레이션 0001~0008 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
+// 마이그레이션 0001~0009 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
 // 사용: npm run verify:sql
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -7,14 +7,14 @@ import assert from 'node:assert/strict';
 const db = new PGlite();
 // Supabase 환경 최소 스텁: auth 스키마, auth.uid(), 역할, publication
 await db.exec(`
-  create role anon nologin; create role authenticated nologin;
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth;
   create table auth.users (id uuid primary key, email text, raw_app_meta_data jsonb, raw_user_meta_data jsonb);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to authenticated, anon;
   grant usage on schema public to authenticated, anon;
   create publication supabase_realtime;
-  alter default privileges in schema public grant all on tables to anon, authenticated; -- Supabase 기본값 재현
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role; -- Supabase 기본값 재현
 `);
 const dir = new URL('../supabase/migrations/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
@@ -28,6 +28,7 @@ await db.exec(sql('0005_user_profiles_kakao_synthetic.sql'));
 await db.exec(sql('0006_keepalive_ping.sql'));
 await db.exec(sql('0007_push_notifications.sql'));
 await db.exec(sql('0008_lock_plan_columns.sql'));
+await db.exec(sql('0009_iap_transactions.sql'));
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -179,6 +180,33 @@ await fails(A, `update public.user_profiles set auth_provider='apple'`, /permiss
     assert.equal((await db.query(`select count(*)::int n from public.${t}`)).rows[0].n, 0, `${t} should be empty after account deletion`);
   }
   console.log('0007 push notification checks OK');
+}
+// 0009: 인앱결제 거래 기록
+{
+  const P = '00000000-0000-0000-0000-0000000000b1';
+  const Q = '00000000-0000-0000-0000-0000000000b2';
+  await db.exec(`insert into auth.users values ('${P}','p@x'),('${Q}','q@x')`);
+  await db.exec(`insert into public.iap_transactions (transaction_id, original_transaction_id, product_id, purchased_at, user_id)
+    values ('t1','o1','com.yksoon.gatjidolbom.premium_lifetime', now(), '${P}'), ('t2','o2','com.yksoon.gatjidolbom.premium_lifetime', now(), '${Q}')`);
+  // RLS: 본인 것만 읽기, 쓰기 불가
+  assert.deepEqual((await as(P, `select transaction_id from public.iap_transactions`)).rows.map((r) => r.transaction_id), ['t1']);
+  await fails(P, `insert into public.iap_transactions (transaction_id, original_transaction_id, product_id, purchased_at) values ('t3','o3','x', now())`, /permission denied/);
+  await fails(P, `update public.iap_transactions set user_id = '${P}' where transaction_id = 't2'`, /permission denied/);
+  await db.exec(`set role anon`);
+  await assert.rejects(() => db.query(`select * from public.iap_transactions`), /permission denied/);
+  await db.exec('reset role');
+  // 서비스 역할은 쓸 수 있다
+  await db.exec(`set role service_role`);
+  await db.exec(`update public.iap_transactions set revoked_at = now() where transaction_id = 't2'`);
+  await db.exec('reset role');
+  // 탈퇴 후에도 결제 기록은 개인 식별 없이 남는다 (5년 보관)
+  await db.exec(`delete from auth.users where id = '${P}'`);
+  const kept = (await db.query(`select user_id, original_transaction_id, product_id from public.iap_transactions where transaction_id = 't1'`)).rows[0];
+  assert.equal(kept.user_id, null);
+  assert.equal(kept.original_transaction_id, 'o1');
+  await db.exec(`delete from public.iap_transactions`);
+  await db.exec(`delete from auth.users where id = '${Q}'`);
+  console.log('0009 iap_transactions checks OK');
 }
 const pub = (await db.query(`select tablename from pg_publication_tables where pubname='supabase_realtime' order by 1`)).rows.map((r) => r.tablename);
 assert.deepEqual(pub, ['care_spaces', 'checkin_logs', 'schedule_items', 'space_members', 'task_weights']);

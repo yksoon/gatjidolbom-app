@@ -10,6 +10,7 @@ import { accountLabel, displayEmail } from '@/auth/account';
 import { ThemeCard } from '@/components/ThemeCard';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
 import { DEV_TOOLS_ENABLED, PAID_UPSELL_VISIBLE } from '@/config/features';
+import { PremiumCard } from '@/components/PremiumCard';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
@@ -65,7 +66,7 @@ export default function SettingsScreen() {
   const styles = useThemedStyles(makeStyles);
   const { space, members = [], weights = [], adjustWeight, adjustCoreWeight, updateSpaceName, updateMemberName, setPlan, addMember, resetDemo, repoKind } = useApp();
   const plan = usePlan();
-  const { status, email, provider, userId, signOut, deleteAccount, exitDemo } = useAuth();
+  const { email, provider, userId, signOut, deleteAccount } = useAuth();
   const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
   const [busy, setBusy] = useState(false);
   const [paywall, setPaywall] = useState(false);
@@ -75,10 +76,9 @@ export default function SettingsScreen() {
   const [otaBusy, setOtaBusy] = useState(false);
   const ota = otaInfo();
   if (!space) return <Screen><Soft>불러오는 중이에요…</Soft></Screen>;
-  // 서버 발급 초대 코드(8자). 데모 데이터에는 없어서 안내용 코드를 보여 준다.
-  const rawCode = space.invite_code ?? `DEMO${space.id.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase()}`;
+  // 서버 발급 초대 코드(8자). 로컬 테스트 데이터에는 없어서 안내용 코드를 보여 준다.
+  const rawCode = space.invite_code ?? `LOCAL${space.id.replace(/[^a-zA-Z0-9]/g, '').slice(-3).toUpperCase()}`;
   const code = formatInviteCode(rawCode);
-  const demo = status === 'demo' || repoKind === 'local-mock';
 
   const doSignOut = async () => {
     await signOut();
@@ -95,10 +95,6 @@ export default function SettingsScreen() {
     } finally {
       setBusy(false);
     }
-  };
-  const doExitDemo = async () => {
-    await exitDemo();
-    router.replace('/login');
   };
   const addCaregiver = async () => {
     if (plan.tier === 'free') return setPaywall(true);
@@ -132,9 +128,11 @@ export default function SettingsScreen() {
           <CopyButton text={rawCode} testID="copy-invite" />
         </View>
         {plan.tier === 'paid' || PAID_UPSELL_VISIBLE ? <Button label="돌봄 도우미 추가" icon="person-add-outline" tone="ghost" onPress={addCaregiver} testID="add-caregiver" /> : null}
-        {plan.tier === 'free' && PAID_UPSELL_VISIBLE ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 유료 아카이브에서 제공돼요.</Soft> : null}
+        {plan.tier === 'free' && PAID_UPSELL_VISIBLE ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 프리미엄에서 제공돼요.</Soft> : null}
         {msg ? <Soft>{msg}</Soft> : null}
       </Card>
+
+      {PAID_UPSELL_VISIBLE || plan.tier === 'paid' ? <PremiumCard /> : null}
 
       <ThemeCard />
 
@@ -218,12 +216,6 @@ export default function SettingsScreen() {
       </Card>
       <Card>
         <H2>계정</H2>
-        {demo ? (
-          <>
-            <Soft>지금은 로그인 없이 둘러보는 데모 모드예요. 입력한 내용은 이 기기에만 저장돼요.</Soft>
-            <Button label="데모 종료" tone="ghost" icon="log-out-outline" onPress={doExitDemo} testID="exit-demo" />
-          </>
-        ) : (
           <>
             <View style={styles.accountRow} testID="account-info">
               <ProviderIcon kind={provider} />
@@ -260,9 +252,8 @@ export default function SettingsScreen() {
               </View>
             )}
           </>
-        )}
       </Card>
-      {PAID_UPSELL_VISIBLE ? <PaywallModal visible={paywall} feature="돌봄 도우미 추가" onClose={() => setPaywall(false)} /> : null}
+      {PAID_UPSELL_VISIBLE ? <PaywallModal visible={paywall} feature="돌봄 도우미 추가" onClose={() => setPaywall(false)} onUpgrade={() => setPaywall(false)} /> : null}
     </Screen>
   );
 }

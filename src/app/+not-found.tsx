@@ -7,7 +7,7 @@ import { useAuth } from '@/store/useAuth';
 /** 알 수 없는 경로가 와도 기본 영문 화면 대신 앱 톤의 안내를 보여 준다. */
 export default function NotFound() {
   const status = useAuth((s) => s.status);
-  const signedIn = status === 'authed' || status === 'demo';
+  const signedIn = status === 'authed';
   return (
     <Screen>
       <View style={{ gap: 12, paddingTop: 48 }}>

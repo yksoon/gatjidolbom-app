@@ -13,7 +13,8 @@ describe('kakao-auth helpers', () => {
   it('메타데이터: 실제 이메일은 kakao_email 에만', () => {
     const m = buildKakaoMetadata({ id: 7, kakao_account: { email: 'a@b.com', is_email_valid: true, is_email_verified: true, profile: { nickname: '엄마', profile_image_url: 'u' } } });
     expect(m.app_metadata).toEqual({ provider: 'kakao', providers: ['kakao'] });
-    expect(m.user_metadata).toMatchObject({ kakao_id: '7', full_name: '엄마', kakao_email: 'a@b.com', avatar_url: 'u' });
+    expect(m.user_metadata).toMatchObject({ kakao_id: '7', full_name: '엄마', kakao_email: 'a@b.com' });
+    expect(m.user_metadata).not.toHaveProperty('avatar_url');
   });
   it('app_id 검증', () => {
     expect(isOurKakaoApp({ app_id: 1682834 })).toBe(true);

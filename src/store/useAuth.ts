@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
-import { setDemoMode } from '@/data';
 import { fetchMySpaceId, deleteMyAccount } from '@/auth/authService';
 import { needsAppleRevoke, revokeAppleBeforeDelete } from '@/auth/appleRevoke';
 import { mapAuthError } from '@/auth/errors';
@@ -14,7 +13,6 @@ import { clearWidgetState } from '@/native/widgetBridge';
 import { usePush } from './usePush';
 import { useApp } from './useApp';
 
-export const DEMO_KEY = 'gatjidolbom.mode.v1';
 /** 웰컴(첫 소개)을 한 번 봤다는 플래그 */
 export const WELCOME_KEY = 'gatjidolbom.welcome.v1';
 /** 서버 세션 검증 대기 한도 (넘기면 오프라인으로 보고 로컬 세션으로 진입) */
@@ -43,9 +41,6 @@ interface AuthState {
   /** 오프라인으로 검증을 못 했거나 오래됐으면 다시 검증 */
   revalidateIfNeeded(): Promise<void>;
   markWelcomeSeen(): Promise<void>;
-  /** 개발·테스트 전용(사용자 진입 경로 없음). 저장하지 않으므로 다음 실행에는 해제된다. */
-  enterDemo(): Promise<void>;
-  exitDemo(): Promise<void>;
   /** 온보딩에서 공간 생성/합류가 끝나 앱으로 들어갈 때 */
   onSpaceReady(): Promise<void>;
   signOut(): Promise<void>;
@@ -81,7 +76,6 @@ export const useAuth = create<AuthState>((set, get) => {
       const client = getSupabase();
       if (client) await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
       await kakaoNativeLogout();
-      await AsyncStorage.removeItem(DEMO_KEY).catch(() => undefined);
       pendingRevalidate = false;
       toSignedOut();
     } finally {
@@ -123,9 +117,6 @@ export const useAuth = create<AuthState>((set, get) => {
     returning: null,
     serverConfigured: isSupabaseConfigured(),
     bootstrap: async () => {
-      // 예전 데모 상태로 저장된 사용자는 데모를 해제하고 웰컴/로그인으로 보낸다.
-      await AsyncStorage.removeItem(DEMO_KEY).catch(() => undefined);
-      setDemoMode(false);
       const seen = (await AsyncStorage.getItem(WELCOME_KEY).catch(() => null)) === '1';
       set({ welcomeSeen: seen });
       setApiErrorHandler(handleApiError);
@@ -136,7 +127,7 @@ export const useAuth = create<AuthState>((set, get) => {
           // 콜백 안에서 supabase 를 await 하면 교착될 수 있어 한 틱 미룬다.
           // 토큰 갱신 실패·다른 기기에서의 계정 삭제 등으로 세션이 사라지면 같은 정리를 한다.
           if (get().status === 'authed' && (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION'))) setTimeout(() => void purgeLocalSession(), 0);
-          if (event === 'SIGNED_IN' && get().status !== 'demo' && get().status !== 'authed') setTimeout(() => void get().refreshFromSession(), 0);
+          if (event === 'SIGNED_IN' && get().status !== 'authed') setTimeout(() => void get().refreshFromSession(), 0);
         });
       }
       if (!client) {
@@ -175,8 +166,8 @@ export const useAuth = create<AuthState>((set, get) => {
     },
     refreshFromSession: async () => {
       const client = getSupabase();
-      if (!client || get().status === 'demo') {
-        if (get().status !== 'demo') set({ status: 'signedOut' });
+      if (!client) {
+        set({ status: 'signedOut' });
         return;
       }
       const { data } = await client.auth.getSession();
@@ -193,19 +184,6 @@ export const useAuth = create<AuthState>((set, get) => {
         useApp.setState({ error: e instanceof Error ? e.message : mapAuthError(String(e)) });
         set({ hasSpace: false });
       }
-    },
-    enterDemo: async () => {
-      setDemoMode(true);
-      app().reset();
-      set({ status: 'demo', userId: null, email: null, provider: 'unknown', hasSpace: null });
-      await app().init();
-    },
-    exitDemo: async () => {
-      await AsyncStorage.removeItem(DEMO_KEY);
-      setDemoMode(false);
-      app().reset();
-      set({ status: 'signedOut', userId: null, email: null, provider: 'unknown', hasSpace: null });
-      await get().refreshFromSession();
     },
     onSpaceReady: async () => {
       const client = getSupabase();

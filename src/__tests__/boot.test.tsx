@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { judgeSessionError, toApiError } from '@/lib/sessionCheck';
 import { planSplash, resolveBootRoute } from '@/lib/bootRoute';
 import { resolveRoute } from '@/lib/routeGuard';
-import { DEMO_KEY, useAuth, WELCOME_KEY } from '@/store/useAuth';
+import { useAuth, WELCOME_KEY } from '@/store/useAuth';
 import WelcomeScreen from '@/app/welcome';
 import { WELCOME_SLIDES } from '@/lib/welcomeSlides';
 import { router } from 'expo-router';
@@ -122,16 +122,6 @@ describe('bootstrap 세션 검증', () => {
     expect(useAuth.getState().status).toBe('signedOut');
     expect(useAuth.getState().welcomeSeen).toBe(false);
     expect(useAuth.getState().returning).toBe(false);
-  });
-
-  it('예전 데모 플래그는 부팅 시 해제된다', async () => {
-    await AsyncStorage.setItem(DEMO_KEY, 'demo');
-    await AsyncStorage.setItem(WELCOME_KEY, '1');
-    mockClient.auth.getSession.mockResolvedValue({ data: { session: null } });
-    await act(async () => { await useAuth.getState().bootstrap(); });
-    expect(await AsyncStorage.getItem(DEMO_KEY)).toBeNull();
-    expect(useAuth.getState().status).toBe('signedOut');
-    expect(useAuth.getState().welcomeSeen).toBe(true);
   });
 
   it('실행 중 SIGNED_OUT 이벤트(세션 소멸)도 정리한다', async () => {

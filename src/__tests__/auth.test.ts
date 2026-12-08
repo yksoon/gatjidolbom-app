@@ -34,7 +34,7 @@ describe('redirectTo', () => {
 });
 
 describe('라우팅 가드', () => {
-  const g = (status: 'loading' | 'signedOut' | 'demo' | 'authed', hasSpace: boolean | null, pathname: string) => resolveRoute({ status, hasSpace, pathname });
+  const g = (status: 'loading' | 'signedOut' | 'authed', hasSpace: boolean | null, pathname: string) => resolveRoute({ status, hasSpace, pathname });
   it('로딩 중에는 이동하지 않는다', () => expect(g('loading', null, '/')).toBeNull());
   it('로그인도 데모도 아니면 /login', () => {
     expect(g('signedOut', null, '/')).toBe('/login');
@@ -43,12 +43,7 @@ describe('라우팅 가드', () => {
     expect(g('signedOut', null, '/login')).toBeNull();
   });
   it('/auth/callback 은 항상 통과 (해시 보존)', () => {
-    for (const s of ['signedOut', 'authed', 'demo'] as const) expect(g(s, null, '/auth/callback')).toBeNull();
-  });
-  it('데모는 탭 사용, 로그인/온보딩 화면에서는 홈으로', () => {
-    expect(g('demo', null, '/calendar')).toBeNull();
-    expect(g('demo', null, '/login')).toBe('/');
-    expect(g('demo', null, '/onboarding')).toBe('/');
+    for (const s of ['signedOut', 'authed'] as const) expect(g(s, null, '/auth/callback')).toBeNull();
   });
   it('로그인했지만 공간이 없으면 /onboarding', () => {
     expect(g('authed', false, '/')).toBe('/onboarding');

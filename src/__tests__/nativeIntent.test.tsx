@@ -17,7 +17,6 @@ describe('mapNativePath', () => {
     expect(mapNativePath(cancel, 'signedOut')).toBe('/login');
     expect(mapNativePath(cancel, 'loading')).toBe('/login');
     expect(mapNativePath(cancel, 'authed')).toBe('/');
-    expect(mapNativePath('/oauth?error=access_denied', 'demo')).toBe('/');
     expect(mapNativePath('kakaoceb10cdb://oauth?code=1', 'signedOut')).toBe('/login');
   });
   it('정상 auth/callback 은 그대로 통과', () => {

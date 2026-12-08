@@ -35,7 +35,7 @@ export function buildKakaoMetadata(me: KakaoMe) {
       kakao_id: id,
       full_name: me.kakao_account?.profile?.nickname ?? me.properties?.nickname ?? null,
       kakao_email: verifiedKakaoEmail(me),
-      avatar_url: me.kakao_account?.profile?.profile_image_url ?? me.properties?.profile_image ?? null,
+      // 프로필 사진은 수집하지 않는다(카카오 동의항목 '사용 안 함'): avatar_url 을 저장하지 않는다.
     },
   };
 }

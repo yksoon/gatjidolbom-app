@@ -40,6 +40,7 @@ describe('출시 빌드 유료 유도 UI 숨김', () => {
     await render(<SettingsScreen />);
     expect(screen.queryByTestId('add-caregiver')).toBeNull();
     expect(screen.queryByTestId('plan-toggle')).toBeNull();
+    expect(screen.queryByTestId('premium-card')).toBeNull();
     expect(screen.queryByText(/유료 아카이브에서 제공/)).toBeNull();
   });
 
