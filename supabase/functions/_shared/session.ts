@@ -1,6 +1,7 @@
 // naver-auth / kakao-auth 공용: 가상 이메일 사용자를 "확인 완료" 상태로 보장하고 Supabase 세션을 발급한다. (Deno 런타임 전용)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isEmailExistsError } from '../naver-auth/helpers.ts';
+import { resolvePublishableKey, resolveServiceKey } from './keys.ts';
 
 declare const Deno: { env: { get(k: string): string | undefined } };
 
@@ -20,8 +21,8 @@ export interface SessionInput {
 
 export async function issueSessionForEmail({ tag, email, app_metadata, user_metadata }: SessionInput) {
   const url = Deno.env.get('SUPABASE_URL');
-  const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  const service = resolveServiceKey((k) => Deno.env.get(k));
+  const anon = resolvePublishableKey((k) => Deno.env.get(k));
   if (!url || !service || !anon) throw new HttpError(500, '서버 설정 오류예요.');
   const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
 

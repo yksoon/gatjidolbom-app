@@ -7,6 +7,7 @@
 // verify_jwt=false (config.toml): 새 Publishable 키 호환을 위해 게이트웨이 검증을 끄고, 함수 안에서 admin.auth.getUser(jwt)로 직접 검증한다.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
+import { resolveServiceKey } from '../_shared/keys.ts';
   APPLE_REVOKE_URL,
   APPLE_TOKEN_URL,
   DEFAULT_CLIENT_ID,
@@ -43,7 +44,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   try {
     const url = Deno.env.get('SUPABASE_URL');
-    const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const service = resolveServiceKey((k) => Deno.env.get(k));
     const keyId = Deno.env.get('APPLE_KEY_ID');
     const privateKeyPem = Deno.env.get('APPLE_PRIVATE_KEY');
     if (!url || !service) return fail(500, '서버 설정 오류예요.');

@@ -8,6 +8,7 @@
 // verify_jwt=false (config.toml): Publishable 키 호환·Apple 알림 때문에 게이트웨이 검증을 끄고, 함수 안에서 getUser(jwt)로 직접 검증한다.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { IapError, MSG_IAP_INVALID, MSG_IAP_OWNED_BY_OTHER, MSG_IAP_REVOKED, acceptTransaction, verifySignedTransaction } from './helpers.ts';
+import { resolveServiceKey } from '../_shared/keys.ts';
 
 declare const Deno: { env: { get(k: string): string | undefined }; serve(h: (req: Request) => Response | Promise<Response>): void };
 
@@ -93,7 +94,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   try {
     const url = Deno.env.get('SUPABASE_URL');
-    const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const service = resolveServiceKey((k) => Deno.env.get(k));
     if (!url || !service) return fail(500, '서버 설정 오류예요.');
     const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
     const body = await req.json().catch(() => ({}));

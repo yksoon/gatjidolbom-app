@@ -1,15 +1,16 @@
 // Expo Push API 발송 + 죽은 토큰 정리 (Deno 런타임 전용). 토큰·본문은 로그에 남기지 않는다.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { chunk, deadTokens, secretsEqual, type ExpoTicket, type PushMessage } from './notifyLogic.ts';
+import { resolveServiceKey } from './keys.ts';
 
 declare const Deno: { env: { get(k: string): string | undefined } };
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
-/** Edge 런타임이 기본 제공하는 환경변수만 사용한다 (service role 키를 별도 secret 으로 두지 않는다). */
+/** Edge 런타임이 기본 제공하는 환경변수만 사용한다 (새 SUPABASE_SECRET_KEYS 우선, 없으면 legacy service role env). */
 export function adminClient(): SupabaseClient {
   const url = Deno.env.get('SUPABASE_URL');
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const key = resolveServiceKey((k) => Deno.env.get(k));
   if (!url || !key) throw new Error('missing runtime env');
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }

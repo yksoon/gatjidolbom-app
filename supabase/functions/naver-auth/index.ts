@@ -9,7 +9,7 @@
 // POST {code, state} 로 호출하면 같은 처리를 하고 JSON 세션을 돌려준다.
 //
 // 필요한 시크릿(supabase secrets set): NAVER_CLIENT_ID, NAVER_CLIENT_SECRET, (선택) APP_REDIRECT_ORIGINS
-// SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY 는 함수 런타임이 자동 주입한다. 코드에 하드코딩하지 않는다.
+// SUPABASE_URL / SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS(없으면 legacy ANON/SERVICE_ROLE) 는 함수 런타임이 자동 주입한다. 코드에 하드코딩하지 않는다.
 import { HttpError, issueSessionForEmail } from '../_shared/session.ts';
 import { buildRedirect, decodeState, isAllowedRedirect, MSG_NOT_CONFIGURED, syntheticEmail } from './helpers.ts';
 

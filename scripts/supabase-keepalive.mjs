@@ -35,7 +35,8 @@ function log(step, status) {
 async function ping() {
   const { url, key } = readEnv();
   if (!url || !key) { log('config', 'missing-env'); return false; }
-  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+  // 새 publishable 키(sb_publishable_)는 JWT 가 아니므로 apikey 헤더만 보낸다. legacy anon JWT 면 Authorization 도 함께.
+  const headers = key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
   const call = async (step, path, init) => {
     try {
       const res = await fetch(`${url}${path}`, { ...init, headers: { ...headers, ...init?.headers }, signal: AbortSignal.timeout(15000) });
