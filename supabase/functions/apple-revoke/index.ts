@@ -6,8 +6,8 @@
 // 시크릿: APPLE_KEY_ID, APPLE_PRIVATE_KEY(.p8 전체 내용), 선택 APPLE_TEAM_ID(기본 JJ2PDB3Q6S)·APPLE_CLIENT_ID(기본 com.yksoon.gatjidolbom).
 // verify_jwt=false (config.toml): 새 Publishable 키 호환을 위해 게이트웨이 검증을 끄고, 함수 안에서 admin.auth.getUser(jwt)로 직접 검증한다.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import {
 import { resolveServiceKey } from '../_shared/keys.ts';
+import {
   APPLE_REVOKE_URL,
   APPLE_TOKEN_URL,
   DEFAULT_CLIENT_ID,
