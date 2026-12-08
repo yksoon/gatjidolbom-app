@@ -8,8 +8,14 @@ describe('광고 상태', () => {
     expect(adErrorName('0')).toBe('내부 오류');
     expect(adErrorName('1')).toBe('잘못된 요청');
     expect(adErrorName('2')).toBe('네트워크');
-    expect(adErrorName('3')).toBe('No fill');
-    expect(adErrorName('googleMobileAds/error-code-no-fill')).toBe('No fill');
+    expect(adErrorName('3')).toBe('No fill(보낼 광고 없음)');
+    expect(adErrorName('googleMobileAds/error-code-no-fill')).toBe('No fill(보낼 광고 없음)');
+    expect(adErrorName('googleMobileAds/no-fill')).toBe('No fill(보낼 광고 없음)');
+    expect(adErrorName('googleMobileAds/network-error')).toBe('네트워크');
+    expect(adErrorName('googleMobileAds/invalid-request')).toBe('잘못된 요청');
+    expect(adErrorName('googleMobileAds/internal-error')).toBe('내부 오류');
+    expect(adErrorName('googleMobileAds/app-id-missing')).toBe('앱 ID 누락');
+    expect(adErrorName('googleMobileAds/unknown-xyz')).toBe('알 수 없음');
     expect(adErrorName('9')).toBe('알 수 없음');
   });
 
@@ -31,9 +37,9 @@ describe('광고 상태', () => {
     useAdStatus.getState().recordFailed({ code: 'googleMobileAds/error-code-no-fill', message: 'No ad to show' });
     const st = useAdStatus.getState();
     expect(st.failures).toBe(1);
-    expect(formatAdStatus(st, true)).toBe('광고: 실패 code no-fill (No fill) · 0/1');
+    expect(formatAdStatus(st, true)).toBe('광고: 실패 code no-fill (No fill(보낼 광고 없음)) · 0/1');
     useAdStatus.getState().recordFailed({ code: '3', message: 'm' });
-    expect(formatAdStatus(useAdStatus.getState(), true)).toBe('광고: 실패 code 3 (No fill) · 0/2');
+    expect(formatAdStatus(useAdStatus.getState(), true)).toBe('광고: 실패 code 3 (No fill(보낼 광고 없음)) · 0/2');
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });

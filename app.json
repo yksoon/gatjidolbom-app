@@ -2,7 +2,7 @@
   "expo": {
     "name": "같이돌봄",
     "slug": "gatjidolbom",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gatjidolbom",
@@ -19,7 +19,11 @@
       },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "ko",
+        "CFBundleLocalizations": [
+          "ko"
+        ]
       }
     },
     "android": {
@@ -150,6 +154,9 @@
     "updates": {
       "url": "https://u.expo.dev/34647621-c6e7-46fe-9e3e-0080f6c1e7fc",
       "checkAutomatically": "ON_LOAD"
+    },
+    "locales": {
+      "ko": "./locales/ko.json"
     }
   }
 }
