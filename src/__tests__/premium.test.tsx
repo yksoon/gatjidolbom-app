@@ -119,9 +119,12 @@ describe('PAID_UPSELL_VISIBLE 플래그', () => {
     return v;
   };
   afterAll(() => { (global as { __DEV__?: boolean }).__DEV__ = true; jest.dontMock('react-native'); });
-  it('iOS 릴리스에서는 켜지고, 웹·Android 릴리스에서는 꺼진다', () => {
-    expect(load('ios', false)).toBe(true);
+  it('1.0.0 출시 빌드(IAP_RELEASE_ENABLED=false)에서는 모든 플랫폼에서 꺼진다', () => {
+    expect(load('ios', false)).toBe(false);
     expect(load('web', false)).toBe(false);
     expect(load('android', false)).toBe(false);
+  });
+  it('개발 모드에서는 켜진다', () => {
+    expect(load('ios', true)).toBe(true);
   });
 });

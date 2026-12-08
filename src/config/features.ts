@@ -8,7 +8,13 @@ import { Platform } from 'react-native';
 export const DEV_TOOLS_ENABLED: boolean = (typeof __DEV__ !== 'undefined' && __DEV__) || process.env.EXPO_PUBLIC_DEV_TOOLS === 'true';
 
 /**
- * 유료 유도 UI(프리미엄 카드·잠금 칩·안내 시트) 노출 여부. 실제 StoreKit 결제가 가능한 iOS 앱에서 켜지고,
+ * 인앱결제(프리미엄) 출시 스위치. 1.0.0 은 무료 출시라 false(결제 UI·StoreKit 호출 모두 없음).
+ * 유료를 켜는 버전에서 true 로 바꾸고 새 빌드를 낸다. (ASC 유료 앱 계약·인앱 상품 심사 포함 필요)
+ */
+export const IAP_RELEASE_ENABLED = false;
+
+/**
+ * 유료 유도 UI(프리미엄 카드·잠금 칩·안내 시트) 노출 여부. IAP_RELEASE_ENABLED 가 켜진 iOS 앱에서 켜지고,
  * 개발·검증 모드(DEV_TOOLS_ENABLED)에서도 켠다. 웹·Android 에서는 결제 수단이 없어 숨긴다(이미 archiveEnabled 인 플랜의 기능은 그대로).
  */
-export const PAID_UPSELL_VISIBLE: boolean = DEV_TOOLS_ENABLED || Platform.OS === 'ios';
+export const PAID_UPSELL_VISIBLE: boolean = DEV_TOOLS_ENABLED || (IAP_RELEASE_ENABLED && Platform.OS === 'ios');
