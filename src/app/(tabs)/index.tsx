@@ -3,7 +3,7 @@ import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native
 import { Ionicons } from '@expo/vector-icons';
 import { H2, Screen, Soft } from '@/components/ui';
 import { CheckinCard } from '@/components/CheckinCard';
-import { memberColors } from '@/components/Bars';
+import { memberIndex, memberTone } from '@/components/Bars';
 import { BabyDaysLine } from '@/components/BabyDaysLine';
 import { DoneCard } from '@/components/DoneCard';
 import { PushPromptCard } from '@/components/PushPromptCard';
@@ -71,9 +71,9 @@ export default function TodayScreen() {
           <Text style={styles.progress} testID="progress-label">오늘 {rate.done}/{rate.total} · {rate.percent}%</Text>
         </View>
         <View style={styles.segment} accessibilityRole="radiogroup">
-          {members.filter((m) => m.role === 'parent').map((m, i) => {
+          {members.filter((m) => m.role === 'parent').map((m) => {
             const on = m.user_id === currentUserId;
-            const tint = memberColors(colors)[i % 4];
+            const tint = memberTone(colors, memberIndex(members, m.user_id)).solid;
             return (
               <Pressable key={m.user_id} testID={`switch-${m.user_id}`} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => switchUser(m.user_id)} hitSlop={{ top: 4, bottom: 4 }} style={[styles.seg, on && { backgroundColor: tint }]}>
                 <Text style={[styles.segText, on && { color: colors.onPastel }]}>{m.display_name}</Text>

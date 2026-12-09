@@ -35,6 +35,15 @@ export interface Palette {
   onPastel: string;
   /** 완료 카드 테두리(sageSoft 위) */
   sageLine: string;
+  /** 완료 카드 수행자별 틴트(구성원 순서 A~D) */
+  memberSoftA: string;
+  memberSoftB: string;
+  memberSoftC: string;
+  memberSoftD: string;
+  memberLineA: string;
+  memberLineB: string;
+  memberLineC: string;
+  memberLineD: string;
   /** 축하·하이라이트용 허니/앰버 */
   accent: string;
   accentSoft: string;
@@ -73,6 +82,14 @@ export const lightColors: Palette = {
   pastelD: '#9DBFA8',
   onPastel: '#3A3630',
   sageLine: '#C5D6BF',
+  memberSoftA: '#FCEFEA',
+  memberSoftB: '#EBF3F9',
+  memberSoftC: '#FAF1DE',
+  memberSoftD: '#EAF3EC',
+  memberLineA: '#F0CFC6',
+  memberLineB: '#C6DCEC',
+  memberLineC: '#EBD7A6',
+  memberLineD: '#C5D9CB',
   accent: '#E0A33A',
   accentSoft: '#FFF0D0',
   accentLine: '#EBCB8E',
@@ -106,6 +123,14 @@ export const darkColors: Palette = {
   pastelD: '#86B898',
   onPastel: '#241410',
   sageLine: '#3F5C49',
+  memberSoftA: '#3A2A25',
+  memberSoftB: '#26303A',
+  memberSoftC: '#372F1E',
+  memberSoftD: '#283329',
+  memberLineA: '#5A3F37',
+  memberLineB: '#3D5266',
+  memberLineC: '#5E4F2E',
+  memberLineD: '#3F5A47',
   accent: '#E8B86A',
   accentSoft: '#3A2D1A',
   accentLine: '#6B5530',

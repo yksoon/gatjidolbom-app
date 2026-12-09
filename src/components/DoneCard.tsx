@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge } from './ui';
+import { memberIndex, memberTone } from './Bars';
 import { ConfirmDialog } from './ConfirmDialog';
 import { timeLabel } from '@/domain/kst';
 import { REACTIONS, REACTION_EMOJI, REACTION_LABEL, type CheckinLog, type Reaction, type SpaceMember } from '@/domain/types';
@@ -15,7 +16,9 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const who = members.find((m) => m.user_id === log.actor_user_id)?.display_name ?? '가족';
-  const mine = log.actor_user_id === currentUserId;
+  const tone = memberTone(colors, memberIndex(members, log.actor_user_id));
+  const time = timeLabel(new Date(log.checked_at));
+  const mine =log.actor_user_id === currentUserId;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const confirmUndo = () => {
@@ -25,12 +28,21 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
     try { onUndo(log.id); } finally { setBusy(false); }
   };
   return (
-    <View style={styles.card} testID={`log-${log.id}`}>
+    <View
+      style={[styles.card, { backgroundColor: tone.soft, borderColor: tone.line }]}
+      testID={`log-${log.id}`}
+      accessible={false}
+      accessibilityLabel={`${who}님이 ${time}에 완료한 ${title}`}
+    >
+      <View style={[styles.bar, { backgroundColor: tone.solid }]} />
       <View style={styles.row}>
         <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.sub}>{who} · {timeLabel(new Date(log.checked_at))} 완료{log.note && log.schedule_item_id ? ` · “${log.note}”` : ''}</Text>
+          <View style={styles.whoRow}>
+            <View style={[styles.dot, { backgroundColor: tone.solid }]} />
+            <Text style={[styles.sub, { flexShrink: 1 }]}>{who} · {time} 완료{log.note && log.schedule_item_id ? ` · “${log.note}”` : ''}</Text>
+          </View>
         </View>
         {log.applied_weight > 1 ? <Badge tone="coral" label={`×${log.applied_weight.toFixed(1)}`} /> : null}
         {mine ? (
@@ -72,7 +84,10 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
 }
 
 const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
-  card: { backgroundColor: colors.sageSoft, borderWidth: 1, borderColor: colors.sageLine, borderRadius: radius.md, padding: 12, gap: 8 },
+  card: { backgroundColor: colors.sageSoft, borderWidth: 1, borderColor: colors.sageLine, borderRadius: radius.md, padding: 12, paddingLeft: 16, gap: 8, overflow: 'hidden' },
+  bar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
+  whoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   undoBtn: { minHeight: touch.min, minWidth: touch.min, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   undoText: { fontSize: 13, fontWeight: '700', color: colors.text },

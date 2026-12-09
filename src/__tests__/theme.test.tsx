@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import * as RN from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { memberIndex, memberTone } from '@/components/Bars';
 import { ThemeCard } from '@/components/ThemeCard';
 import { THEME_KEY, contrastRatio, luminance, darkColors, lightColors, parseThemeMode, resolveScheme, useTheme, useThemeStore } from '@/theme';
 
@@ -137,5 +138,29 @@ describe('테마 선택', () => {
     await act(async () => { await fireEvent.press(screen.getByTestId('theme-dark')); });
     expect(screen.getByTestId('probe')).toHaveTextContent(`dark|${darkColors.bg}|light|dark`);
     expect(await AsyncStorage.getItem(THEME_KEY)).toBe('dark');
+  });
+});
+
+describe('구성원 틴트', () => {
+  const soft = (c: typeof lightColors) => [c.memberSoftA, c.memberSoftB, c.memberSoftC, c.memberSoftD];
+  describe.each([['라이트', lightColors], ['다크', darkColors]] as const)('%s', (_n, c) => {
+    it('memberSoft 위 text·textSoft·primary 대비 4.5 이상', () => {
+      for (const bg of soft(c)) for (const fg of [c.text, c.textSoft, c.primary]) expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    });
+    it('memberSoft 휘도 비율 1.15 이하', () => {
+      const ls = soft(c).map((h) => luminance(h) + 0.05);
+      expect(Math.max(...ls) / Math.min(...ls)).toBeLessThanOrEqual(1.15);
+    });
+  });
+  it('다크 memberSoft는 cardWarm보다 두드러지게 밝지 않다(1.15배 이내)', () => {
+    for (const h of soft(darkColors)) expect(luminance(h)).toBeLessThan(luminance(darkColors.cardWarm) * 1.15);
+  });
+  it('memberIndex/memberTone', () => {
+    const ms = [{ user_id: 'a' }, { user_id: 'b' }];
+    expect(memberIndex(ms, 'b')).toBe(1);
+    expect(memberIndex(ms, 'x')).toBe(-1);
+    expect(memberTone(lightColors, -1)).toEqual({ solid: lightColors.warmGray, soft: lightColors.sageSoft, line: lightColors.sageLine });
+    expect(memberTone(lightColors, 4)).toEqual(memberTone(lightColors, 0));
+    expect(memberTone(lightColors, 1).soft).toBe(lightColors.memberSoftB);
   });
 });
