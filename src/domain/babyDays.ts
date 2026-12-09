@@ -47,8 +47,24 @@ function withEul(name: string): string {
   return `${callName(name)}를`;
 }
 
-function isMilestone(day: number): boolean {
-  return (day % 100 === 0) || (day > 1 && (day - 1) % 365 === 0 && day > 365);
+/** 출생일의 '일'을 기준으로 m개월 뒤 날짜(그 달 말일로 보정, 연쇄 보정 없음). */
+export function addMonthsClamped(birthKey: string, m: number): string {
+  const { year, month, day } = parseDateKey(birthKey);
+  const total = year * 12 + (month - 1) + m;
+  const y = Math.floor(total / 12);
+  const mo = (total % 12) + 1;
+  const last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+  return `${pad(y, 4)}-${pad(mo)}-${pad(Math.min(day, last))}`;
+}
+
+/** 출생일=1일째(day), 채운 달력 개월(months), 그 이후 지난 일수(rest, 0부터). 미래면 호출하지 않는다. */
+export function babyAge(birthKey: string, todayKey: string): { day: number; months: number; rest: number } {
+  const day = dayDiff(birthKey, todayKey) + 1;
+  let months = Math.max(0, Math.floor((day - 1) / 31));
+  while (addMonthsClamped(birthKey, months + 1) <= todayKey) months++;
+  while (months > 0 && addMonthsClamped(birthKey, months) > todayKey) months--;
+  return { day, months, rest: dayDiff(addMonthsClamped(birthKey, months), todayKey) };
 }
 
 export interface BabyMessage { text: string; sub: string | null; highlight: boolean }
@@ -60,9 +76,15 @@ export function babyMessage(space: Pick<CareSpace, 'baby_name' | 'baby_birth_dat
   const name = space.baby_name?.trim() || '우리 아기';
   const r = babyDays(space.baby_birth_date, todayKey);
   if (r.kind === 'before') return { text: `${withEul(name)} 만나기까지 D-${r.daysLeft}`, sub: null, highlight: false };
-  if (isMilestone(r.day)) {
-    const label = r.day % 100 === 0 ? `${r.day}일` : `${Math.round((r.day - 1) / 365)}년`;
+  const { day, months, rest } = babyAge(space.baby_birth_date, todayKey);
+  const anniversary = months >= 12 && months % 12 === 0 && rest === 0;
+  if (day % 100 === 0 || anniversary) {
+    const label = day % 100 === 0 ? `${day}일` : `${months / 12}년`;
     return { text: `오늘은 만난 지 ${label}, 함께 축하해요 🎉`, sub: null, highlight: true };
   }
-  return { text: `🌱 ${withJosa(name)} 만난 지 ${r.day}일째`, sub: SUBS[r.day % SUBS.length], highlight: false };
+  const sub = SUBS[day % SUBS.length];
+  const who = withJosa(name);
+  if (months === 0) return { text: `🌱 ${who} 만난 지 ${day}일째`, sub, highlight: false };
+  if (rest === 0) return { text: `🌱 ${who} 만난 지 꼭 ${months}개월 (${day}일)`, sub, highlight: false };
+  return { text: `🌱 ${who} 만난 지 ${months}개월 ${rest + 1}일째 (${day}일)`, sub, highlight: false };
 }

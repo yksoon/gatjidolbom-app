@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Keyboard, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { CopyButton } from '@/components/CopyButton';
 import { formatInviteCode } from '@/lib/inviteCode';
 import { useAuth } from '@/store/useAuth';
@@ -73,6 +73,8 @@ export default function SettingsScreen() {
   const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
   const [busy, setBusy] = useState(false);
   const [paywall, setPaywall] = useState(false);
+  const { section } = useLocalSearchParams<{ section?: string }>();
+  const [weightsOpen, setWeightsOpen] = useState(section === 'weights');
   const [detail, setDetail] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [otaMsg, setOtaMsg] = useState<string | null>(null);
@@ -144,49 +146,57 @@ export default function SettingsScreen() {
 
       <NotificationSettingsCard />
 
-      <View style={{ gap: 4 }}>
-        <H2>함께 정한 가중치</H2>
-        <Soft>힘든 돌봄에 마음을 더 얹는 약속이에요. 바꾸면 돌봄 흐름에 바로 반영돼요. (0.5 ~ 3.0, 0.1 단위)</Soft>
-      </View>
-      {CORE_WEIGHT_RULES.map((r) => {
-        const v = coreWeightValue(weights, r.id);
-        return (
-          <View key={r.id} style={styles.coreCard} testID={`core-${r.id}`}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={styles.coreTitle}>{r.title}</Text>
-              <Text style={styles.coreRange}>{r.range} · 기본 ×{r.defaultWeight.toFixed(1)}</Text>
-              <Soft>{r.hint}</Soft>
-            </View>
-            <WeightStepper big testID={`core-${r.id}`} value={v} onDec={() => adjustCoreWeight(r.id, -WEIGHT_STEP)} onInc={() => adjustCoreWeight(r.id, WEIGHT_STEP)} />
-          </View>
-        );
-      })}
-
-      <Card>
-        <Pressable testID="detail-weights-toggle" accessibilityRole="button" accessibilityState={{ expanded: detail }} onPress={() => setDetail((d) => !d)} style={styles.rowBetween}>
-          <Text style={styles.name}>세부 카테고리별 가중치 직접 설정</Text>
-          <Ionicons name={detail ? 'chevron-up' : 'chevron-down'} size={20} color={colors.primary} />
+      <View style={styles.quietSection}>
+        <Pressable testID="weights-toggle" accessibilityRole="button" accessibilityState={{ expanded: weightsOpen }} onPress={() => setWeightsOpen((o) => !o)} style={styles.rowBetween}>
+          <Text style={styles.quietLabel}>함께 정한 가중치 (선택)</Text>
+          <Ionicons name={weightsOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textSoft} />
         </Pressable>
-        {detail ? (
-          <View style={{ gap: 8 }} testID="detail-weights">
-            <Soft>카테고리와 시간대를 하나씩 정할 수 있어요. 정확히 맞는 값이 &quot;모든 시간대&quot; 값보다 먼저 적용돼요.</Soft>
-            {CATEGORIES.map((cat) => (
-              <View key={cat} style={styles.weightBox}>
-                <Text style={styles.name}>{CATEGORY_EMOJI[cat]} {CATEGORY_LABEL[cat]}</Text>
-                {TIME_SLOTS.map((slot) => {
-                  const v = resolveWeight(weights, cat, slot);
-                  return (
-                    <View key={slot} style={styles.rowBetween}>
-                      <Soft>{SLOT_LABEL[slot]}</Soft>
-                      <WeightStepper testID={`weight-${cat}-${slot}`} value={v} onDec={() => adjustWeight(cat, slot, -WEIGHT_STEP)} onInc={() => adjustWeight(cat, slot, WEIGHT_STEP)} />
-                    </View>
-                  );
-                })}
+        {weightsOpen ? (
+          <View style={{ gap: 12 }} testID="weights-body">
+        <View style={{ gap: 4 }}>
+          <Soft>힘든 돌봄에 마음을 더 얹는 약속이에요. 바꾸면 돌봄 흐름에 바로 반영돼요. (0.5 ~ 3.0, 0.1 단위)</Soft>
+        </View>
+        {CORE_WEIGHT_RULES.map((r) => {
+          const v = coreWeightValue(weights, r.id);
+          return (
+            <View key={r.id} style={styles.coreCard} testID={`core-${r.id}`}>
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text style={styles.coreTitle}>{r.title}</Text>
+                <Text style={styles.coreRange}>{r.range} · 기본 ×{r.defaultWeight.toFixed(1)}</Text>
+                <Soft>{r.hint}</Soft>
               </View>
-            ))}
+              <WeightStepper testID={`core-${r.id}`} value={v} onDec={() => adjustCoreWeight(r.id, -WEIGHT_STEP)} onInc={() => adjustCoreWeight(r.id, WEIGHT_STEP)} />
+            </View>
+          );
+        })}
+        <View style={styles.quietDivider}>
+          <Pressable testID="detail-weights-toggle" accessibilityRole="button" accessibilityState={{ expanded: detail }} onPress={() => setDetail((d) => !d)} style={styles.rowBetween}>
+            <Text style={styles.quietLabel}>세부 카테고리별 가중치 직접 설정</Text>
+            <Ionicons name={detail ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textSoft} />
+          </Pressable>
+          {detail ? (
+            <View style={{ gap: 8 }} testID="detail-weights">
+              <Soft>카테고리와 시간대를 하나씩 정할 수 있어요. 정확히 맞는 값이 &quot;모든 시간대&quot; 값보다 먼저 적용돼요.</Soft>
+              {CATEGORIES.map((cat) => (
+                <View key={cat} style={styles.weightBox}>
+                  <Text style={styles.name}>{CATEGORY_EMOJI[cat]} {CATEGORY_LABEL[cat]}</Text>
+                  {TIME_SLOTS.map((slot) => {
+                    const v = resolveWeight(weights, cat, slot);
+                    return (
+                      <View key={slot} style={styles.rowBetween}>
+                        <Soft>{SLOT_LABEL[slot]}</Soft>
+                        <WeightStepper testID={`weight-${cat}-${slot}`} value={v} onDec={() => adjustWeight(cat, slot, -WEIGHT_STEP)} onInc={() => adjustWeight(cat, slot, WEIGHT_STEP)} />
+                      </View>
+                    );
+                  })}
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
           </View>
         ) : null}
-      </Card>
+      </View>
 
       {DEV_TOOLS_ENABLED ? (
         <Card warm>
@@ -275,6 +285,9 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   coreCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, ...shadow.card, flexWrap: 'wrap' },
   coreTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
   coreRange: { fontSize: 12, fontWeight: '700', color: colors.primary },
+  quietSection: { gap: 10, paddingHorizontal: 4, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  quietDivider: { gap: 8, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  quietLabel: { flex: 1, fontSize: 13, fontWeight: '600', color: colors.textSoft },
   weightBox: { backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, gap: 6 },
   danger: { gap: 8, backgroundColor: colors.coralSoft, borderRadius: radius.md, padding: 12 },
   linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch.min },

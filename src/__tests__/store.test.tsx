@@ -10,7 +10,7 @@ import TodayScreen from '@/app/(tabs)/index';
 import ContributionScreen from '@/app/(tabs)/contribution';
 import SettingsScreen from '@/app/(tabs)/settings';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaProvider: ({ children }: { children: React.ReactNode }) => children,
@@ -141,6 +141,7 @@ describe('UI', () => {
 
   it('설정: 가중치 스테퍼가 값을 바꾸고 개발자 토글이 플랜을 바꾼다', async () => {
     await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('weights-toggle'));
     await fireEvent.press(screen.getByTestId('detail-weights-toggle'));
     expect(screen.getByTestId('weight-feeding-night-value').props.children.join('')).toBe('×1.5');
     await act(async () => { await fireEvent.press(screen.getByTestId('weight-feeding-night-inc')); });
@@ -191,9 +192,18 @@ describe('오늘 탭 새 UX', () => {
   });
 });
 
+describe('돌봄 흐름 가중치 링크', () => {
+  it('weights-link 존재, 가중치 Card 부재', async () => {
+    await render(<ContributionScreen />);
+    expect(screen.getByTestId('weights-link')).toBeTruthy();
+    expect(screen.queryByText('우리가 함께 정한 가중치')).toBeNull();
+  });
+});
+
 describe('설정 핵심 가중치', () => {
   it('야간 +0.1 -> 모든 카테고리 night 행 반영, 투약 all 기본 1.2', async () => {
     await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('weights-toggle'));
     expect(screen.getByTestId('core-medicine-value')).toHaveTextContent('×1.2');
     await act(async () => { await fireEvent.press(screen.getByTestId('core-night-inc')); });
     await waitFor(() => expect(screen.getByTestId('core-night-value')).toHaveTextContent('×1.6'));

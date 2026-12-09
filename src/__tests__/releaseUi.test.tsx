@@ -8,7 +8,7 @@ import SettingsScreen from '@/app/(tabs)/settings';
 
 // 출시 빌드(결제 없음): 유료 유도 UI 숨김
 jest.mock('@/config/features', () => ({ DEV_TOOLS_ENABLED: false, PAID_UPSELL_VISIBLE: false }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaProvider: ({ children }: { children: React.ReactNode }) => children,

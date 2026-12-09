@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { BalanceGauge, SplitBar } from '@/components/Bars';
 import { BucketCard } from '@/components/BucketCard';
 import { PAID_UPSELL_VISIBLE } from '@/config/features';
@@ -12,18 +11,16 @@ import { computeContribution } from '@/domain/contribution';
 import { coreWeightValue } from '@/domain/coreWeights';
 import { buildInsight } from '@/domain/insight';
 import { monthlySummaries, weeklyTrend } from '@/domain/report';
-import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, REACTIONS, REACTION_EMOJI, REACTION_LABEL, SLOT_LABEL, TIME_SLOTS, type Reaction } from '@/domain/types';
-import { resolveWeight } from '@/domain/weights';
+import { CATEGORY_EMOJI, CATEGORY_LABEL, REACTIONS, REACTION_EMOJI, REACTION_LABEL, SLOT_LABEL, type Reaction } from '@/domain/types';
 import { usePlan } from '@/store/selectors';
 import { useApp } from '@/store/useApp';
 import { archivedLogs, FREE_HISTORY_DAYS, visibleLogs } from '@/utils/plan';
-import { radius, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { radius, useThemedStyles, type Theme } from '@/theme';
 
 type Period = 'recent' | 'archive';
 type Locked = null | '30일 이전 장기 기록' | '심층 추세' | '월간 리포트 내보내기';
 
 export default function ContributionScreen() {
-  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { ready, members = [], weights = [], logs = [] } = useApp();
   const plan = usePlan();
@@ -50,10 +47,6 @@ export default function ContributionScreen() {
     target.forEach((l) => l.reaction && (m[l.reaction] += 1));
     return m;
   }, [target]);
-  const nonDefault = useMemo(
-    () => TIME_SLOTS.flatMap((s) => CATEGORIES.map((cat) => ({ cat, s, w: resolveWeight(weights, cat, s) }))).filter((x) => x.w !== 1),
-    [weights],
-  );
 
   const gate = (feature: Exclude<Locked, null>, action: () => void) => (plan.archiveEnabled ? action() : setLocked(feature));
   const nightWeight = coreWeightValue(weights, 'night');
@@ -68,7 +61,9 @@ export default function ContributionScreen() {
       <View style={styles.hero} testID="contribution-banner">
         <Text style={styles.heroCopy}>{BANNER_COPY}</Text>
         <BalanceGauge parts={c.members.map((m) => ({ id: m.userId, name: m.name, percent: m.percent }))} empty={c.count === 0} />
-        <Soft>현재 합의한 가중치 기준 · 함께 나눈 돌봄 {c.count}건</Soft>
+        <Pressable testID="weights-link" accessibilityRole="link" onPress={() => router.push({ pathname: '/settings', params: { section: 'weights' } })} style={styles.linkRow}>
+          <Soft>합의한 가중치 기준 · 함께 나눈 돌봄 {c.count}건 ›</Soft>
+        </Pressable>
         <View testID="insight-badge"><Badge tone="sage" icon="sparkles" label={insight} /></View>
       </View>
 
@@ -90,15 +85,6 @@ export default function ContributionScreen() {
           <BucketCard key={b.key} testID={`cat-${b.key}`} title={`${CATEGORY_EMOJI[b.key]} ${CATEGORY_LABEL[b.key]}`} bucket={b} members={members} />
         ))}
       </View>
-
-      <Card warm>
-        <H2>우리가 함께 정한 가중치</H2>
-        <Soft>힘든 시간대와 일에 더 마음을 얹기로 약속했어요.</Soft>
-        <View style={styles.row}>
-          {nonDefault.slice(0, 12).map((x) => <Badge key={x.cat + x.s} tone="coral" label={`${CATEGORY_LABEL[x.cat]} · ${SLOT_LABEL[x.s]} ×${x.w.toFixed(1)}`} />)}
-        </View>
-        <Pressable onPress={() => router.push('/settings')} style={styles.linkRow}><Text style={styles.link}>가중치 함께 다시 정하기</Text><Ionicons name="chevron-forward" size={16} color={colors.coralDark} /></Pressable>
-      </Card>
 
       <Card>
         <H2>서로에게 보낸 마음</H2>
@@ -145,7 +131,7 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontWeight: '700', color: colors.text, fontSize: 14 },
-  linkRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: 44, opacity: 0.85 },
   link: { color: colors.coralDark, fontWeight: '700' },
   report: { backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, gap: 4 },
 });
