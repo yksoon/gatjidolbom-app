@@ -38,9 +38,12 @@ export function CheckinCard({ item, isNext, onCheck }: { item: ScheduleItem; isN
               onPressIn={() => press(0.95)}
               onPressOut={() => press(1)}
               onPress={() => { Keyboard.dismiss(); onCheck(note); setNote(''); setOpen(false); }}
+              hitSlop={6}
               style={styles.checkBtn}
             >
-              <Ionicons name="checkmark" size={20} color={colors.onPrimary} />
+              <View style={styles.checkCircle}>
+                <Ionicons name="checkmark-outline" size={20} color={colors.primary} />
+              </View>
               <Text style={styles.checkText}>완료</Text>
             </Pressable>
           </Animated.View>
@@ -60,7 +63,8 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: colors.text },
   memoLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28, alignSelf: 'flex-start' },
   memoText: { fontSize: 13, color: colors.textSoft, fontWeight: '600' },
-  checkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: touch.comfy, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.primary },
-  checkText: { color: colors.onPrimary, fontWeight: '800', fontSize: 15 },
+  checkBtn: { alignItems: 'center', gap: 2, minWidth: touch.min },
+  checkCircle: { width: touch.min, height: touch.min, borderRadius: touch.min / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.sageSoft, borderWidth: 1.5, borderColor: colors.sageLine },
+  checkText: { color: colors.textSoft, fontWeight: '600', fontSize: 12 },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, backgroundColor: colors.bg, color: colors.text, minHeight: touch.min },
 });

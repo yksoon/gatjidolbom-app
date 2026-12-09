@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Keyboard, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Keyboard, Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CopyButton } from '@/components/CopyButton';
@@ -22,6 +22,7 @@ import { resolveWeight, WEIGHT_STEP } from '@/domain/weights';
 import { useAdStatus } from '@/store/useAdStatus';
 import { formatAdStatus } from '@/utils/adStatus';
 import { checkAndApplyUpdate, otaInfo } from '@/utils/ota';
+import { getAppVersionLabel } from '@/utils/appVersion';
 import { usePlan } from '@/store/selectors';
 import { useApp } from '@/store/useApp';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
@@ -221,7 +222,7 @@ export default function SettingsScreen() {
         <Pressable onPress={() => open(POLICY_URLS.privacy)} testID="link-privacy" style={styles.linkRow}><Text style={styles.link}>개인정보처리방침</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         <Pressable onPress={() => open(POLICY_URLS.terms)} testID="link-terms" style={styles.linkRow}><Text style={styles.link}>이용약관</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         <Pressable onPress={() => open(POLICY_URLS.home)} style={styles.linkRow}><Text style={styles.link}>같이돌봄 소개</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
-        <Soft>{Platform.OS === 'web' ? '웹 미리보기' : '앱'} · 같이돌봄 v1.0.0</Soft>
+        <Soft testID="app-version">{getAppVersionLabel()}</Soft>
         {ota ? (
           <>
             <Soft>채널 {ota.channel} · 런타임 {ota.runtime} · 업데이트 {ota.updateId}</Soft>

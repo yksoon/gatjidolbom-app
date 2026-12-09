@@ -54,9 +54,9 @@ export function H2({ children }: { children: React.ReactNode }) {
   const styles = useThemedStyles(makeStyles);
   return <Text style={styles.h2}>{children}</Text>;
 }
-export function Soft({ children, style }: { children: React.ReactNode; style?: object }) {
+export function Soft({ children, style, testID }: { children: React.ReactNode; style?: object; testID?: string }) {
   const styles = useThemedStyles(makeStyles);
-  return <Text style={[styles.soft, style]}>{children}</Text>;
+  return <Text testID={testID} style={[styles.soft, style]}>{children}</Text>;
 }
 
 export type BadgeTone = 'sage' | 'coral' | 'sand' | 'solid' | 'accent' | 'honey';
