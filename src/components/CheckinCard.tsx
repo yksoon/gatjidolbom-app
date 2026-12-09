@@ -34,14 +34,14 @@ export function CheckinCard({ item, isNext, onCheck }: { item: ScheduleItem; isN
             <Pressable
               testID={`checkin-${item.id}`}
               accessibilityRole="button"
-              accessibilityLabel={`${item.title} 체크인`}
+              accessibilityLabel={`${item.title} 완료`}
               onPressIn={() => press(0.95)}
               onPressOut={() => press(1)}
               onPress={() => { Keyboard.dismiss(); onCheck(note); setNote(''); setOpen(false); }}
               style={styles.checkBtn}
             >
               <Ionicons name="checkmark" size={20} color={colors.onPrimary} />
-              <Text style={styles.checkText}>체크인</Text>
+              <Text style={styles.checkText}>완료</Text>
             </Pressable>
           </Animated.View>
         </View>

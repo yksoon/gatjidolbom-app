@@ -45,7 +45,7 @@ describe('데이터 레이어', () => {
   });
   it('원탭 체크인이 로그를 만들고 applied_weight 스냅샷과 영속화가 된다', async () => {
     const key = dateKey(new Date());
-    const item = itemsForDate(useApp.getState().schedule!, key).find((i) => i.id === 's-ped')!; // 오늘 단발
+    const item = itemsForDate(useApp.getState().schedule!, key).find((i) => i.id === 's-ped')!; // 오늘만(one_off)
     const beforeLogs = useApp.getState().logs!;
     const before = beforeLogs.length;
     const beforeIds = new Set(beforeLogs.map((l) => l.id));
@@ -84,7 +84,7 @@ describe('데이터 레이어', () => {
   });
 });
 
-/** 시각과 무관하게 오늘 반드시 미완료인 일정(23:59 단발)을 하나 추가한다. */
+/** 시각과 무관하게 오늘 반드시 미완료인 일정(23:59 one_off)을 하나 추가한다. */
 async function addPendingToday(time = '23:59', category: 'medicine' | 'feeding' = 'medicine') {
   await act(async () => {
     await useApp.getState().addSchedule({ title: '테스트 일정', category, schedule_type: 'one_off', scheduled_time: time, scheduled_date: dateKey(new Date()), recurrence_days: null });
@@ -161,6 +161,13 @@ describe('오늘 탭 새 UX', () => {
     const done = useApp.getState().logs!.find((l) => l.schedule_item_id === id)!;
     expect(await screen.findByTestId(`log-${done.id}`)).toBeTruthy();
     await act(async () => { await fireEvent.press(screen.getByTestId(`undo-${done.id}`)); });
+    // 확인 전에는 되돌려지지 않는다. 취소하면 그대로, 확인해야 미완료로 돌아간다.
+    expect(screen.getByTestId('confirm-dialog')).toBeTruthy();
+    expect(useApp.getState().logs!.some((l) => l.id === done.id)).toBe(true);
+    await act(async () => { await fireEvent.press(screen.getByTestId('confirm-cancel')); });
+    expect(useApp.getState().logs!.some((l) => l.id === done.id)).toBe(true);
+    await act(async () => { await fireEvent.press(screen.getByTestId(`undo-${done.id}`)); });
+    await act(async () => { await fireEvent.press(screen.getByTestId('confirm-ok')); });
     await waitFor(() => expect(screen.getByTestId(`checkin-${id}`)).toBeTruthy());
   });
   it('빠른 기록 2탭: schedule_item_id null, time_slot·가중치 자동', async () => {

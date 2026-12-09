@@ -51,7 +51,7 @@ describe('시각 매칭 (Asia/Seoul)', () => {
     expect(matchOccurrence(item, at(23, 55, '2026-12-06'), 10)).toBe('2026-12-07');
     expect(matchOccurrence(item, at(23, 55, '2026-12-07'), 10)).toBeNull(); // 화요일 00:05 는 대상 아님
   });
-  it('단발 일정: 날짜가 같을 때만', () => {
+  it('one_off 일정: 날짜가 같을 때만', () => {
     const one = rec({ schedule_type: 'one_off', scheduled_date: '2026-12-07', recurrence_days: null });
     expect(matchOccurrence(one, at(19, 30), 0)).toBe('2026-12-07');
     expect(matchOccurrence(one, at(19, 30, '2026-12-14'), 0)).toBeNull();

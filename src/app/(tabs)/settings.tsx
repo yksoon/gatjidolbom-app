@@ -7,6 +7,7 @@ import { formatInviteCode } from '@/lib/inviteCode';
 import { useAuth } from '@/store/useAuth';
 import { ProviderIcon } from '@/components/ProviderIcon';
 import { accountLabel, displayEmail } from '@/auth/account';
+import { BabyInfoCard } from '@/components/BabyInfoCard';
 import { ThemeCard } from '@/components/ThemeCard';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
 import { DEV_TOOLS_ENABLED, PAID_UPSELL_VISIBLE } from '@/config/features';
@@ -134,6 +135,8 @@ export default function SettingsScreen() {
         {plan.tier === 'free' && PAID_UPSELL_VISIBLE ? <Soft>돌봄 도우미(조부모·베이비시터) 추가는 프리미엄에서 제공돼요.</Soft> : null}
         {msg ? <Soft>{msg}</Soft> : null}
       </Card>
+
+      <BabyInfoCard />
 
       {PAID_UPSELL_VISIBLE || plan.tier === 'paid' ? <PremiumCard /> : null}
 

@@ -29,6 +29,7 @@ await db.exec(sql('0006_keepalive_ping.sql'));
 await db.exec(sql('0007_push_notifications.sql'));
 await db.exec(sql('0008_lock_plan_columns.sql'));
 await db.exec(sql('0009_iap_transactions.sql'));
+await db.exec(sql('0010_care_space_baby.sql'));
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -108,6 +109,13 @@ await fails(A, `update public.care_spaces set plan_tier = 'paid'`, /permission d
 await fails(A, `update public.care_spaces set ads_removed = true`, /permission denied/);
 await fails(A, `update public.care_spaces set archive_retention_days = 9999`, /permission denied/);
 await as(A, `update public.care_spaces set name = '우리집'`);
+// 0010: 아기 정보는 구성원이 수정 가능, 범위 검사, plan 컬럼은 여전히 거부
+await as(A, `update public.care_spaces set baby_name = '하린', baby_birth_date = current_date - 10`);
+await as(A, `update public.care_spaces set baby_birth_date = current_date + 30`);
+await fails(A, `update public.care_spaces set baby_birth_date = date '1999-12-31'`, /check constraint/);
+await fails(A, `update public.care_spaces set baby_birth_date = current_date + 400`, /check constraint/);
+await fails(A, `update public.care_spaces set baby_name = repeat('가', 21)`, /check constraint/);
+await fails(A, `update public.care_spaces set baby_name = '하린', plan_tier = 'paid'`, /permission denied/);
 assert.equal((await db.query(`select name, plan_tier from public.care_spaces where id = '${created.id}'`)).rows[0].plan_tier, 'free');
 await db.exec(`set role anon`);
 await assert.rejects(() => db.query(`update public.care_spaces set name = 'x'`), /permission denied/);

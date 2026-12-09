@@ -96,6 +96,10 @@ export class SupabaseRepository implements Repository {
     const sid = await this.space();
     fail((await this.client.from('care_spaces').update({ name }).eq('id', sid)).error);
   }
+  async updateBaby(p: { name: string | null; birthDate: string | null }) {
+    const sid = await this.space();
+    fail((await this.client.from('care_spaces').update({ baby_name: p.name, baby_birth_date: p.birthDate }).eq('id', sid)).error);
+  }
   async updateMemberName(userId: string, name: string) {
     const sid = await this.space();
     fail((await this.client.from('space_members').update({ display_name: name }).eq('space_id', sid).eq('user_id', userId)).error);

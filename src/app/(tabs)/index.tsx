@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { H2, Screen, Soft } from '@/components/ui';
 import { CheckinCard } from '@/components/CheckinCard';
 import { memberColors } from '@/components/Bars';
+import { BabyDaysLine } from '@/components/BabyDaysLine';
 import { DoneCard } from '@/components/DoneCard';
 import { PushPromptCard } from '@/components/PushPromptCard';
 import { QuickLogSheet } from '@/components/QuickLogSheet';
@@ -81,6 +82,8 @@ export default function TodayScreen() {
           })}
         </View>
       </View>
+
+      <BabyDaysLine space={space} todayKey={key} />
 
       {error ? <Soft style={{ color: colors.coralDark }}>{error}</Soft> : null}
 

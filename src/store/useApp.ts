@@ -21,6 +21,7 @@ interface AppState extends Partial<Snapshot> {
   updateSchedule(id: string, patch: SchedulePatch): Promise<void>;
   deleteSchedule(id: string): Promise<void>;
   updateSpaceName(name: string): Promise<void>;
+  updateBaby(p: { name: string | null; birthDate: string | null }): Promise<void>;
   updateMemberName(userId: string, name: string): Promise<void>;
   adjustCoreWeight(id: CoreWeightId, delta: number): Promise<void>;
   toggleReaction(logId: string, reaction: Reaction): Promise<void>;
@@ -95,6 +96,7 @@ export const useApp = create<AppState>((set, get) => {
       }),
     updateSchedule: (id, patch) => guard(async () => { await repo().updateSchedule(id, patch); await refresh(); }),
     deleteSchedule: (id) => guard(async () => { await repo().deleteSchedule(id); await refresh(); }),
+    updateBaby: (p) => guard(async () => { await repo().updateBaby(p); await refresh(); }),
     updateSpaceName: (name) => guard(async () => { await repo().updateSpaceName(name.trim()); await refresh(); }),
     updateMemberName: (userId, name) => guard(async () => { await repo().updateMemberName(userId, name.trim()); await refresh(); }),
     adjustCoreWeight: (id, delta) =>

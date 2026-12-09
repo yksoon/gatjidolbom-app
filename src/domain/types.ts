@@ -15,6 +15,9 @@ export interface CareSpace {
   subscription_expires_at: string | null;
   /** 배우자 합류용 초대 코드 8자 (서버 발급). 데모 데이터에는 없을 수 있다. */
   invite_code?: string | null;
+  /** 아기 이름(선택, 20자) · 생년월일/출산 예정일 'YYYY-MM-DD'. 공간 구성원끼리만 공유. */
+  baby_name?: string | null;
+  baby_birth_date?: string | null;
   created_at: string;
 }
 

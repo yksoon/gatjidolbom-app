@@ -188,6 +188,7 @@ describe('Realtime 이벤트 반영 (순수 함수)', () => {
     const space = { id: 's', name: '옛', plan_tier: 'free', ads_removed: false, archive_retention_days: 30, subscription_expires_at: null, created_at: '' } as const;
     expect(applyRealtimeEvent({ space }, ev('care_spaces', 'UPDATE', { ...space, name: '새' })).space?.name).toBe('새');
     expect(applyRealtimeEvent({ space }, ev('care_spaces', 'UPDATE', { ...space, id: 'other', name: 'x' }))).toEqual({});
+    expect(applyRealtimeEvent({ space }, ev('care_spaces', 'UPDATE', { ...space, baby_name: '하린', baby_birth_date: '2026-01-01' })).space).toMatchObject({ baby_name: '하린', baby_birth_date: '2026-01-01' });
     expect(applyRealtimeEvent({}, ev('unknown', 'INSERT', { id: '1' }))).toEqual({});
   });
   it('재연결 백오프는 1s 부터 2배, 최대 30s', () => {

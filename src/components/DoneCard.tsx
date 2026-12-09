@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Badge, IconButton } from './ui';
+import { Badge } from './ui';
+import { ConfirmDialog } from './ConfirmDialog';
 import { timeLabel } from '@/domain/kst';
 import { REACTIONS, REACTION_EMOJI, REACTION_LABEL, type CheckinLog, type Reaction, type SpaceMember } from '@/domain/types';
-import { radius, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 /** 완료한 돌봄 카드: '엄마 · 07:39 완료' + 공감 리액션 미니 칩 + 되돌리기. */
 export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }: {
@@ -15,6 +16,14 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
   const styles = useThemedStyles(makeStyles);
   const who = members.find((m) => m.user_id === log.actor_user_id)?.display_name ?? '가족';
   const mine = log.actor_user_id === currentUserId;
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const confirmUndo = () => {
+    if (busy) return;
+    setBusy(true);
+    setConfirming(false);
+    try { onUndo(log.id); } finally { setBusy(false); }
+  };
   return (
     <View style={styles.card} testID={`log-${log.id}`}>
       <View style={styles.row}>
@@ -24,7 +33,11 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
           <Text style={styles.sub}>{who} · {timeLabel(new Date(log.checked_at))} 완료{log.note && log.schedule_item_id ? ` · “${log.note}”` : ''}</Text>
         </View>
         {log.applied_weight > 1 ? <Badge tone="coral" label={`×${log.applied_weight.toFixed(1)}`} /> : null}
-        {mine ? <IconButton testID={`undo-${log.id}`} name="arrow-undo-outline" label="체크인 되돌리기" onPress={() => onUndo(log.id)} size={20} /> : null}
+        {mine ? (
+          <Pressable testID={`undo-${log.id}`} accessibilityRole="button" accessibilityLabel="미완료로 되돌리기" onPress={() => setConfirming(true)} style={styles.undoBtn}>
+            <Text style={styles.undoText}>미완료</Text>
+          </Pressable>
+        ) : null}
       </View>
       {mine ? (
         log.reaction ? <Text style={styles.sub}>{REACTION_EMOJI[log.reaction]} 상대가 “{REACTION_LABEL[log.reaction]}”라고 마음을 전했어요</Text> : null
@@ -45,6 +58,15 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
           ))}
         </View>
       )}
+      <ConfirmDialog
+        visible={confirming}
+        title={`'${title}'을(를) 미완료로 되돌릴까요?`}
+        message="완료 기록과 받은 마음이 함께 지워져요."
+        confirmLabel="미완료로 되돌리기"
+        tone="destructive"
+        onConfirm={confirmUndo}
+        onCancel={() => setConfirming(false)}
+      />
     </View>
   );
 }
@@ -52,6 +74,8 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo }
 const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   card: { backgroundColor: colors.sageSoft, borderWidth: 1, borderColor: colors.sageLine, borderRadius: radius.md, padding: 12, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  undoBtn: { minHeight: touch.min, minWidth: touch.min, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  undoText: { fontSize: 13, fontWeight: '700', color: colors.text },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
   sub: { fontSize: 12, color: colors.textSoft },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingLeft: 34 },

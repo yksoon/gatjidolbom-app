@@ -95,6 +95,12 @@ export class LocalMockRepository implements Repository {
     s.space.name = name;
     await this.persist();
   }
+  async updateBaby(p: { name: string | null; birthDate: string | null }) {
+    const s = await this.ensure();
+    s.space.baby_name = p.name;
+    s.space.baby_birth_date = p.birthDate;
+    await this.persist();
+  }
   async updateMemberName(userId: string, name: string) {
     const s = await this.ensure();
     const m = s.members.find((x) => x.user_id === userId);

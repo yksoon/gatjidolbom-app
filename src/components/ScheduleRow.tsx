@@ -4,7 +4,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { Badge, Card } from './ui';
 import { formatRecurrence } from '@/domain/recurrence';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem } from '@/domain/types';
+import { dateKey } from '@/domain/kst';
 import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+
+/** 날짜가 오늘이면 '오늘만', 아니면 'MM/DD만'. */
+function oneOffLabel(date: string | null): string {
+  if (!date || date === dateKey(new Date())) return '오늘만';
+  return `${date.slice(5).replace('-', '/')}만`;
+}
 
 /**
  * 캘린더 일정 카드. 본문(시간·제목·칩) 전체가 수정 진입 버튼이고, 토글은 형제 요소라 서로 탭이 겹치지 않는다.
@@ -30,7 +37,7 @@ export function ScheduleRow({ item: it, onEdit, onToggle }: { item: ScheduleItem
               <Badge tone="honey" label={`${CATEGORY_EMOJI[it.category]} ${CATEGORY_LABEL[it.category]}`} />
               {it.schedule_type === 'recurring'
                 ? <Badge tone="sage" icon="repeat" label={formatRecurrence(it.recurrence_days)} />
-                : <Badge tone="coral" icon="flag" label={`단발 · ${(it.scheduled_date ?? '').slice(5).replace('-', '/')}`} />}
+                : <Badge tone="coral" icon="flag" label={oneOffLabel(it.scheduled_date)} />}
             </View>
           </View>
           <Ionicons name="create-outline" size={18} color={colors.warmGray} />

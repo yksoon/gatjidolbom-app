@@ -97,7 +97,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
           <Soft>유형</Soft>
           <View style={styles.wrap}>
             <Chip label="반복" selected={type === 'recurring'} onPress={() => setType('recurring')} testID="type-recurring" />
-            <Chip label="단발" selected={type === 'one_off'} onPress={() => setType('one_off')} testID="type-one_off" />
+            <Chip label="오늘만" selected={type === 'one_off'} onPress={() => setType('one_off')} testID="type-one_off" />
           </View>
         </>
       ) : null}
