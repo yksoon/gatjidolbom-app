@@ -1,21 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
 import { ScheduleSheet } from '@/components/ScheduleSheet';
 import { ScheduleRow } from '@/components/ScheduleRow';
-import { addDaysKey, dateKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
+import { addDaysKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
 import { itemsForDate } from '@/domain/schedule';
 import type { ScheduleItem } from '@/domain/types';
 import { useApp } from '@/store/useApp';
+import { useToday } from '@/store/useToday';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 export default function CalendarScreen() {
-  const { schedule = [], addSchedule, setScheduleActive, updateSchedule, deleteSchedule } = useApp();
+  const { schedule = [], addSchedule, setScheduleActive, updateSchedule, deleteSchedule, pullRefresh, refreshing } = useApp();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const todayKey = dateKey(new Date());
+  const todayKey = useToday((s) => s.todayKey);
   const [selected, setSelected] = useState(todayKey);
+  const prevToday = useRef(todayKey);
+  useEffect(() => {
+    // 자정이 지나면, 사용자가 다른 날을 고르지 않은 경우에만 새 오늘로 옮긴다.
+    const prev = prevToday.current;
+    prevToday.current = todayKey;
+    if (prev !== todayKey) setSelected((s) => (s === prev ? todayKey : s));
+  }, [todayKey]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ScheduleItem | null>(null);
 
@@ -24,7 +32,7 @@ export default function CalendarScreen() {
   const items = itemsForDate(schedule, selected, true);
 
   return (
-    <Screen banner>
+    <Screen banner onRefresh={pullRefresh} refreshing={refreshing}>
       <View style={styles.rowBetween}>
         <H1>우리 가족 캘린더</H1>
         {selected !== todayKey ? (

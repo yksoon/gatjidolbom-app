@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BannerAdSlot } from '@/components/BannerAdSlot';
@@ -16,8 +16,9 @@ export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const screenAvoidProps = { enabled: Platform.OS === 'android', behavior: 'padding' as const };
 
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
-export function Screen({ children, header, scroll = true, banner = false }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean }) {
+export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean }) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   return (
     <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} {...screenAvoidProps}>
@@ -28,6 +29,7 @@ export function Screen({ children, header, scroll = true, banner = false }: { ch
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.card} /> : undefined}
         >
           {children}
         </ScrollView>

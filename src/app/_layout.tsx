@@ -4,12 +4,15 @@ import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BootSplash } from '@/components/BootSplash';
+import { attachAutoRefresh } from '@/lib/autoRefresh';
 import { attachRealtimeLifecycle } from '@/lib/realtimeLifecycle';
+import { dateKey } from '@/domain/kst';
 import { resolveRoute } from '@/lib/routeGuard';
 import { configureNotifications } from '@/native/push';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
+import { useToday } from '@/store/useToday';
 import { useTheme, useThemeStore } from '@/theme';
 
 /** 세션/데모/공간 유무에 따른 리다이렉트. */
@@ -40,6 +43,22 @@ function useRealtimeSync() {
       start: () => useApp.getState().startRealtime(),
       stop: () => useApp.getState().stopRealtime(),
       refresh: () => useApp.getState().resync(),
+    });
+  }, [live]);
+}
+
+/** 날짜 변경·포그라운드 복귀·5분 주기 자동 새로고침 (LocalMock 포함, 요청 없음). 조건이 꺼지면 해제. */
+function useAutoRefresh() {
+  const status = useAuth((s) => s.status);
+  const hasSpace = useAuth((s) => s.hasSpace);
+  const ready = useApp((s) => s.ready);
+  const live = status === 'authed' && hasSpace === true && ready;
+  useEffect(() => {
+    if (!live) return;
+    useToday.getState().setTodayKey(dateKey(new Date()));
+    return attachAutoRefresh({
+      refresh: () => useApp.getState().resync(),
+      onDayChange: (k) => useToday.getState().setTodayKey(k),
     });
   }, [live]);
 }
@@ -89,6 +108,7 @@ export default function RootLayout() {
   }, [hydrateTheme]);
   useRouteGuard();
   useRealtimeSync();
+  useAutoRefresh();
   usePushSync();
   useSessionRevalidate();
   return (

@@ -9,10 +9,10 @@ import { DoneCard } from '@/components/DoneCard';
 import { PushPromptCard } from '@/components/PushPromptCard';
 import { QuickLogSheet } from '@/components/QuickLogSheet';
 import { completionRate } from '@/domain/schedule';
-import { dateKey } from '@/domain/kst';
 import { splitToday } from '@/domain/today';
 import { CATEGORY_LABEL } from '@/domain/types';
 import { useApp } from '@/store/useApp';
+import { useToday } from '@/store/useToday';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 const PREVIEW_COUNT = 2;
@@ -30,8 +30,8 @@ function smooth() {
 export default function TodayScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { ready, space, members = [], schedule = [], logs = [], currentUserId, checkIn, toggleReaction, switchUser, undoCheckin, quickLog, error } = useApp();
-  const key = dateKey(new Date());
+  const { ready, space, members = [], schedule = [], logs = [], currentUserId, checkIn, toggleReaction, switchUser, undoCheckin, quickLog, error, pullRefresh, refreshing } = useApp();
+  const key = useToday((s) => s.todayKey);
   const view = useMemo(() => splitToday(schedule, logs, key), [schedule, logs, key]);
   const rate = completionRate(schedule, logs, key);
   const [expanded, setExpanded] = useState(false);
@@ -44,7 +44,7 @@ export default function TodayScreen() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  if (!ready || !space) return <Screen><Soft>우리 가족 공간을 불러오고 있어요…</Soft></Screen>;
+  if (!ready || !space) return <Screen onRefresh={pullRefresh} refreshing={refreshing}><Soft>우리 가족 공간을 불러오고 있어요…</Soft></Screen>;
 
   const shown = expanded ? view.doneLogs : view.doneLogs.slice(0, PREVIEW_COUNT);
   const hidden = view.doneLogs.length - shown.length;
@@ -60,7 +60,7 @@ export default function TodayScreen() {
   };
 
   return (
-    <Screen banner>
+    <Screen banner onRefresh={pullRefresh} refreshing={refreshing}>
       <PushPromptCard />
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 6 }}>

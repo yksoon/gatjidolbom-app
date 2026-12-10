@@ -1,4 +1,6 @@
 import React from 'react';
+import { Text } from 'react-native';
+import { Screen } from '@/components/ui';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { LocalMockRepository, type KeyValueStore } from '@/data/localMock';
 import { useApp } from '@/store/useApp';
@@ -7,6 +9,7 @@ import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { dateKey } from '@/domain/kst';
 import { itemsForDate } from '@/domain/schedule';
 import TodayScreen from '@/app/(tabs)/index';
+import CalendarTab from '@/app/(tabs)/calendar';
 import ContributionScreen from '@/app/(tabs)/contribution';
 import SettingsScreen from '@/app/(tabs)/settings';
 
@@ -230,5 +233,46 @@ describe('일정 수정·삭제', () => {
     await boot();
     expect(useApp.getState().schedule!.find((i) => i.id === id)).toBeUndefined();
     expect(useApp.getState().logs!.some((l) => l.note === null && l.category === 'medicine')).toBe(true);
+  });
+});
+
+describe('resync single-flight · pullRefresh', () => {
+  it('동시 resync 는 같은 Promise 를 재사용한다', async () => {
+    const a = useApp.getState().resync();
+    const b = useApp.getState().resync();
+    expect(a).toBe(b);
+    await act(async () => { await a; });
+  });
+  it('pullRefresh 는 refreshing 을 켰다 끄고, silent resync 는 건드리지 않는다', async () => {
+    const p = useApp.getState().pullRefresh();
+    expect(useApp.getState().refreshing).toBe(true);
+    await act(async () => { await p; });
+    expect(useApp.getState().refreshing).toBe(false);
+    const r = useApp.getState().resync();
+    expect(useApp.getState().refreshing).toBe(false);
+    await act(async () => { await r; });
+  });
+});
+
+describe('Screen onRefresh', () => {
+  it('onRefresh 가 있을 때만 ScrollView 에 refreshControl 이 붙는다', async () => {
+    type N = { props?: Record<string, unknown>; children?: unknown[] | null } | string;
+    const walk = (n: N | N[] | null): boolean => (Array.isArray(n) ? n.some(walk) : !n || typeof n === 'string' ? false : !!n.props?.refreshControl || (n.children ?? []).some((c) => walk(c as N)));
+    const has = () => walk(screen.toJSON() as N | N[] | null);
+    const a = await render(<Screen onRefresh={jest.fn(async () => {})}><Text>x</Text></Screen>);
+    expect(has()).toBe(true);
+    await a.unmount();
+    await render(<Screen><Text>y</Text></Screen>);
+    expect(has()).toBe(false);
+  });
+  it('오늘·캘린더·돌봄 흐름 탭은 당겨서 새로고침이 연결되고 설정 탭은 아니다', async () => {
+    type N = { props?: Record<string, unknown>; children?: unknown[] | null } | string;
+    const walk = (n: N | N[] | null): boolean => (Array.isArray(n) ? n.some(walk) : !n || typeof n === 'string' ? false : !!n.props?.refreshControl || (n.children ?? []).some((c) => walk(c as N)));
+    const has = (tree: unknown) => walk(tree as N | N[] | null);
+    for (const [Tab, expected] of [[TodayScreen, true], [CalendarTab, true], [ContributionScreen, true], [SettingsScreen, false]] as const) {
+      const r = await render(<Tab />);
+      expect([Tab.name, has(r.toJSON())]).toEqual([Tab.name, expected]);
+      await r.unmount();
+    }
   });
 });

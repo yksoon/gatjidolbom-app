@@ -14,6 +14,7 @@ import { monthlySummaries, weeklyTrend } from '@/domain/report';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, REACTIONS, REACTION_EMOJI, REACTION_LABEL, SLOT_LABEL, type Reaction } from '@/domain/types';
 import { usePlan } from '@/store/selectors';
 import { useApp } from '@/store/useApp';
+import { useToday } from '@/store/useToday';
 import { archivedLogs, FREE_HISTORY_DAYS, visibleLogs } from '@/utils/plan';
 import { radius, useThemedStyles, type Theme } from '@/theme';
 
@@ -22,12 +23,13 @@ type Locked = null | '30일 이전 장기 기록' | '심층 추세' | '월간 �
 
 export default function ContributionScreen() {
   const styles = useThemedStyles(makeStyles);
-  const { ready, members = [], weights = [], logs = [] } = useApp();
+  const { ready, members = [], weights = [], logs = [], pullRefresh, refreshing } = useApp();
+  const todayKey = useToday((s) => s.todayKey);
   const plan = usePlan();
   const [period, setPeriod] = useState<Period>('recent');
   const [locked, setLocked] = useState<Locked>(null);
   const [panel, setPanel] = useState<null | 'trend' | 'report'>(null);
-  const now = useMemo(() => new Date(), []);
+  const now = useMemo(() => new Date(), [todayKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const recent = useMemo(() => visibleLogs(logs, { ...plan, historyDays: FREE_HISTORY_DAYS }, now), [logs, plan, now]);
   const archive = useMemo(() => (plan.archiveEnabled ? archivedLogs(logs, now) : []), [logs, plan, now]);
@@ -53,10 +55,10 @@ export default function ContributionScreen() {
   // 결제가 없는 출시 빌드: 무료 플랜에는 유료 잠금 UI 를 보이지 않는다.
   const showPaidUi = plan.archiveEnabled || PAID_UPSELL_VISIBLE;
 
-  if (!ready) return <Screen><Soft>돌봄 흐름을 살펴보는 중이에요…</Soft></Screen>;
+  if (!ready) return <Screen onRefresh={pullRefresh} refreshing={refreshing}><Soft>돌봄 흐름을 살펴보는 중이에요…</Soft></Screen>;
 
   return (
-    <Screen banner>
+    <Screen banner onRefresh={pullRefresh} refreshing={refreshing}>
       <H1>우리의 돌봄 흐름</H1>
       <View style={styles.hero} testID="contribution-banner">
         <Text style={styles.heroCopy}>{BANNER_COPY}</Text>

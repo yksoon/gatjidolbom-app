@@ -12,6 +12,8 @@ import type { Category, PlanTier, Reaction, Role, WeightSlot } from '@/domain/ty
 interface AppState extends Partial<Snapshot> {
   ready: boolean;
   error: string | null;
+  /** 당겨서 새로고침 중에만 true (자동 새로고침은 silent) */
+  refreshing: boolean;
   repoKind: 'supabase' | 'local-mock';
   init(): Promise<void>;
   switchUser(userId: string): Promise<void>;
@@ -38,6 +40,8 @@ interface AppState extends Partial<Snapshot> {
   stopRealtime(): void;
   /** 앱이 다시 활성화되거나 재연결됐을 때 전체 재로드 */
   resync(): Promise<void>;
+  /** 당겨서 새로고침: resync 와 같은 Promise 를 쓰며 refreshing 스피너만 켠다 */
+  pullRefresh(): Promise<void>;
 }
 
 export const useApp = create<AppState>((set, get) => {
@@ -55,10 +59,16 @@ export const useApp = create<AppState>((set, get) => {
       set({ error: e instanceof Error ? e.message : String(e) });
     }
   };
+  let resyncing: Promise<void> | null = null;
+  const resync = () => {
+    if (!resyncing) resyncing = guard(refresh).finally(() => { resyncing = null; });
+    return resyncing;
+  };
   let unsubscribe: (() => void) | null = null;
   let subscribing = 0;
   return {
     ready: false,
+    refreshing: false,
     error: null,
     repoKind: 'local-mock',
     init: async () => {
@@ -136,13 +146,21 @@ export const useApp = create<AppState>((set, get) => {
     },
     reset: () => {
       get().stopRealtime();
-      set({ ready: false, error: null, space: undefined, members: undefined, weights: undefined, schedule: undefined, logs: undefined, currentUserId: undefined });
+      set({ ready: false, error: null, refreshing: false, space: undefined, members: undefined, weights: undefined, schedule: undefined, logs: undefined, currentUserId: undefined });
     },
     applyRealtime: (e) => {
       const patch = applyRealtimeEvent(get(), e);
       if (Object.keys(patch).length) set(patch);
     },
-    resync: () => guard(refresh),
+    resync,
+    pullRefresh: async () => {
+      set({ refreshing: true });
+      try {
+        await resync();
+      } finally {
+        set({ refreshing: false });
+      }
+    },
     startRealtime: async () => {
       get().stopRealtime();
       const r = repo();
