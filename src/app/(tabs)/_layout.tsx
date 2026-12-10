@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -26,6 +27,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   // 모바일 Safari 하단 주소창/홈 인디케이터 위에서도 답답하지 않도록 여유 패딩
   const bottom = Math.max(insets.bottom, 10);
+  const { split } = useLayoutMode();
   return (
     <Tabs
       screenOptions={{
@@ -40,6 +42,7 @@ export default function TabsLayout() {
           paddingBottom: bottom,
         },
         tabBarItemStyle: { minHeight: 48 },
+        tabBarLabelPosition: split ? 'beside-icon' : 'below-icon',
         tabBarLabelStyle: { fontWeight: '700', fontSize: 11, marginTop: 2 },
       }}
     >

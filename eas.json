@@ -24,6 +24,9 @@
       "autoIncrement": true,
       "environment": "production",
       "credentialsSource": "local",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.1"
+      },
       "android": {
         "credentialsSource": "remote",
         "gradleCommand": ":app:bundleRelease -x lintVitalRelease"

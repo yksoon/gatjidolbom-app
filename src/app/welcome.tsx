@@ -51,11 +51,11 @@ export default function WelcomeScreen() {
         {WELCOME_SLIDES.map((s) => {
           const Art = ART[s.key];
           return (
-            <View key={s.key} style={[styles.page, { width }]} testID={`welcome-slide-${s.key}`}>
+            <ScrollView key={s.key} style={{ width }} contentContainerStyle={styles.page} testID={`welcome-slide-${s.key}`}>
               <Art />
               <Text style={styles.title}>{s.title}</Text>
               <Text style={styles.body}>{s.body}</Text>
-            </View>
+            </ScrollView>
           );
         })}
       </ScrollView>
@@ -76,7 +76,7 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   top: { height: touch.comfy, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 12 },
   skip: { minHeight: touch.min, minWidth: touch.min, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   skipText: { fontSize: 15, fontWeight: '700', color: colors.textSoft },
-  page: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, gap: 14 },
+  page: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, gap: 14 },
   title: { fontSize: 24, fontWeight: '900', color: colors.text, textAlign: 'center', marginTop: 12 },
   body: { fontSize: 16, lineHeight: 24, color: colors.textSoft, textAlign: 'center', maxWidth: 340 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 14 },

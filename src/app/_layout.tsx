@@ -11,6 +11,7 @@ import { setAppBadge } from '@/native/badge';
 import { attachRealtimeLifecycle } from '@/lib/realtimeLifecycle';
 import { dateKey } from '@/domain/kst';
 import { resolveRoute } from '@/lib/routeGuard';
+import { useOrientationPolicy } from '@/hooks/useOrientationPolicy';
 import { logAppDiagnostics } from '@/lib/diagnostics';
 import { configureNotifications } from '@/native/push';
 import { useApp } from '@/store/useApp';
@@ -138,6 +139,7 @@ export default function RootLayout() {
   useRouteGuard();
   useRealtimeSync();
   useAutoRefresh();
+  useOrientationPolicy();
   usePushSync();
   useAppBadge();
   useEffect(() => {

@@ -60,7 +60,7 @@ export default function TodayScreen() {
   };
 
   return (
-    <Screen banner onRefresh={pullRefresh} refreshing={refreshing}>
+    <Screen banner onRefresh={pullRefresh} refreshing={refreshing} aside={<>
       <PushPromptCard />
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 6 }}>
@@ -87,6 +87,7 @@ export default function TodayScreen() {
 
       {error ? <Soft style={{ color: colors.coralDark }}>{error}</Soft> : null}
 
+    </>}>
       <View style={styles.sectionHead}>
         <H2>지금 챙길 돌봄{view.pending.length ? ` (${view.pending.length})` : ''}</H2>
         <Pressable testID="quick-log-open" accessibilityRole="button" onPress={() => setSheet(true)} style={styles.quickBtn}>

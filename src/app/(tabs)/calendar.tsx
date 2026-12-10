@@ -32,7 +32,7 @@ export default function CalendarScreen() {
   const items = itemsForDate(schedule, selected, true);
 
   return (
-    <Screen banner onRefresh={pullRefresh} refreshing={refreshing}>
+    <Screen banner onRefresh={pullRefresh} refreshing={refreshing} aside={<>
       <View style={styles.rowBetween}>
         <H1>우리 가족 캘린더</H1>
         {selected !== todayKey ? (
@@ -61,6 +61,7 @@ export default function CalendarScreen() {
           })}
         </View>
       </Card>
+    </>}>
       <View style={styles.rowBetween}>
         <H2>{selected.slice(5).replace('-', '월 ')}일 일정</H2>
         <Button label="새 일정" icon="add" onPress={() => { setEditing(null); setOpen(true); }} testID="add-schedule" />

@@ -2,8 +2,8 @@
   "expo": {
     "name": "같이돌봄",
     "slug": "gatjidolbom",
-    "version": "1.0.2",
-    "orientation": "portrait",
+    "version": "1.0.3",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "gatjidolbom",
     "userInterfaceStyle": "automatic",
@@ -42,6 +42,7 @@
     },
     "plugins": [
       "expo-router",
+      ["expo-screen-orientation", { "initialOrientation": "PORTRAIT_UP" }],
       "expo-apple-authentication",
       [
         "expo-splash-screen",

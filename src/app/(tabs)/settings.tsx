@@ -116,7 +116,7 @@ export default function SettingsScreen() {
   const open = (url: string) => void Linking.openURL(url);
 
   return (
-    <Screen banner>
+    <Screen banner aside={<>
       <H1>설정</H1>
       <Card>
         <H2>우리 가족</H2>
@@ -140,6 +140,7 @@ export default function SettingsScreen() {
 
       <BabyInfoCard />
 
+    </>}>
       {PAID_UPSELL_VISIBLE || plan.tier === 'paid' ? <PremiumCard /> : null}
 
       <ThemeCard />

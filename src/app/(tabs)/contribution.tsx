@@ -58,7 +58,7 @@ export default function ContributionScreen() {
   if (!ready) return <Screen onRefresh={pullRefresh} refreshing={refreshing}><Soft>돌봄 흐름을 살펴보는 중이에요…</Soft></Screen>;
 
   return (
-    <Screen banner onRefresh={pullRefresh} refreshing={refreshing}>
+    <Screen banner onRefresh={pullRefresh} refreshing={refreshing} aside={<>
       <H1>우리의 돌봄 흐름</H1>
       <View style={styles.hero} testID="contribution-banner">
         <Text style={styles.heroCopy}>{BANNER_COPY}</Text>
@@ -74,6 +74,7 @@ export default function ContributionScreen() {
         {showPaidUi ? <Chip icon={plan.archiveEnabled ? undefined : 'lock-closed'} label="30일 이전 장기 기록" selected={period === 'archive' && plan.archiveEnabled} onPress={() => gate('30일 이전 장기 기록', () => setPeriod('archive'))} testID="period-archive" /> : null}
       </View>
 
+    </>}>
       <H2>시간대별 분담</H2>
       <View style={styles.grid}>
         {c.bySlot.map((b) => (

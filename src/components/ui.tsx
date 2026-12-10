@@ -5,7 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
-import { CONTENT_MAX_WIDTH } from '@/theme/layout';
+import { CONTENT_MAX_WIDTH, SPLIT_GAP, SPLIT_MAX_WIDTH } from '@/theme/layout';
+import { useLayoutMode } from '@/hooks/useLayoutMode';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -18,25 +19,34 @@ export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const screenAvoidProps = { enabled: Platform.OS === 'android', behavior: 'padding' as const };
 
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
-export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean }) {
+export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing, aside }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean; aside?: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const { split } = useLayoutMode();
+  const scrollProps = {
+    keyboardShouldPersistTaps: 'handled' as const,
+    keyboardDismissMode: Platform.OS === 'ios' ? ('interactive' as const) : ('on-drag' as const),
+    automaticallyAdjustKeyboardInsets: Platform.OS === 'ios',
+    refreshControl: onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={() => { refreshHaptic(); return onRefresh(); }} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.card} /> : undefined,
+  };
+  const useSplit = split && scroll && aside != null;
   return (
     <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} {...screenAvoidProps}>
       {header}
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={[styles.content, banner && styles.contentWithBanner]}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
-          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={() => { refreshHaptic(); return onRefresh(); }} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.card} /> : undefined}
-        >
+      {useSplit ? (
+        // 분할: 1:1 두 열(힌지가 거터에 떨어짐), 각 열 독립 스크롤. 배너는 두 열 아래 한 곳.
+        <View style={styles.splitRow}>
+          <ScrollView testID="split-left" style={styles.splitCol} contentContainerStyle={[styles.splitContent, banner && styles.contentWithBanner]} {...scrollProps}>{aside}</ScrollView>
+          <ScrollView testID="split-right" style={styles.splitCol} contentContainerStyle={[styles.splitContent, banner && styles.contentWithBanner]} {...scrollProps}>{children}</ScrollView>
+        </View>
+      ) : scroll ? (
+        <ScrollView contentContainerStyle={[styles.content, banner && styles.contentWithBanner]} {...scrollProps}>
+          {aside}
           {children}
         </ScrollView>
       ) : (
-        <View style={styles.content}>{children}</View>
+        <View style={styles.content}>{aside}{children}</View>
       )}
       {/* 메인 탭 최하단 배너(free 전용). 스크롤 밖 고정 + 콘텐츠와 여백을 둬 체크인 버튼 근처 오터치를 막는다. */}
       {banner ? <BannerAdSlot /> : null}
@@ -203,6 +213,9 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, paddingBottom: 32, gap: 12, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   contentWithBanner: { paddingBottom: 56 },
+  splitRow: { flex: 1, flexDirection: 'row', gap: SPLIT_GAP, width: '100%', maxWidth: SPLIT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16 },
+  splitCol: { flex: 1 },
+  splitContent: { paddingTop: 16, paddingBottom: 32, gap: 12 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, gap: 8, ...shadow.card },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
   h2: { fontSize: 17, fontWeight: '700', color: colors.text },
