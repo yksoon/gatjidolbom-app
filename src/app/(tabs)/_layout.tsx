@@ -40,10 +40,11 @@ export default function TabsLayout() {
   // 모바일 Safari 하단 주소창/홈 인디케이터 위에서도 답답하지 않도록 여유 패딩
   const bottom = Math.max(insets.bottom, 10);
   const { split, rail } = useLayoutMode();
-  const railOptions = rail ? { tabBarPosition: 'right' as const, tabBar: (props: any) => <TabRail {...props} /> } : {};
+  const railOptions = rail ? { tabBarPosition: 'right' as const } : {};
   return (
     <InRailContext.Provider value={rail}>
     <Tabs
+      tabBar={rail ? (props) => <TabRail {...props} /> : undefined}
       screenOptions={{
         headerShown: false,
         ...railOptions,
@@ -57,7 +58,7 @@ export default function TabsLayout() {
           paddingBottom: bottom,
         },
         tabBarItemStyle: { minHeight: 48 },
-        tabBarLabelPosition: split ? 'beside-icon' : 'below-icon',
+        tabBarLabelPosition: rail || split ? 'beside-icon' : 'below-icon',
         // 분할: 라벨은 아이콘 pill 안에서 그리므로 기본 라벨을 끄고 아이콘 영역을 pill 폭으로 넓힌다.
         tabBarShowLabel: !split,
         tabBarIconStyle: split ? { width: 132, height: 34 } : undefined,

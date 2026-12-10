@@ -9,7 +9,9 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 interface RailTabProps {
   state: { index: number; routes: { key: string; name: string }[] };
   descriptors: Record<string, { options: { title?: string; tabBarIcon?: unknown } }>;
-  navigation: { emit: (e: { type: 'tabPress'; target: string; canPreventDefault: true }) => { defaultPrevented: boolean }; navigate: (name: string) => void };
+  /** expo-router 커스텀 tabBar 가 넘기는 값(react-navigation 의 navigation 객체가 아님). */
+  emitter: { emit: (e: { type: 'tabPress'; target: string; canPreventDefault: true }) => { defaultPrevented: boolean } };
+  navigateToTab: (routeKey: string) => void;
 }
 
 export const RAIL_ICONS: Record<string, [IconName, IconName]> = {
@@ -20,7 +22,7 @@ export const RAIL_ICONS: Record<string, [IconName, IconName]> = {
 };
 
 /** 오른쪽 상태 열 아래 세로 탭 레일(상단 RAIL_TOP_RESERVE 비움). */
-export function TabRail({ state, descriptors, navigation }: RailTabProps) {
+export function TabRail({ state, descriptors, emitter, navigateToTab }: RailTabProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -40,8 +42,8 @@ export function TabRail({ state, descriptors, navigation }: RailTabProps) {
             accessibilityState={{ selected: focused }}
             accessibilityLabel={label}
             onPress={() => {
-              const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+              const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!focused && !e.defaultPrevented) navigateToTab(route.key);
             }}
             style={[styles.item, focused && styles.itemOn]}
           >

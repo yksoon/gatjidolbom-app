@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text } from 'react-native';
-import { render, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Screen } from '@/components/ui';
 import { TabRail } from '@/components/TabRail';
 import { InRailContext } from '@/hooks/railContext';
@@ -23,14 +23,25 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 
 const routes = ['index', 'calendar', 'contribution', 'settings'].map((name) => ({ key: name, name }));
 const descriptors = Object.fromEntries(routes.map((r) => [r.key, { options: { title: r.name } }]));
-const nav = { emit: () => ({ defaultPrevented: false }), navigate: jest.fn() };
+const emitter = { emit: jest.fn(() => ({ defaultPrevented: false })) };
+const navigateToTab = jest.fn();
 
 describe('탭 레일', () => {
   it('TabRail: 4개 탭, 선택 상태, 레일 testID', async () => {
-    await render(<TabRail state={{ index: 1, routes }} descriptors={descriptors} navigation={nav} />);
+    await render(<TabRail state={{ index: 1, routes }} descriptors={descriptors} emitter={emitter} navigateToTab={navigateToTab} />);
     expect(screen.getByTestId('tab-rail')).toBeTruthy();
     expect(screen.getAllByRole('tab')).toHaveLength(4);
     expect(screen.getByTestId('rail-tab-calendar').props.accessibilityState.selected).toBe(true);
+  });
+
+  it('TabRail: 탭 누르면 tabPress emit 후 이동, 선택된 탭 재탭은 emit만', async () => {
+    await render(<TabRail state={{ index: 1, routes }} descriptors={descriptors} emitter={emitter} navigateToTab={navigateToTab} />);
+    await fireEvent.press(screen.getByTestId('rail-tab-settings'));
+    expect(emitter.emit).toHaveBeenCalledWith({ type: 'tabPress', target: 'settings', canPreventDefault: true });
+    expect(navigateToTab).toHaveBeenCalledWith('settings');
+    navigateToTab.mockClear();
+    await fireEvent.press(screen.getByTestId('rail-tab-calendar'));
+    expect(navigateToTab).not.toHaveBeenCalled();
   });
 
   it('951x669 + Duo insets: 분할 좌/우, 배너 1개는 열 밖', async () => {
