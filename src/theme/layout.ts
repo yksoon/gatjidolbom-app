@@ -18,6 +18,8 @@ export const RAIL_MIN_INSET = 24;
 export const CORNER_PAD = 24;
 /** 레일 탭 위쪽 예약 높이(상태 열 높이 추정, pt). */
 export const RAIL_TOP_RESERVE = 120;
+/** 좁은 창에서 아래 정렬할 때 최소 아래 여백(Duo 외부 오른쪽 아래 모서리 곡선, pt). */
+export const RAIL_BOTTOM_MIN = 56;
 /** 레일 탭 최소 폭(pt). */
 export const RAIL_MIN_WIDTH = 64;
 

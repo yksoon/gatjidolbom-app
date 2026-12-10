@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Screen } from '@/components/ui';
 import { TabRail } from '@/components/TabRail';
@@ -27,6 +27,23 @@ const emitter = { emit: jest.fn(() => ({ defaultPrevented: false })) };
 const navigateToTab = jest.fn();
 
 describe('탭 레일', () => {
+  it('좁은 레일(466x678): 아래 정렬 + 아래 여백 >= 56', async () => {
+    mockW = 466; mockH = 678; mockInsets = { top: 0, bottom: 0, left: 0, right: 62 };
+    await render(<TabRail state={{ index: 0, routes }} descriptors={descriptors} emitter={emitter} navigateToTab={navigateToTab} />);
+    const st = StyleSheet.flatten(screen.getByTestId('tab-rail').props.style);
+    expect(st.justifyContent).toBe('flex-end');
+    expect(st.paddingBottom).toBe(56);
+    expect(st.paddingTop).toBeUndefined();
+  });
+
+  it('분할 레일(951x669): 위 정렬(상단 예약)', async () => {
+    mockW = 951; mockH = 669; mockInsets = { top: 0, bottom: 0, left: 0, right: 62 };
+    await render(<TabRail state={{ index: 0, routes }} descriptors={descriptors} emitter={emitter} navigateToTab={navigateToTab} />);
+    const st = StyleSheet.flatten(screen.getByTestId('tab-rail').props.style);
+    expect(st.paddingTop).toBe(120);
+    expect(st.justifyContent).toBeUndefined();
+  });
+
   it('TabRail: 4개 탭, 선택 상태, 레일 testID', async () => {
     await render(<TabRail state={{ index: 1, routes }} descriptors={descriptors} emitter={emitter} navigateToTab={navigateToTab} />);
     expect(screen.getByTestId('tab-rail')).toBeTruthy();

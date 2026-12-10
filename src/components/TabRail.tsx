@@ -1,8 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, useWindowDimensions, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { RAIL_MIN_WIDTH, RAIL_TOP_RESERVE } from '@/theme/layout';
+import { RAIL_BOTTOM_MIN, RAIL_MIN_WIDTH, RAIL_TOP_RESERVE, layoutModeFor } from '@/theme/layout';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -26,9 +26,15 @@ export function TabRail({ state, descriptors, emitter, navigateToTab }: RailTabP
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
+  const { width: winW, height: winH } = useWindowDimensions();
   const width = Math.max(insets.right, RAIL_MIN_WIDTH);
+  // 분할이 아닌 좁은 창(Duo 외부 세로 등)은 상태 열이 길어 탭을 아래로 내리고, 오른쪽 아래 모서리 곡선을 피한다.
+  const bottomAlign = !layoutModeFor(winW, winH).split;
+  const railPad = bottomAlign
+    ? { paddingBottom: Math.max(insets.bottom, RAIL_BOTTOM_MIN), justifyContent: 'flex-end' as const }
+    : { paddingTop: RAIL_TOP_RESERVE };
   return (
-    <View testID="tab-rail" accessibilityRole="tablist" style={[styles.rail, { width, paddingTop: RAIL_TOP_RESERVE }]}>
+    <View testID="tab-rail" accessibilityRole="tablist" style={[styles.rail, { width }, railPad]}>
       {state.routes.map((route, i) => {
         const focused = state.index === i;
         const icons = RAIL_ICONS[route.name] ?? ['ellipse', 'ellipse-outline'];
