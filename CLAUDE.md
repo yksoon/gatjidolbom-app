@@ -101,7 +101,15 @@
 - **현재 런타임: 빌드 11 = `38d2174c40ab596801ab2042027e30ca665de364`**(2026-12-07, 빌드 ID `a6d7a92c-ac60-4a3d-813b-f2c08832a390`, userInterfaceStyle automatic·다크 모드 포함, 'Team (Expo)' IN_BETA_TESTING). main 기준 OTA는 이 런타임으로 간다. 빌드 10 = `df12fa2d…`은 더 이상 OTA 대상 아님.
 - 현재 런타임: iOS TestFlight **빌드 10 = `df12fa2dc643…`**(production 채널, 2026-12-07, 푸시·광고 포함 — main 기준 OTA는 이 런타임으로 간다). 이전 빌드 9 = `4600fe7f6962…`(더 이상 OTA 대상 아님). Android APK는 preview 채널이라 production OTA를 받지 않는다(Android production 런타임 `25f7a3a460ff…`).
 - 최근 OTA(2026-12-07, production): 백그라운드 15초 후 Realtime 해제·복귀 재구독 — iOS 그룹 `a2e96c66-b0f8-414c-80f7-40c467ab816d`(런타임 4600fe7f…), Android 그룹 `afdc428e-14f4-43ea-80d8-f3eec15555a3`(런타임 25f7a3a4…). 직전 OTA(2026-12-07): 감성 스플래시·웰컴, 로그인 개편(데모 제거), 삭제 계정 잔여 세션 정리 — iOS 그룹 `c621ec65-d03a-4afe-b8d1-290bbc371c13`. 실기기 확인 대기.
-- 앱은 시작 시 확인(ON_LOAD)하고 다음 실행에 적용. 설정 탭에 채널·런타임·업데이트 ID와 '업데이트 확인' 버튼(릴리스 네이티브에서만 표시, 웹·개발 숨김). 로직은 `src/utils/ota.ts`.
+- 앱은 시작 시 확인(ON_LOAD)하고 다음 실행에 적용. 설정 탭에는 '같이돌봄 vX (빌드 N)'과 '업데이트 확인' 버튼만(1.0.2~). 채널·런타임·업데이트 ID·광고 상태는 `[diag]`/`[ads]` 로그로만(`src/lib/diagnostics.ts`). 로직은 `src/utils/ota.ts`.
+
+### 이전 버전 OTA 지원 정책 (2026-12-10 사용자 결정)
+- **지원 범위: 현재 스토어 버전(N) + 직전 스토어 버전(N-1).** 그보다 오래된 버전에는 OTA를 보내지 않는다(향후 최소 지원 버전 안내로 처리 예정).
+- **새 기능은 N에만.** N-1에는 버그·보안 수정만 백포트한다.
+- **같은 번들을 다른 런타임에 보내지 않는다.** runtimeVersion을 수동 지정하거나 fingerprint를 우회해 최신 JS를 옛 바이너리에 보내지 말 것(없는 네이티브 모듈 호출로 실행 즉시 크래시).
+- **릴리스 태그:** 스토어 버전마다 `vX.Y.Z` 태그 = 그 런타임 계열에서 마지막으로 OTA로 나간 커밋. 현재 `v1.0.1`(5338022, iOS 9c0a8849 / Android 0bc00c4f), `v1.0.2`(f9886c4, iOS df0e0fd8 / Android c2f5b487). 새 스토어 버전을 낼 때 태그를 추가하고 N-2 이하는 지원 종료.
+- **N-1 백포트 절차:** ① N(main)에서 수정·검증·OTA ② `git worktree add /tmp/gdb-v<N-1> -b release/<N-1> v<N-1>` ③ 수정 커밋 cherry-pick(충돌은 최소 수정) ④ 그 worktree에서 검증 4종 전부 + `fingerprint:generate --platform ios/android` 최상위 hash가 N-1 런타임과 **정확히 같은지** 확인(다르면 중단) ⑤ 그 worktree에서 `eas update --channel production --environment production --message "[v<N-1> 백포트] <요약>" --non-interactive` ⑥ `release/<N-1>` push, 태그 `v<N-1>`를 새 커밋으로 이동(`git tag -f` + `git push -f origin v<N-1>`), worktree 제거.
+- OTA 보고에는 런타임별(N, N-1) iOS/Android 그룹 ID를 모두 적는다. 백포트하지 않으면 그 이유(신기능이라 N 전용 등)를 적는다.
 
 ## 운영 병목 방지 (Supabase 무료 플랜)
 - Keep-Alive(7일 비활동 정지 방지): `node scripts/supabase-keepalive.mjs` — `POST /rest/v1/rpc/keepalive_ping`(0006) → 실패 시 `GET /rest/v1/care_spaces?select=id&limit=1` 폴백. .env 의 URL·anon 키만 사용, `logs/keepalive.log`(최근 100줄, 상태코드만, logs/.gitignore 로 제외). **package.json·루트 .gitignore 는 fingerprint 소스라 수정 금지**(그래서 npm 스크립트 없음).
