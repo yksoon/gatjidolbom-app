@@ -1,38 +1,38 @@
-# SPEC: 날짜 변경·포그라운드 복귀·주기 자동 새로고침 + 당겨서 새로고침
+# SPEC — 1.0.2 릴리스 (iOS App Store + Google Play 심사 제출) (2026-12-10)
 
 ## Goal & Release Type
-앱을 밤새 열어 둔 뒤에도 오늘·캘린더·돌봄 흐름 탭이 자동으로 오늘(KST) 기준으로 바뀌고 서버 데이터를 다시 불러오게 한다. 주요 탭은 아래로 당겨 수동으로 새로고침할 수 있다.
-[배포 유형: JS-OTA] RN 내장 `AppState`·`RefreshControl`, 웹 `document`/`window` 이벤트만 쓴다. 새 패키지·플러그인·app.json·package.json 변경 금지 → fingerprint 9c0a8849 유지. DB·Edge·개인정보 변동 없음.
+1.0.2 네이티브 빌드: (a) 새로고침 햅틱+앱 아이콘 뱃지 (b) 설정 버전 표기(expo-application)·개발용 정보 숨김 (c) 스토어 이미지 v3 교체 후 양 스토어 심사 제출.
+[배포 유형: Native-Build] — expo-haptics·expo-application 신규 → fingerprint 변경, OTA 불가. app.json `version` 1.0.1→1.0.2(빌드 번호는 eas.json remote+autoIncrement). Expo 코어 패치 업그레이드 범위 밖. DB·Edge 변경 없음. 원격 단계는 사용자 승인 완료.
 
-## 원인 분석 (조사 결과)
-1. 날짜 기준값이 고정됨: `(tabs)/contribution.tsx:30` `useMemo(() => new Date(), [])`는 마운트 시각으로 고정된다. `(tabs)/calendar.tsx:17-18` `todayKey`는 렌더할 때만 계산하고, `selected`는 어제 키로 남는다. `(tabs)/index.tsx:34` `dateKey(new Date())`도 리렌더가 없으면 갱신되지 않는다. 자정에 리렌더를 일으키는 트리거가 없다.
-2. 복귀해도 재조회하지 않음: `src/lib/realtimeLifecycle.ts:41-56`에서 15초 유예 타이머가 백그라운드 동안 멈춘 경우(iOS JS 일시정지), `onForeground`가 `suspended=false` 상태로 `clear()`만 하고 return해 refresh를 건너뛴다. 또 lifecycle은 Supabase 모드에서만 붙고, 포그라운드 상태로 유지되면(화면 켜 둠, 웹 탭 계속 열림) 아무것도 재조회하지 않는다.
+## [완료] 햅틱·뱃지 — 구현·QA PASS 완료, 미커밋 (재작업 금지)
+- src/native/haptics(.native).ts, src/native/badge(.native).ts, src/domain/badge.ts, src/lib/appBadge.ts, ui.tsx·_layout.tsx·useAuth.ts·jest.setup.ts, 테스트 3종(339 통과). 아래 신규 작업과 함께 한 커밋으로 묶는다.
 
-## [DEV] Tasks
-- 작업 전 `graphify query "realtimeLifecycle resync dateKey Screen"` / `graphify explain "createRealtimeLifecycle"` / `graphify path "useRealtimeSync" "resync"`로 관련 코드를 먼저 찾고, 그래프가 가리킨 파일만 연다. 수정 후 `graphify update .`를 실행한다.
-- **신규 `src/lib/autoRefresh.ts` (순수 로직, 의존성 주입):** `createAutoRefresh({ refresh, now=()=>new Date(), intervalMs=5*60_000, minGapMs=30_000, onDayChange })` → `{ onForeground(), onBackground(), tick(), dispose() }`.
-  - 상태: `lastKey=dateKey(now())`, `lastAt`, `inflight: Promise|null`, `fg=true`, `interval`, `midnightTimer`.
-  - `run(reason)`: `inflight`가 있으면 그 Promise를 재사용한다(중복 요청 방지). `reason!=='day'`이고 `now-lastAt<minGapMs`이면 건너뛴다. 실행 후 `lastAt` 갱신, finally에서 `inflight=null`. refresh 예외는 삼킨다(useApp guard가 error 표시).
-  - `checkDay()`: `dateKey(now())!==lastKey`이면 `lastKey` 갱신 → `onDayChange(newKey)` → `run('day')`.
-  - `onForeground`: 주기 타이머를 다시 켜고 자정 타이머를 다시 예약한 뒤 `checkDay()`, 날짜가 같으면 `run('fg')`. `onBackground`: interval·자정 타이머를 끄고 `fg=false`. 주기 tick은 `fg`일 때만 `checkDay()||run('interval')`.
-  - 자정 타이머: 다음 KST 00:00까지 남은 ms(`makeKst`+`addDaysKey` 사용) + 1초 뒤 `checkDay()` 후 재예약. setTimeout이 늦게 불려도 매 tick·복귀 때 `checkDay`가 보정한다.
-  - `attachAutoRefresh(deps)`: AppState `'active'`↔그 외, 웹은 `visibilitychange`·`focus`·`online`에 연결하고, 해제 함수에서 dispose를 포함해 모두 정리한다(realtimeLifecycle 연결 패턴을 따른다).
-- **신규 `src/store/useToday.ts` (zustand):** `{ todayKey: string; setTodayKey(k) }`. 각 화면의 "오늘" 기준은 여기서 구독한다(`onDayChange`가 갱신).
-- **`src/store/useApp.ts`:** `resync`를 single-flight로 바꾼다(모듈 변수 `resyncing` Promise 재사용). 신규 `pullRefresh(): Promise<void>`는 resync와 같은 Promise를 쓰고, 화면 스피너용 상태 `refreshing:boolean`을 둔다. 자동 새로고침은 silent(refreshing 미변경), 당김만 refreshing=true. `reset()` 시 false로 되돌린다.
-- **`src/app/_layout.tsx`:** 신규 `useAutoRefresh()` — 조건은 `status==='authed'&&hasSpace&&ready`이며 LocalMock도 포함한다(요청 없음). 이 조건일 때만 `attachAutoRefresh({ refresh: () => useApp.getState().resync(), onDayChange: (k) => useToday.getState().setTodayKey(k) })`. live가 꺼지면 해제한다.
-- **`src/lib/realtimeLifecycle.ts`:** 채널 재구독만 담당하도록 유지한다. `onForeground`의 `deps.refresh()`는 autoRefresh와 중복되지만 single-flight와 minGap으로 1회로 합쳐지므로 그대로 둔다. 단, 유예 타이머가 멈춘 경우 복귀 시 refresh가 누락되던 문제는 autoRefresh가 해결한다(lifecycle 수정 불필요, 회귀 테스트만).
-- **화면:** `(tabs)/index.tsx:34`·`calendar.tsx:17`·`contribution.tsx:30`의 today/now를 `useToday((s)=>s.todayKey)` 기반으로 바꾼다(contribution `now`는 `useMemo(()=>new Date(), [todayKey])`). calendar는 `useEffect`로 todayKey가 바뀔 때 `selected===이전 todayKey`이면 새 todayKey로 옮긴다(사용자가 다른 날을 골랐으면 유지).
-- **`src/components/ui.tsx` `Screen`:** 선택 prop `onRefresh?: () => Promise<void>`, `refreshing?: boolean`을 추가한다. scroll일 때 `refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.card}/> : undefined}`. 웹(react-native-web)은 무동작이라 안전하다. 웹 수동 새로고침은 범위 밖이다.
-- **테스트:** `src/__tests__/autoRefresh.test.ts`(jest fake timers): ①자정 넘김 시 onDayChange 1회+refresh 1회 ②복귀 시 refresh 1회, 30초 안의 재복귀는 생략 ③백그라운드 중 interval 미실행 ④inflight 중복 호출 시 refresh 1회 ⑤dispose 후 무동작. `useApp` resync single-flight 테스트, Screen onRefresh 렌더 테스트를 추가한다.
-- 완료 조건: `npx tsc --noEmit`·`npx expo lint`·`npm test`·`npx expo export --platform web --output-dir /tmp/gdb-web`(확인 후 삭제)·`npx expo-updates fingerprint:generate --platform ios` hash 9c0a8849… 동일 확인까지 전부 통과해야 한다.
+## [DEV] Tasks (gatjidolbom-dev) — 1단계: 코드
+- 작업 전 `graphify query "getAppVersionLabel formatAppVersion otaInfo"`, `graphify explain "useAdStatus"`, `graphify path "SettingsScreen" "otaInfo"`로 관련 코드를 먼저 찾고 그래프가 가리킨 파일만 열 것. 수정 후 `graphify update .`.
+- 설치 `npx expo install expo-application`(config plugin 없음, app.json plugins 불변). app.json `expo.version` "1.0.2"만 수정.
+- 신규1 `src/utils/appVersion.ts`: `getAppVersionLabel()`에서 `Platform.OS !== 'web'`이면 `Application.nativeApplicationVersion`/`nativeBuildVersion`, 웹·null이면 `Constants.expoConfig?.version` 대체(try/catch 유지). `formatAppVersion` 출력 변경: 네이티브 `같이돌봄 v1.0.2 (빌드 17)`, 빌드 없음 `같이돌봄 v1.0.2`, 버전 없음 `같이돌봄`, 웹 `웹 미리보기 · 같이돌봄 v1.0.2`(기존 유지). jest.setup.ts에 expo-application mock 추가, appVersion.test.ts 갱신.
+- 신규2 `src/app/(tabs)/settings.tsx` 225~233행: `<Soft>채널…런타임…업데이트…</Soft>`(228)·`<Soft>{formatAdStatus(...)}</Soft>`(229) 두 줄 삭제(__DEV__ 포함 모든 빌드에서 숨김). 남김: `app-version` 한 줄(항상) + `ota ?` 조건의 '업데이트 확인' 버튼·otaMsg. `useAdStatus`/`formatAdStatus` import가 미사용이 되면 settings에서 제거(모듈 자체는 유지).
+- 로그 이전 `src/lib/diagnostics.ts`(신규): `export function buildDiagnosticsLine(info): string` 순수 함수 = `[diag] 같이돌봄 v1.0.2 (17) channel=production runtime=9c0a8849 update=01a25d60|embedded`. `logAppDiagnostics()` = `console.warn(buildDiagnosticsLine(...))`(기존 `[ads]` 로그와 같은 방식, 릴리스 기기 로그에서 확인), otaInfo()가 null(웹·개발)이면 runtime 등은 `-`. 호출: `_layout.tsx` 부팅 1회(useEffect, 의존성 없음) + settings `checkUpdate` 결과 직후 1회. 광고 상태는 `useAdStatus`가 상태 변화 시 `[ads] status=${formatAdStatus(s, showAds)}` 1회 로그(동일 값 중복 금지). 예외는 모두 삼키고 UI 무영향.
+- 테스트(신규): diagnostics.test.ts(값 있음/null 대체/embedded), appVersion.test.ts(네이티브 빌드 표기·웹 대체·빈값), settings 렌더 시 '채널'·'광고:' 텍스트 부재.
+- 완료 조건: `npx tsc --noEmit`·`npx expo lint`·`npm test`·`npx expo export --platform web --output-dir /tmp/gdb-web`(후 삭제) 전부 통과, `npx expo-updates fingerprint:generate --platform ios/android` 해시 기록(변경이 정상).
 
-## [DESIGN] Tasks (DEV 완료 후 순차 — ui.tsx·탭 파일이 겹침)
-- `(tabs)/index.tsx`·`calendar.tsx`·`contribution.tsx`에 `<Screen banner onRefresh={pullRefresh} refreshing={refreshing}>`를 연결한다. settings·login·welcome·onboarding·바텀시트에는 넣지 않는다.
-- 스피너 색은 `useTheme()` 토큰만 쓴다(하드코딩 금지, 다크 대비 확인). 당김 영역은 ScrollView 안이고 배너는 스크롤 밖 고정을 유지한다(배너 위치·높이 불변, 체크인 버튼과 인접 금지 규칙 유지).
-- 새로고침 실패 시 기존 `error` Soft 문구만 쓰고, 토스트·경쟁 표현은 추가하지 않는다. 자동 새로고침 중에는 화면을 깜빡이지 않는다(스켈레톤·로딩 문구 금지, silent).
-- 완료 조건: DEV와 같은 검증 4종 통과, 탭별 onRefresh 연결 렌더 테스트를 추가한다.
+## [DEV] Tasks — 2단계: 원격(QA PASS·한글 커밋 후, 사용자 승인 완료)
+- iOS(NAS 전용, credentialsSource local, 루트 credentials.json·gdb-dist.p12·gdb.mobileprovision 존재 확인): `eas build --platform ios --profile production --non-interactive` → eas.json submit.production.ios에 `ascApiKeyPath=/root/.persist/secrets/AuthKey_6WMS7RQ29P.p8`, `ascApiKeyId=6WMS7RQ29P`, `ascApiKeyIssuerId=<.issuer 파일값, 출력 금지>`를 임시 추가 → `eas submit -p ios --profile production --latest --non-interactive` → `git checkout eas.json`(metadataPath 줄 유지 확인).
+- ASC(API, ascAppId 6843891942): appStoreVersions 조회 → 1.0.2 생성(미제출 1.0.1 PREPARE_FOR_SUBMISSION이 있으면 versionString을 1.0.2로 변경) → 처리 완료(VALID) 빌드 연결 → ko 로컬라이제이션 `whatsNew` = DOCS 문안 → 스크린샷 세트 조회 후 APP_IPHONE_67 기존 이미지 삭제·v3 01~05 순서 업로드(업로드 전 1290x2796 확인, 불일치면 중단·보고). 다른 크기 세트(APP_IPHONE_69/65 등)가 있으면 목록 보고 후 삭제해 67로 통일(69가 남으면 구 이미지가 우선 노출). 수출 규정은 기존 '암호화 없음' 유지 확인 → 심사 제출(reviewSubmissions).
+- 심사 정보 재사용: App Review 연락처·데모 계정·심사 노트는 이전 버전 값이 이월됨 → 그대로 사용. 제출 전 `/root/.persist/secrets/gatjidolbom-review-account.txt` 계정으로 웹 프리뷰 로그인 1회 확인(값 출력 금지). 개인정보 라벨 변경 불필요.
+- Android: `eas build --platform android --profile production --non-interactive`(AAB, versionCode 원격 자동 증가). 막힘: `/root/.persist/secrets/`에 Play 서비스 계정 JSON 없음·이전 Play 제출 기록 없음 → `eas submit -p android` 불가. AAB URL을 보고하고 사용자가 Play Console에서 수동 업로드(eas.json 설정은 internal/draft — 프로덕션 심사는 Console에서 트랙 승격), 출시 노트 ko 입력. 서비스 계정 키가 제공되면 그때 eas submit 사용.
+- 제출 후 `git push origin main`, PROGRESS.md에 빌드 번호·런타임 해시·ASC/Play 상태 기록.
 
-## [QA] Acceptance Criteria
-1. 날짜 변경: fake timer로 23:59:30(KST)→00:00:01을 지나면 todayKey가 바뀌고 오늘 탭 진행률·완료 목록·캘린더 선택일·돌봄 흐름 기간이 새 날짜 기준으로 바뀐다. resync는 1회만 호출된다.
-2. 복귀·주기·중복: 백그라운드→active(웹 visibilitychange/focus)에서 resync 1회, 30초 안의 연속 복귀는 추가 호출 없음, 포그라운드 5분마다 1회, 백그라운드에서는 0회, 동시 트리거(복귀+realtime 재구독+당김)는 요청 1회로 합쳐진다.
-3. 회귀: 당겨서 새로고침이 iOS/Android에서 스피너 표시 후 종료되고, 웹 export·렌더가 깨지지 않으며, 배너 위치·Realtime 15초 해제/재구독·로그아웃 시 타이머 정리(dispose)가 기존과 같다. fingerprint 불변이며 금지 패턴 스캔(하드코딩 색·순위 표현)을 통과한다.
+## [DESIGN] Tasks
+- 호출 불필요(신규 레이아웃 없음). 체크 포인트: 약관 카드 하단은 버전 한 줄+'업데이트 확인' 버튼만, Soft 토큰 유지(하드코딩 색 금지), 배너 영역·간격 불변, 뱃지는 숫자만(경쟁·재촉 문구 없음).
+
+## [DOCS] Tasks (gatjidolbom-docs) — DEV 1단계와 병렬
+- 개인정보 수집 항목 변동 없음 → "개인정보처리방침 갱신 필요" 아님. ASC 개인정보 라벨·Play 데이터 보안 불변(버전은 기기 로컬 조회, 뱃지 로컬 계산). VIBRATE(expo-haptics)는 일반 권한(런타임 요청 없음) → Play 민감 권한 신고·데이터 보안 영향 없음.
+- `store/ios/store.config.json`: info.ko `version`(5행) 1.0.0→1.0.2, `releaseNotes`(51행) 교체. 문안 초안(iOS·Play 공용, 과장·경쟁 표현 금지):
+  "· 자정이 지나거나 앱으로 돌아오면 오늘 할 일을 자동으로 새로 불러와요 / · 화면을 아래로 당겨 새로고침할 수 있고, 가벼운 진동으로 알려 드려요(iPhone) / · 알림을 허용하면 오늘 남은 돌봄 수를 앱 아이콘에 표시해요 / · 설정 화면 하단을 간결하게 정리하고 앱 버전과 빌드 번호를 함께 보여 드려요"
+- 스토어 이미지 판별: v3 = `/projects/store-art-drafts/gatjidolbom/v3/01~05.png`(합성 소개 이미지 5장). 저장소 `store/ios/screenshots/ko/IMG_7253~7256.PNG`는 4장 원본 캡처로 v3와 다름(교체 대상 아님, 정리는 별도). 5번 장 실기기 알림 캡처 교체는 이번에 하지 않음.
+
+## [QA] Acceptance Criteria (gatjidolbom-qa)
+1. tsc·expo lint·npm test(339+신규 전부 통과)·expo export web 통과, 웹 번들에서 버전 줄 `웹 미리보기 · 같이돌봄 v1.0.2` 표시·expo-application 호출 예외 없음.
+2. 설정 화면에 '채널'·'런타임'·'업데이트 01…'·'광고:' 텍스트가 어떤 빌드에서도 없음, `app-version`과 (릴리스 네이티브) '업데이트 확인' 버튼은 존재. `[diag]` 로그가 부팅 1회·업데이트 확인 후 1회만 출력.
+3. 회귀: 햅틱·뱃지 테스트 유지, 자동/당겨서 새로고침 동작·배너 위치 불변, 금지사항 스캔(NSUserTrackingUsageDescription·하드코딩 색 없음), app.json version 1.0.2·plugins 불변, fingerprint 변경 확인(OTA 불가 표기).

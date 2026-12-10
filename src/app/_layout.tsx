@@ -5,9 +5,13 @@ import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BootSplash } from '@/components/BootSplash';
 import { attachAutoRefresh } from '@/lib/autoRefresh';
+import { attachAppBadge } from '@/lib/appBadge';
+import { badgeCount } from '@/domain/badge';
+import { setAppBadge } from '@/native/badge';
 import { attachRealtimeLifecycle } from '@/lib/realtimeLifecycle';
 import { dateKey } from '@/domain/kst';
 import { resolveRoute } from '@/lib/routeGuard';
+import { logAppDiagnostics } from '@/lib/diagnostics';
 import { configureNotifications } from '@/native/push';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
@@ -63,6 +67,31 @@ function useAutoRefresh() {
   }, [live]);
 }
 
+/** 오늘 미완료 할 일 수를 앱 아이콘 뱃지로. 스케줄·로그·날짜 변경 시 재계산, 백그라운드 진입/복귀 시 강제 적용. */
+function useAppBadge() {
+  const status = useAuth((s) => s.status);
+  const hasSpace = useAuth((s) => s.hasSpace);
+  const ready = useApp((s) => s.ready);
+  const live = status === 'authed' && hasSpace === true && ready;
+  useEffect(() => {
+    if (!live) return;
+    const b = attachAppBadge({
+      getCount: () => {
+        const { schedule = [], logs = [] } = useApp.getState();
+        return badgeCount(schedule, logs, useToday.getState().todayKey);
+      },
+      apply: setAppBadge,
+    });
+    const u1 = useApp.subscribe(() => b.update());
+    const u2 = useToday.subscribe(() => b.update());
+    return () => {
+      u1();
+      u2();
+      b.detach();
+    };
+  }, [live]);
+}
+
 /** 로그인 + 공간 준비 후: 알림 권한 상태 확인·(허용 시) 토큰 갱신·설정 로드. 권한 팝업은 여기서 띄우지 않는다(설명 카드에서만). */
 function usePushSync() {
   const status = useAuth((s) => s.status);
@@ -110,6 +139,10 @@ export default function RootLayout() {
   useRealtimeSync();
   useAutoRefresh();
   usePushSync();
+  useAppBadge();
+  useEffect(() => {
+    logAppDiagnostics();
+  }, []);
   useSessionRevalidate();
   return (
     <SafeAreaProvider>

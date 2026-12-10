@@ -19,8 +19,7 @@ import { POLICY_URLS } from '@/constants';
 import { CORE_WEIGHT_RULES, coreWeightValue } from '@/domain/coreWeights';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, SLOT_LABEL, TIME_SLOTS } from '@/domain/types';
 import { resolveWeight, WEIGHT_STEP } from '@/domain/weights';
-import { useAdStatus } from '@/store/useAdStatus';
-import { formatAdStatus } from '@/utils/adStatus';
+import { logAppDiagnostics } from '@/lib/diagnostics';
 import { checkAndApplyUpdate, otaInfo } from '@/utils/ota';
 import { getAppVersionLabel } from '@/utils/appVersion';
 import { usePlan } from '@/store/selectors';
@@ -81,7 +80,6 @@ export default function SettingsScreen() {
   const [otaMsg, setOtaMsg] = useState<string | null>(null);
   const [otaBusy, setOtaBusy] = useState(false);
   const ota = otaInfo();
-  const adStatus = useAdStatus();
   if (!space) return <Screen><Soft>불러오는 중이에요…</Soft></Screen>;
   // 서버 발급 초대 코드(8자). 로컬 테스트 데이터에는 없어서 안내용 코드를 보여 준다.
   const rawCode = space.invite_code ?? `LOCAL${space.id.replace(/[^a-zA-Z0-9]/g, '').slice(-3).toUpperCase()}`;
@@ -112,6 +110,7 @@ export default function SettingsScreen() {
     setOtaBusy(true);
     const r = await checkAndApplyUpdate();
     setOtaBusy(false);
+    logAppDiagnostics();
     setOtaMsg(r === 'latest' ? '최신 버전이에요.' : r === 'error' ? '업데이트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.' : r === 'reloading' ? '새 버전을 적용하는 중이에요…' : null);
   };
   const open = (url: string) => void Linking.openURL(url);
@@ -225,8 +224,6 @@ export default function SettingsScreen() {
         <Soft testID="app-version">{getAppVersionLabel()}</Soft>
         {ota ? (
           <>
-            <Soft>채널 {ota.channel} · 런타임 {ota.runtime} · 업데이트 {ota.updateId}</Soft>
-            <Soft>{formatAdStatus(adStatus, plan.showAds)}</Soft>
             <Button label={otaBusy ? '확인 중…' : '업데이트 확인'} tone="ghost" icon="refresh-outline" onPress={checkUpdate} disabled={otaBusy} testID="check-update" />
             {otaMsg ? <Soft>{otaMsg}</Soft> : null}
           </>

@@ -44,6 +44,13 @@ describe('출시 빌드 유료 유도 UI 숨김', () => {
     expect(screen.queryByText(/유료 아카이브에서 제공/)).toBeNull();
   });
 
+  it('설정에 채널·런타임·광고 상태 줄이 없고 버전 줄은 있다', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.queryByText(/채널/)).toBeNull();
+    expect(screen.queryByText(/광고:/)).toBeNull();
+    expect(screen.getByTestId('app-version')).toBeTruthy();
+  });
+
   it('paid(이미 해제된 플랜)는 기능을 그대로 쓴다', async () => {
     await act(async () => { await useApp.getState().setPlan('paid'); });
     await render(<ContributionScreen />);

@@ -16,3 +16,20 @@ jest.mock('react-native-google-mobile-ads', () => {
     MaxAdContentRating: { G: 'G' },
   };
 });
+
+jest.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.2', nativeBuildVersion: '17' }));
+
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+}));
+
+jest.mock('expo-notifications', () => ({
+  getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false, status: 'undetermined', canAskAgain: true })),
+  requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false, status: 'undetermined', canAskAgain: true })),
+  setBadgeCountAsync: jest.fn(() => Promise.resolve(true)),
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(() => Promise.resolve()),
+  getExpoPushTokenAsync: jest.fn(() => Promise.resolve({ data: 'ExponentPushToken[test]' })),
+  AndroidImportance: { DEFAULT: 3 },
+}));

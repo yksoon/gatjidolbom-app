@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import * as Application from 'expo-application';
 import { Platform } from 'react-native';
 
 type Input = {
@@ -13,21 +14,21 @@ const clean = (v: unknown): string | null => (typeof v === 'string' && v.trim() 
 export function formatAppVersion({ platform, nativeVersion, nativeBuild, configVersion }: Input): string {
   const version = clean(nativeVersion) ?? clean(configVersion);
   if (platform === 'web') return version ? `웹 미리보기 · 같이돌봄 v${version}` : '웹 미리보기 · 같이돌봄';
-  if (!version) return '앱 · 같이돌봄';
+  if (!version) return '같이돌봄';
   const build = clean(nativeBuild);
-  return build ? `앱 · 같이돌봄 v${version} (${build})` : `앱 · 같이돌봄 v${version}`;
+  return build ? `같이돌봄 v${version} (빌드 ${build})` : `같이돌봄 v${version}`;
 }
 
 export function getAppVersionLabel(): string {
   try {
-    // expo-constants 타입에 nativeAppVersion/nativeBuildVersion 없음 -> 네이티브 값은 null, expoConfig.version으로 대체
+    const native = Platform.OS !== 'web';
     return formatAppVersion({
       platform: Platform.OS,
-      nativeVersion: null,
-      nativeBuild: null,
+      nativeVersion: native ? Application.nativeApplicationVersion : null,
+      nativeBuild: native ? Application.nativeBuildVersion : null,
       configVersion: Constants.expoConfig?.version ?? null,
     });
   } catch {
-    return '앱 · 같이돌봄';
+    return '같이돌봄';
   }
 }

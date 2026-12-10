@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { EMPTY_AD_STATUS, summarizeAdError, type AdStatus } from '@/utils/adStatus';
+import { EMPTY_AD_STATUS, formatAdStatus, summarizeAdError, type AdStatus } from '@/utils/adStatus';
 
 interface AdStatusState extends AdStatus {
   recordRequest(): void;
@@ -18,3 +18,14 @@ export const useAdStatus = create<AdStatusState>((set) => ({
     set((s) => ({ failures: s.failures + 1, lastWasOk: false, lastError: { code, message, at: Date.now() } }));
   },
 }));
+
+let lastLogged = '';
+/** 상태 변화 시 한 줄 로그([ads] status=...). 동일 값 중복 출력 금지. 광고는 showAds일 때만 기록되므로 true 가정. */
+useAdStatus.subscribe((s) => {
+  try {
+    const line = formatAdStatus(s, true);
+    if (line === lastLogged) return;
+    lastLogged = line;
+    console.warn(`[ads] status=${line}`);
+  } catch {}
+});

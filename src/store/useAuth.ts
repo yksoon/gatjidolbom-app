@@ -9,6 +9,7 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import type { AuthStatus } from '@/lib/routeGuard';
 import { kakaoNativeLogout } from '@/auth/kakaoNative';
 import { judgeSessionError, setApiErrorHandler, type SessionVerdict } from '@/lib/sessionCheck';
+import { clearAppBadge } from '@/native/badge';
 import { clearWidgetState } from '@/native/widgetBridge';
 import { usePush } from './usePush';
 import { useApp } from './useApp';
@@ -64,6 +65,7 @@ export const useAuth = create<AuthState>((set, get) => {
   const toSignedOut = () => {
     app().reset();
     void clearWidgetState();
+    void clearAppBadge();
     set({ status: 'signedOut', userId: null, email: null, provider: 'unknown', hasSpace: null });
   };
   /** 서버에서 사라진 계정/무효 토큰: 로컬 세션·카카오 SDK·캐시·메모리 상태를 모두 정리하고 로그아웃 상태로. */

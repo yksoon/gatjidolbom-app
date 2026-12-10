@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { refreshHaptic } from '@/native/haptics';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,7 +30,7 @@ export function Screen({ children, header, scroll = true, banner = false, onRefr
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
-          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.card} /> : undefined}
+          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={() => { refreshHaptic(); return onRefresh(); }} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.card} /> : undefined}
         >
           {children}
         </ScrollView>
