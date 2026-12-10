@@ -14,6 +14,7 @@ import { monthlySummaries, weeklyTrend } from '@/domain/report';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, REACTIONS, REACTION_EMOJI, REACTION_LABEL, SLOT_LABEL, type Reaction } from '@/domain/types';
 import { usePlan } from '@/store/selectors';
 import { useApp } from '@/store/useApp';
+import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { useToday } from '@/store/useToday';
 import { archivedLogs, FREE_HISTORY_DAYS, visibleLogs } from '@/utils/plan';
 import { radius, useThemedStyles, type Theme } from '@/theme';
@@ -26,6 +27,7 @@ export default function ContributionScreen() {
   const { ready, members = [], weights = [], logs = [], pullRefresh, refreshing } = useApp();
   const todayKey = useToday((s) => s.todayKey);
   const plan = usePlan();
+  const { split } = useLayoutMode();
   const [period, setPeriod] = useState<Period>('recent');
   const [locked, setLocked] = useState<Locked>(null);
   const [panel, setPanel] = useState<null | 'trend' | 'report'>(null);
@@ -55,6 +57,18 @@ export default function ContributionScreen() {
   // 결제가 없는 출시 빌드: 무료 플랜에는 유료 잠금 UI 를 보이지 않는다.
   const showPaidUi = plan.archiveEnabled || PAID_UPSELL_VISIBLE;
 
+  // 분할(가로)에서는 왼쪽 칸이 비지 않도록 카테고리별 분담을 왼쪽으로 옮긴다. 단일 열 순서는 그대로.
+  const categorySection = (
+    <>
+      <H2>카테고리별 분담</H2>
+      <View style={styles.grid}>
+        {c.byCategory.map((b) => (
+          <BucketCard key={b.key} testID={`cat-${b.key}`} title={`${CATEGORY_EMOJI[b.key]} ${CATEGORY_LABEL[b.key]}`} bucket={b} members={members} />
+        ))}
+      </View>
+    </>
+  );
+
   if (!ready) return <Screen onRefresh={pullRefresh} refreshing={refreshing}><Soft>돌봄 흐름을 살펴보는 중이에요…</Soft></Screen>;
 
   return (
@@ -73,7 +87,7 @@ export default function ContributionScreen() {
         <Chip label={`최근 ${FREE_HISTORY_DAYS}일`} selected={period === 'recent'} onPress={() => setPeriod('recent')} testID="period-recent" />
         {showPaidUi ? <Chip icon={plan.archiveEnabled ? undefined : 'lock-closed'} label="30일 이전 장기 기록" selected={period === 'archive' && plan.archiveEnabled} onPress={() => gate('30일 이전 장기 기록', () => setPeriod('archive'))} testID="period-archive" /> : null}
       </View>
-
+      {split ? categorySection : null}
     </>}>
       <H2>시간대별 분담</H2>
       <View style={styles.grid}>
@@ -82,12 +96,7 @@ export default function ContributionScreen() {
         ))}
       </View>
 
-      <H2>카테고리별 분담</H2>
-      <View style={styles.grid}>
-        {c.byCategory.map((b) => (
-          <BucketCard key={b.key} testID={`cat-${b.key}`} title={`${CATEGORY_EMOJI[b.key]} ${CATEGORY_LABEL[b.key]}`} bucket={b} members={members} />
-        ))}
-      </View>
+      {split ? null : categorySection}
 
       <Card>
         <H2>서로에게 보낸 마음</H2>

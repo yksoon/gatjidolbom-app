@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { H2, Screen, Soft } from '@/components/ui';
+import { Card, H2, Screen, Soft } from '@/components/ui';
 import { CheckinCard } from '@/components/CheckinCard';
 import { memberIndex, memberTone } from '@/components/Bars';
 import { BabyDaysLine } from '@/components/BabyDaysLine';
 import { DoneCard } from '@/components/DoneCard';
+import { CategorySummary, type CategoryCount } from '@/components/CategorySummary';
+import { useLayoutMode } from '@/hooks/useLayoutMode';
+import { completionRate, itemsForDate, logsForItemOnDate } from '@/domain/schedule';
 import { PushPromptCard } from '@/components/PushPromptCard';
 import { QuickLogSheet } from '@/components/QuickLogSheet';
-import { completionRate } from '@/domain/schedule';
 import { splitToday } from '@/domain/today';
-import { CATEGORY_LABEL } from '@/domain/types';
+import { CATEGORIES, CATEGORY_LABEL } from '@/domain/types';
 import { useApp } from '@/store/useApp';
 import { useToday } from '@/store/useToday';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
@@ -30,10 +32,17 @@ function smooth() {
 export default function TodayScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const { split } = useLayoutMode();
   const { ready, space, members = [], schedule = [], logs = [], currentUserId, checkIn, toggleReaction, switchUser, undoCheckin, quickLog, error, pullRefresh, refreshing } = useApp();
   const key = useToday((s) => s.todayKey);
   const view = useMemo(() => splitToday(schedule, logs, key), [schedule, logs, key]);
   const rate = completionRate(schedule, logs, key);
+  // 분할 모드 왼쪽 칸용: 오늘 일정의 카테고리별 완료 현황(기존 데이터만 사용)
+  const todayItems = itemsForDate(schedule, key);
+  const catRows: CategoryCount[] = CATEGORIES.map((category) => {
+    const its = todayItems.filter((i) => i.category === category);
+    return { category, total: its.length, done: its.filter((i) => logsForItemOnDate(logs, i.id, key).length > 0).length };
+  });
   const [expanded, setExpanded] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -87,6 +96,23 @@ export default function TodayScreen() {
 
       {error ? <Soft style={{ color: colors.coralDark }}>{error}</Soft> : null}
 
+      {split ? <CategorySummary title="오늘의 돌봄 현황" rows={catRows} showDone testID="today-summary" /> : null}
+      {split ? (
+        <Card>
+          <H2>오늘의 하루 흐름</H2>
+          {todayItems.length === 0 ? <Soft>오늘은 쉬어가는 날이에요</Soft> : null}
+          {todayItems.map((it) => {
+            const done = logsForItemOnDate(logs, it.id, key).length > 0;
+            return (
+              <View key={it.id} style={styles.tlRow} testID={`timeline-${it.id}`}>
+                <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={done ? colors.primary : colors.warmGray} />
+                <Text style={styles.tlTime}>{it.scheduled_time}</Text>
+                <Text style={[styles.tlTitle, done && { color: colors.textSoft }]} numberOfLines={1}>{it.title}</Text>
+              </View>
+            );
+          })}
+        </Card>
+      ) : null}
     </>}>
       <View style={styles.sectionHead}>
         <H2>지금 챙길 돌봄{view.pending.length ? ` (${view.pending.length})` : ''}</H2>
@@ -142,5 +168,8 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   emptyText: { fontSize: 15, fontWeight: '700', color: colors.text },
   moreBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: touch.min },
   moreText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  tlRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 32 },
+  tlTime: { fontSize: 13, fontWeight: '700', color: colors.primary, width: 44 },
+  tlTitle: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
   toast: { textAlign: 'center', color: colors.sageDark, fontSize: 13, fontWeight: '600', backgroundColor: colors.sageSoft, padding: 10, borderRadius: radius.md },
 });

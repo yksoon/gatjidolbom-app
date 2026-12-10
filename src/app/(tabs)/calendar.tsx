@@ -2,11 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
+import { MonthGrid } from '@/components/MonthGrid';
+import { CategorySummary, type CategoryCount } from '@/components/CategorySummary';
+import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { ScheduleSheet } from '@/components/ScheduleSheet';
 import { ScheduleRow } from '@/components/ScheduleRow';
 import { addDaysKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
 import { itemsForDate } from '@/domain/schedule';
-import type { ScheduleItem } from '@/domain/types';
+import { CATEGORIES, type ScheduleItem } from '@/domain/types';
 import { useApp } from '@/store/useApp';
 import { useToday } from '@/store/useToday';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
@@ -14,6 +17,7 @@ import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 export default function CalendarScreen() {
   const { schedule = [], addSchedule, setScheduleActive, updateSchedule, deleteSchedule, pullRefresh, refreshing } = useApp();
   const { colors } = useTheme();
+  const { split } = useLayoutMode();
   const styles = useThemedStyles(makeStyles);
   const todayKey = useToday((s) => s.todayKey);
   const [selected, setSelected] = useState(todayKey);
@@ -30,6 +34,12 @@ export default function CalendarScreen() {
   const weekStart = addDaysKey(selected, -dowOfKey(selected));
   const week = Array.from({ length: 7 }, (_, i) => addDaysKey(weekStart, i));
   const items = itemsForDate(schedule, selected, true);
+  // 분할 모드 왼쪽 칸용: 선택한 주의 카테고리별 일정 수(기존 일정 데이터만 사용)
+  const weekCounts: CategoryCount[] = CATEGORIES.map((category) => ({
+    category,
+    done: 0,
+    total: week.reduce((n, k) => n + itemsForDate(schedule, k).filter((i) => i.category === category).length, 0),
+  }));
 
   return (
     <Screen banner onRefresh={pullRefresh} refreshing={refreshing} aside={<>
@@ -42,25 +52,32 @@ export default function CalendarScreen() {
           </Pressable>
         ) : null}
       </View>
-      <Card>
-        <View style={styles.weekNav}>
-          <IconButton name="chevron-back" label="지난주" onPress={() => setSelected(addDaysKey(selected, -7))} testID="week-prev" color={colors.primary} />
-          <Soft>{weekStart.slice(5).replace('-', '/')} ~ {week[6].slice(5).replace('-', '/')}</Soft>
-          <IconButton name="chevron-forward" label="다음주" onPress={() => setSelected(addDaysKey(selected, 7))} testID="week-next" color={colors.primary} />
-        </View>
-        <View style={styles.week}>
-          {week.map((k, i) => {
-            const on = k === selected;
-            return (
-              <Pressable key={k} testID={`day-${k}`} accessibilityState={{ selected: on }} onPress={() => setSelected(k)} style={[styles.cell, on && styles.cellOn]}>
-                <Text style={[styles.dow, on && { color: colors.onPrimary }]}>{DOW_LABEL[i]}</Text>
-                <Text style={[styles.day, on && { color: colors.onPrimary }]}>{Number(k.slice(8))}</Text>
-                <View style={[styles.dot, k === todayKey && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />
-              </Pressable>
-            );
-          })}
-        </View>
-      </Card>
+      {split ? (
+        <>
+          <MonthGrid selected={selected} todayKey={todayKey} schedule={schedule} onSelect={setSelected} />
+          <CategorySummary title="이번 주 일정 한눈에" rows={weekCounts} testID="week-summary" />
+        </>
+      ) : (
+        <Card>
+          <View style={styles.weekNav}>
+            <IconButton name="chevron-back" label="지난주" onPress={() => setSelected(addDaysKey(selected, -7))} testID="week-prev" color={colors.primary} />
+            <Soft>{weekStart.slice(5).replace('-', '/')} ~ {week[6].slice(5).replace('-', '/')}</Soft>
+            <IconButton name="chevron-forward" label="다음주" onPress={() => setSelected(addDaysKey(selected, 7))} testID="week-next" color={colors.primary} />
+          </View>
+          <View style={styles.week}>
+            {week.map((k, i) => {
+              const on = k === selected;
+              return (
+                <Pressable key={k} testID={`day-${k}`} accessibilityState={{ selected: on }} onPress={() => setSelected(k)} style={[styles.cell, on && styles.cellOn]}>
+                  <Text style={[styles.dow, on && { color: colors.onPrimary }]}>{DOW_LABEL[i]}</Text>
+                  <Text style={[styles.day, on && { color: colors.onPrimary }]}>{Number(k.slice(8))}</Text>
+                  <View style={[styles.dot, k === todayKey && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
+      )}
     </>}>
       <View style={styles.rowBetween}>
         <H2>{selected.slice(5).replace('-', '월 ')}일 일정</H2>
