@@ -11,6 +11,7 @@ describe('simInsets', () => {
   });
   it('프리셋·숫자 파싱', () => {
     expect(parseSimInsets('1', '?simInsets=duo-inner-land')).toEqual({ top: 0, right: 62, bottom: 0, left: 0 });
+    expect(parseSimInsets('1', '?simInsets=duo-outer-port')).toEqual({ top: 0, right: 62, bottom: 0, left: 0 });
     expect(parseSimInsets('1', '?simInsets=1,2,3,4')).toEqual({ top: 1, right: 2, bottom: 3, left: 4 });
   });
   it('잘못된 값은 null', () => {

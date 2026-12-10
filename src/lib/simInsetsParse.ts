@@ -2,6 +2,7 @@ export interface SimInsets { top: number; right: number; bottom: number; left: n
 
 const PRESETS: Record<string, SimInsets> = {
   'duo-outer-land': { top: 0, right: 62, bottom: 0, left: 0 },
+  'duo-outer-port': { top: 0, right: 62, bottom: 0, left: 0 },
   'duo-inner-land': { top: 0, right: 62, bottom: 0, left: 0 },
 };
 
