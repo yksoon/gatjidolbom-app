@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
-import { CONTENT_MAX_WIDTH, SPLIT_GAP, SPLIT_MAX_WIDTH } from '@/theme/layout';
+import { CONTENT_MAX_WIDTH, CORNER_PAD, SPLIT_GAP, SPLIT_MAX_WIDTH } from '@/theme/layout';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { useInRail } from '@/hooks/railContext';
 
@@ -33,8 +33,10 @@ export function Screen({ children, header, scroll = true, banner = false, onRefr
     refreshControl: onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={() => { refreshHaptic(); return onRefresh(); }} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.card} /> : undefined,
   };
   const useSplit = split && scroll && aside != null;
+  const corner = rail || split;
+  const baseLeft = useSplit && inRail ? Math.max(insets.left, railWidth) : insets.left;
   return (
-    <KeyboardAvoidingView style={[styles.screen, { paddingTop: rail ? Math.max(insets.top, 16) : insets.top, paddingLeft: useSplit && inRail ? Math.max(insets.left, railWidth) : insets.left, paddingRight: inRail ? 0 : insets.right }]} {...screenAvoidProps}>
+    <KeyboardAvoidingView style={[styles.screen, { paddingTop: corner ? Math.max(insets.top, CORNER_PAD) : insets.top, paddingLeft: corner ? Math.max(baseLeft, CORNER_PAD) : baseLeft, paddingRight: inRail ? 0 : insets.right, paddingBottom: rail ? insets.bottom : 0 }]} {...screenAvoidProps}>
       {header}
       {useSplit ? (
         // 분할: 1:1 두 열(힌지가 거터에 떨어짐), 각 열 독립 스크롤. 배너는 두 열 아래 한 곳.

@@ -23,3 +23,20 @@ export function logAppDiagnostics(): void {
     );
   } catch {}
 }
+
+export interface LayoutDiag {
+  width: number; height: number;
+  insets: { top: number; right: number; bottom: number; left: number };
+  rail: boolean; split: boolean;
+}
+
+/** `[diag] layout win=WxH insets=t/r/b/l rail=0|1 split=0|1` (기기 식별·개인정보 없음). */
+export function buildLayoutLine(d: LayoutDiag): string {
+  const r = (n: number) => Math.round(n * 10) / 10;
+  const { top, right, bottom, left } = d.insets;
+  return `[diag] layout win=${r(d.width)}x${r(d.height)} insets=${r(top)}/${r(right)}/${r(bottom)}/${r(left)} rail=${d.rail ? 1 : 0} split=${d.split ? 1 : 0}`;
+}
+
+export function logLayoutDiagnostics(d: LayoutDiag): void {
+  try { console.warn(buildLayoutLine(d)); } catch {}
+}

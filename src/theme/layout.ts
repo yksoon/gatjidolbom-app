@@ -13,7 +13,9 @@ export const SPLIT_GAP = 24;
 /** 화면 비율(긴 변/짧은 변)이 이 값 미만이면 회전을 허용한다(Duo 외부 1.46·내부 1.42). 길쭉한 폰(≥1.6)은 세로 잠금. */
 export const ASPECT_LOCK_MIN = 1.6;
 /** 오른쪽 inset 이 이 값 이상이면 상태 열(레일) 후보. */
-export const RAIL_MIN_INSET = 40;
+export const RAIL_MIN_INSET = 24;
+/** 분할·레일 모드에서 둥근 모서리를 피하는 상단·좌측 최소 여백(pt). */
+export const CORNER_PAD = 24;
 /** 레일 탭 위쪽 예약 높이(상태 열 높이 추정, pt). */
 export const RAIL_TOP_RESERVE = 120;
 /** 레일 탭 최소 폭(pt). */
@@ -34,6 +36,5 @@ export function layoutModeFor(w: number, h: number): LayoutMode {
 export function railModeFor(insets: RailInsets, platform: string): boolean {
   return (platform === 'ios' || platform === 'web')
     && insets.right >= RAIL_MIN_INSET
-    && insets.bottom < 8
     && insets.right > insets.left + 16;
 }

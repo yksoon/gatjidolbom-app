@@ -13,6 +13,7 @@ import { attachRealtimeLifecycle } from '@/lib/realtimeLifecycle';
 import { dateKey } from '@/domain/kst';
 import { resolveRoute } from '@/lib/routeGuard';
 import { useOrientationPolicy } from '@/hooks/useOrientationPolicy';
+import { useLayoutDiagnostics } from '@/hooks/useLayoutMode';
 import { logAppDiagnostics } from '@/lib/diagnostics';
 import { configureNotifications } from '@/native/push';
 import { useApp } from '@/store/useApp';
@@ -141,6 +142,7 @@ export default function RootLayout() {
   useRealtimeSync();
   useAutoRefresh();
   useOrientationPolicy();
+  useLayoutDiagnostics();
   usePushSync();
   useAppBadge();
   useEffect(() => {
