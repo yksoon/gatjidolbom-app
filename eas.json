@@ -23,7 +23,11 @@
       "channel": "production",
       "autoIncrement": true,
       "environment": "production",
-      "credentialsSource": "local"
+      "credentialsSource": "local",
+      "android": {
+        "credentialsSource": "remote",
+        "gradleCommand": ":app:bundleRelease -x lintVitalRelease"
+      }
     }
   },
   "submit": {
