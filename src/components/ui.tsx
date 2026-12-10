@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { CONTENT_MAX_WIDTH } from '@/theme/layout';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -200,7 +201,7 @@ export function SheetBody({ children, footer }: { children: React.ReactNode; foo
 
 const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 32, gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  content: { padding: 16, paddingBottom: 32, gap: 12, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   contentWithBanner: { paddingBottom: 56 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, gap: 8, ...shadow.card },
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },

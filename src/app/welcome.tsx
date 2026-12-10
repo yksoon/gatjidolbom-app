@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,12 @@ export default function WelcomeScreen() {
   const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [page, setPage] = useState(0);
   const last = page === WELCOME_SLIDES.length - 1;
+
+  // 접기/펴기로 폭이 바뀌면 현재 페이지 위치를 유지한다.
+  useEffect(() => {
+    ref.current?.scrollTo({ x: page * Math.max(width, 1), animated: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width]);
 
   const finish = async () => {
     await markSeen();
