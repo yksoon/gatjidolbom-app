@@ -23,7 +23,9 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 describe('layoutModeFor', () => {
   it.each([
     [440, 956, false, false],
-    [466, 678, false, false],
+    [375, 667, false, false],
+    [466, 678, false, true],
+    [678, 466, false, true],
     [669, 951, false, true],
     [951, 669, true, true],
     [1024, 768, true, true],

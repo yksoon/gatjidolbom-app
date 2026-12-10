@@ -7,6 +7,7 @@ import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 import { CONTENT_MAX_WIDTH, SPLIT_GAP, SPLIT_MAX_WIDTH } from '@/theme/layout';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
+import { useInRail } from '@/hooks/railContext';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -23,7 +24,8 @@ export function Screen({ children, header, scroll = true, banner = false, onRefr
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { split } = useLayoutMode();
+  const { split, rail, railWidth } = useLayoutMode();
+  const inRail = useInRail();
   const scrollProps = {
     keyboardShouldPersistTaps: 'handled' as const,
     keyboardDismissMode: Platform.OS === 'ios' ? ('interactive' as const) : ('on-drag' as const),
@@ -32,7 +34,7 @@ export function Screen({ children, header, scroll = true, banner = false, onRefr
   };
   const useSplit = split && scroll && aside != null;
   return (
-    <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} {...screenAvoidProps}>
+    <KeyboardAvoidingView style={[styles.screen, { paddingTop: rail ? Math.max(insets.top, 16) : insets.top, paddingLeft: useSplit && inRail ? Math.max(insets.left, railWidth) : insets.left, paddingRight: inRail ? 0 : insets.right }]} {...screenAvoidProps}>
       {header}
       {useSplit ? (
         // 분할: 1:1 두 열(힌지가 거터에 떨어짐), 각 열 독립 스크롤. 배너는 두 열 아래 한 곳.
@@ -178,7 +180,7 @@ export function BottomSheet({ visible, onClose, children, testID, title, bare }:
       <View style={styles.backdropFill}>
         {/* 백드롭 탭은 형제 Pressable 로 처리한다. 시트를 Pressable 로 감싸면 스크롤 터치와 responder 가 경쟁한다. */}
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
-        <KeyboardAvoidingView style={styles.backdrop} behavior="padding" enabled={Platform.OS !== 'web'} pointerEvents="box-none">
+        <KeyboardAvoidingView style={[styles.backdrop, { paddingLeft: insets.left, paddingRight: insets.right }]} behavior="padding" enabled={Platform.OS !== 'web'} pointerEvents="box-none">
           <Animated.View style={[styles.sheetWrap, { maxHeight: maxH, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }]}>
             <View testID={testID} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
               <View style={styles.handle} />

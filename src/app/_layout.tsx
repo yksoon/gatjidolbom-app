@@ -1,8 +1,9 @@
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaProvider } from 'react-native-safe-area-context';
+import { readSimInsets } from '@/lib/simInsets';
 import { BootSplash } from '@/components/BootSplash';
 import { attachAutoRefresh } from '@/lib/autoRefresh';
 import { attachAppBadge } from '@/lib/appBadge';
@@ -148,10 +149,19 @@ export default function RootLayout() {
   useSessionRevalidate();
   return (
     <SafeAreaProvider>
+      <SimInsetsGate>
       {/* Edge-to-Edge: 배경색은 강제하지 않고 글자색(style)만 테마에 맞춘다 */}
       <StatusBar style={statusBarStyle} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       <BootSplash ready={bootReady} returning={returning} />
+      </SimInsetsGate>
     </SafeAreaProvider>
   );
+}
+
+/** 웹 캡처 전용(EXPO_PUBLIC_SIM_INSETS=1 export): URL 값이 있으면 insets 를 덮어쓴다. 네이티브·프로덕션은 항상 null 이라 통과만 한다. */
+function SimInsetsGate({ children }: { children: React.ReactNode }) {
+  const sim = React.useMemo(() => readSimInsets(), []);
+  if (!sim) return <>{children}</>;
+  return <SafeAreaInsetsContext.Provider value={sim}>{children}</SafeAreaInsetsContext.Provider>;
 }

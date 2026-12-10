@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius, touch, useThemedStyles, type Theme } from '@/theme';
 
@@ -8,9 +9,10 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLab
   tone?: 'default' | 'destructive'; onConfirm: () => void; onCancel: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
+  const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <View style={styles.scrim} testID="confirm-dialog">
+      <View style={[styles.scrim, { paddingLeft: 24 + insets.left, paddingRight: 24 + insets.right }]} testID="confirm-dialog">
         <View style={styles.box} accessibilityViewIsModal>
           <Text style={styles.title}>{title}</Text>
           {message ? <Text style={styles.message}>{message}</Text> : null}

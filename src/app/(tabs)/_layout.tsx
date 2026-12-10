@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
+import { TabRail } from '@/components/TabRail';
+import { InRailContext } from '@/hooks/railContext';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -37,11 +39,14 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   // 모바일 Safari 하단 주소창/홈 인디케이터 위에서도 답답하지 않도록 여유 패딩
   const bottom = Math.max(insets.bottom, 10);
-  const { split } = useLayoutMode();
+  const { split, rail } = useLayoutMode();
+  const railOptions = rail ? { tabBarPosition: 'right' as const, tabBar: (props: any) => <TabRail {...props} /> } : {};
   return (
+    <InRailContext.Provider value={rail}>
     <Tabs
       screenOptions={{
         headerShown: false,
+        ...railOptions,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.warmGray,
         tabBarStyle: {
@@ -64,6 +69,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="contribution" options={{ title: '돌봄 흐름', tabBarIcon: tabIcon('pie-chart', 'pie-chart-outline', '돌봄 흐름') }} />
       <Tabs.Screen name="settings" options={{ title: '설정', tabBarIcon: tabIcon('settings', 'settings-outline', '설정') }} />
     </Tabs>
+    </InRailContext.Provider>
   );
 }
 

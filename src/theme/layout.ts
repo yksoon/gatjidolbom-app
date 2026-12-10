@@ -10,9 +10,30 @@ export const SPLIT_MAX_WIDTH = 1200;
 /** 분할 두 열 사이 간격. 1:1 분할이라 펼친 Duo의 힌지(정중앙)가 이 거터에 떨어진다. */
 export const SPLIT_GAP = 24;
 
+/** 화면 비율(긴 변/짧은 변)이 이 값 미만이면 회전을 허용한다(Duo 외부 1.46·내부 1.42). 길쭉한 폰(≥1.6)은 세로 잠금. */
+export const ASPECT_LOCK_MIN = 1.6;
+/** 오른쪽 inset 이 이 값 이상이면 상태 열(레일) 후보. */
+export const RAIL_MIN_INSET = 40;
+/** 레일 탭 위쪽 예약 높이(상태 열 높이 추정, pt). */
+export const RAIL_TOP_RESERVE = 120;
+/** 레일 탭 최소 폭(pt). */
+export const RAIL_MIN_WIDTH = 64;
+
 export interface LayoutMode { split: boolean; allowRotate: boolean }
+export interface RailInsets { top: number; right: number; bottom: number; left: number }
 
 /** 창 크기만으로 판정한다(방향값 사용 금지). */
 export function layoutModeFor(w: number, h: number): LayoutMode {
-  return { split: w >= SPLIT_MIN_WIDTH && w > h, allowRotate: Math.min(w, h) >= ROTATE_MIN_SHORT_SIDE };
+  const short = Math.min(w, h);
+  const long = Math.max(w, h);
+  const allowRotate = short >= ROTATE_MIN_SHORT_SIDE || (short > 0 && long / short < ASPECT_LOCK_MIN);
+  return { split: w >= SPLIT_MIN_WIDTH && w > h, allowRotate };
+}
+
+/** 오른쪽 세로 상태 열(Duo 등) 감지: insets 기준(방향값·기기명 금지). Android 는 제외. */
+export function railModeFor(insets: RailInsets, platform: string): boolean {
+  return (platform === 'ios' || platform === 'web')
+    && insets.right >= RAIL_MIN_INSET
+    && insets.bottom < 8
+    && insets.right > insets.left + 16;
 }

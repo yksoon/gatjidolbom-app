@@ -41,7 +41,7 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]} testID="welcome-screen">
+    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16), paddingLeft: insets.left, paddingRight: insets.right }]} testID="welcome-screen">
       <View style={styles.top}>
         <Pressable testID="welcome-skip" accessibilityRole="button" accessibilityLabel="건너뛰기" onPress={() => void finish()} style={styles.skip} hitSlop={8}>
           <Text style={styles.skipText}>건너뛰기</Text>

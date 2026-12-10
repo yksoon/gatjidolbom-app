@@ -17,7 +17,7 @@
 ## UX 규칙
 - 모든 메인 탭(오늘·캘린더·돌봄 흐름·설정) 최하단(탭바 바로 위)에 배너 1개, free만. 체크인 버튼과 인접 금지: `Screen banner`가 스크롤 영역 밖에 두고(구분선+여백, 스크롤 콘텐츠 하단 여백 56) 로드 전/실패/키보드 표시 땐 높이 0. 로그인·웰컴·온보딩·바텀시트에는 넣지 않는다. 웹은 숨김. 네이티브 `BannerAdSlot.native.tsx` / 웹 `BannerAdSlot.tsx`.
 - 광고 설정은 `src/config/ads.ts`(배너 unit ID 실제값 기본 고정, EXPO_PUBLIC_ADMOB_BANNER_IOS/ANDROID로 덮어쓰기 가능, __DEV__/Jest는 항상 Google 테스트 ID) + app.json 플러그인 옵션(실제 App ID). `requestNonPersonalizedAdsOnly: true`, SKAdNetworkItems는 Google 권장 50개 전체(app.json).
-- 화면 크기·방향은 항상 `useWindowDimensions()`로 반응형으로 읽고(`Dimensions.get` 초기 1회 읽기 금지), 방향·분할은 창 크기 기준(`layoutModeFor`, 방향값 금지): 짧은 변 <600이면 `PORTRAIT_UP` 잠금(`orientationPolicy`), ≥600이면 회전 허용, 폭≥900 가로 창은 `Screen aside`로 1:1 두 열 분할(최대 1200, 거터 24 = Duo 힌지 위치, 열 안 배너 금지). 콘텐츠 폭 상한은 `src/theme/layout.ts`의 `CONTENT_MAX_WIDTH`(640).
+- 화면 크기·방향은 항상 `useWindowDimensions()`로 반응형으로 읽고(`Dimensions.get` 초기 1회 읽기 금지), 방향·분할은 창 크기 기준(`layoutModeFor`, 방향값 금지): 비율<1.6 또는 짧은 변≥600이면 회전 허용(그 외 `PORTRAIT_UP` 잠금, `orientationPolicy`), 오른쪽 상태 열(insets) 기기는 레일 탭·배너는 콘텐츠 최하단(레일 금지), 폭≥900 가로 창은 `Screen aside`로 1:1 두 열 분할(최대 1200, 거터 24 = Duo 힌지 위치, 열 안 배너 금지). 콘텐츠 폭 상한은 `src/theme/layout.ts`의 `CONTENT_MAX_WIDTH`(640).
 - 기여도는 승패 점수판 아님: 순위/우승/경쟁 표현 금지. 분담 비율·시간대·카테고리·합의 가중치·리액션.
 - 플랜 판정은 `src/utils/plan.ts` 한 곳.
 - ATT 미사용: NSUserTrackingUsageDescription 금지. Edge-to-Edge: StatusBar/NavigationBar 색 강제 금지.
