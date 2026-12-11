@@ -96,6 +96,20 @@ export default function ContributionScreen() {
         ))}
       </View>
 
+      {c.togetherCount > 0 ? (
+        <Card>
+          <H2>함께한 돌봄</H2>
+          <View testID="together-summary" style={{ gap: 6 }}>
+            <Soft>{`이번 기간 함께한 돌봄 ${c.togetherCount}건, 참여한 모두의 돌봄으로 담겼어요.`}</Soft>
+            <View style={styles.row}>
+              {c.members.filter((m) => m.togetherCount > 0).map((m) => (
+                <Badge key={m.userId} tone="sage" label={`${m.name} · 함께 ${m.togetherCount}건 포함`} />
+              ))}
+            </View>
+          </View>
+        </Card>
+      ) : null}
+
       {split ? null : categorySection}
 
       <Card>

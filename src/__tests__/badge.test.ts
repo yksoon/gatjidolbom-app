@@ -7,7 +7,7 @@ const item = (id: string, days: number[] | null = [1], over: Partial<ScheduleIte
   scheduled_date: null, recurrence_days: days, is_active: true, created_at: '', ...over,
 });
 const log = (itemId: string | null, at: string): CheckinLog => ({
-  id: `l-${itemId}-${at}`, space_id: 's', schedule_item_id: itemId, actor_user_id: 'u', category: 'feeding',
+  id: `l-${itemId}-${at}`, space_id: 's', schedule_item_id: itemId, actor_user_id: 'u', with_user_ids: [], category: 'feeding',
   time_slot: 'weekday_day', checked_at: at, note: null, reaction: null, applied_weight: 1,
 });
 const today = '2026-12-07T01:00:00Z'; // KST 10:00

@@ -105,6 +105,14 @@ describe('체크인 알림 대상·문구', () => {
     expect(msgs[0].body).toBe("아빠가 '목욕'을 완료했어요");
     expect(msgs[0].data).toEqual({ type: 'checkin', checkinId: 'c1' });
   });
+  it('함께 기록: 포함된 사람과 그 외 사람에게 다른 문구, 기록자 제외', () => {
+    const ms = [...members, { space_id: 's1', user_id: 'aunt', display_name: '이모' }];
+    const tk = [...tokens, { user_id: 'aunt', token: 'ExponentPushToken[aunt1]' }];
+    const msgs = planCheckinNotifications({ ...base, members: ms, tokens: tk, prefs: [], withUserIds: ['mom'], withNames: ['엄마'] });
+    expect(msgs.filter((m) => m.to.includes('mom')).every((m) => m.body === "아빠가 '목욕'을 함께 완료로 기록했어요")).toBe(true);
+    expect(msgs.find((m) => m.to === 'ExponentPushToken[aunt1]')!.body).toBe("아빠·엄마가 함께 '목욕'을 완료했어요");
+    expect(msgs.some((m) => m.to.includes('dad'))).toBe(false);
+  });
   it('체크인 알림을 끈 사용자는 제외', () => {
     expect(planCheckinNotifications({ ...base, prefs: [pref('mom', { checkin_enabled: false })] })).toHaveLength(0);
   });

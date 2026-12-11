@@ -152,7 +152,7 @@ describe('네이버 플로우', () => {
 });
 
 describe('Realtime 이벤트 반영 (순수 함수)', () => {
-  const log = (id: string, at: string, extra: Partial<CheckinLog> = {}): CheckinLog => ({ id, space_id: 's', schedule_item_id: null, actor_user_id: 'u1', category: 'nap', time_slot: 'night', checked_at: at, note: null, reaction: null, applied_weight: 1.5, ...extra });
+  const log = (id: string, at: string, extra: Partial<CheckinLog> = {}): CheckinLog => ({ id, space_id: 's', schedule_item_id: null, actor_user_id: 'u1', with_user_ids: [], category: 'nap', time_slot: 'night', checked_at: at, note: null, reaction: null, applied_weight: 1.5, ...extra });
   const ev = (table: string, eventType: RtEvent['eventType'], n: object | null, o: object | null = null): RtEvent => ({ table, eventType, new: n as RtEvent['new'], old: o as RtEvent['old'] });
 
   it('배우자 체크인 INSERT 는 시간순으로 추가되고 중복 이벤트는 멱등', () => {

@@ -31,7 +31,7 @@ const item = (id: string, time: string): ScheduleItem => ({
   scheduled_date: null, recurrence_days: [0, 1, 2, 3, 4, 5, 6], is_active: true, created_at: '',
 });
 const logAt = (id: string, itemId: string | null, iso: string): CheckinLog => ({
-  id, space_id: 's', schedule_item_id: itemId, actor_user_id: 'a', category: 'feeding', time_slot: 'weekday_day',
+  id, space_id: 's', schedule_item_id: itemId, actor_user_id: 'a', with_user_ids: [], category: 'feeding', time_slot: 'weekday_day',
   checked_at: iso, note: null, reaction: null, applied_weight: 1,
 });
 

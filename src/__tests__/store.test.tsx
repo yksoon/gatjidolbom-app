@@ -77,6 +77,38 @@ describe('데이터 레이어', () => {
     await act(async () => { await useApp.getState().toggleReaction(theirs.id, 'heart'); });
     expect(useApp.getState().logs!.find((l) => l.id === theirs.id)!.reaction).toBeNull();
   });
+  it('함께 체크인: with 저장·본인 제외, 참여자 리액션 차단, 빠지기·actor 수정', async () => {
+    const s0 = useApp.getState();
+    const me = s0.currentUserId!;
+    const other = s0.members!.find((m) => m.user_id !== me)!.user_id;
+    const ids = new Set(s0.logs!.map((l) => l.id));
+    const item = s0.schedule!.find((i) => i.id === 's-ped')!;
+    await act(async () => { await useApp.getState().checkIn(item.id, undefined, [other, me, other]); });
+    const added = useApp.getState().logs!.find((l) => !ids.has(l.id))!;
+    expect(added.with_user_ids).toEqual([other]);
+    // actor 는 리액션 불가(기존), 참여자 아닌 사람 로그는 가능
+    await act(async () => { await useApp.getState().toggleReaction(added.id, 'heart'); });
+    expect(useApp.getState().logs!.find((l) => l.id === added.id)!.reaction).toBeNull();
+    // 상대로 전환하면 참여자라서 리액션 불가
+    await act(async () => { await useApp.getState().switchUser(other); });
+    await act(async () => { await useApp.getState().toggleReaction(added.id, 'heart'); });
+    expect(useApp.getState().logs!.find((l) => l.id === added.id)!.reaction).toBeNull();
+    // actor 가 아닌 사람은 setCheckinWith 무시
+    await act(async () => { await useApp.getState().setCheckinWith(added.id, []); });
+    expect(useApp.getState().logs!.find((l) => l.id === added.id)!.with_user_ids).toEqual([other]);
+    // 본인만 빠지기
+    await act(async () => { await useApp.getState().leaveCheckin(added.id); });
+    expect(useApp.getState().logs!.find((l) => l.id === added.id)!.with_user_ids).toEqual([]);
+    // 빠진 뒤에는 상대 기록이라 리액션 가능
+    await act(async () => { await useApp.getState().toggleReaction(added.id, 'heart'); });
+    expect(useApp.getState().logs!.find((l) => l.id === added.id)!.reaction).toBe('heart');
+    // actor 가 다시 함께한 사람 수정
+    await act(async () => { await useApp.getState().switchUser(me); });
+    await act(async () => { await useApp.getState().setCheckinWith(added.id, [other]); });
+    expect(useApp.getState().logs!.find((l) => l.id === added.id)!.with_user_ids).toEqual([other]);
+    await act(async () => { await useApp.getState().quickLog('diaper', [other]); });
+    expect(useApp.getState().logs!.filter((l) => !ids.has(l.id)).some((l) => l.note === '기저귀' && l.with_user_ids[0] === other)).toBe(true);
+  });
   it('가중치 변경과 플랜 전환이 영속화된다', async () => {
     await act(async () => { await useApp.getState().adjustWeight('feeding', 'night', 0.1); });
     await act(async () => { await useApp.getState().setPlan('paid'); });

@@ -18,10 +18,10 @@ Deno.serve(async (req) => {
     if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return json(400, { error: 'bad request' });
 
     const admin = adminClient();
-    const log = await admin.from('checkin_logs').select('id,space_id,actor_user_id,schedule_item_id,category,note').eq('id', id).maybeSingle();
+    const log = await admin.from('checkin_logs').select('id,space_id,actor_user_id,schedule_item_id,category,note,with_user_ids').eq('id', id).maybeSingle();
     if (log.error) throw new Error(`log ${log.error.code}`);
     if (!log.data) return json(200, { sent: 0 });
-    const row = log.data as { id: string; space_id: string; actor_user_id: string; schedule_item_id: string | null; category: string; note: string | null };
+    const row = log.data as { id: string; space_id: string; actor_user_id: string; schedule_item_id: string | null; category: string; note: string | null; with_user_ids: string[] | null };
 
     const [members, item] = await Promise.all([
       admin.from('space_members').select('space_id,user_id,display_name').eq('space_id', row.space_id),
@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
     if (members.error) throw new Error(`members ${members.error.code}`);
     const list = (members.data ?? []) as NotifyMember[];
     const actor = list.find((m) => m.user_id === row.actor_user_id);
+    const withIds = (row.with_user_ids ?? []).filter((id) => list.some((m) => m.user_id === id)); // 탈퇴·추방된 id 제외
     const others = list.filter((m) => m.user_id !== row.actor_user_id).map((m) => m.user_id);
     if (others.length === 0) return json(200, { sent: 0 });
 
@@ -49,6 +50,8 @@ Deno.serve(async (req) => {
       prefs: (prefs.data ?? []) as NotifyPrefs[],
       tokens: (tokens.data ?? []) as PushToken[],
       checkinId: row.id,
+      withUserIds: withIds,
+      withNames: list.filter((m) => withIds.includes(m.user_id)).map((m) => m.display_name),
     });
     return json(200, await sendPush(admin, messages));
   } catch (e) {

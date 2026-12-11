@@ -6,7 +6,7 @@ import { reportApiError } from '@/lib/sessionCheck';
 import { saveWidgetState } from '@/native/widgetBridge';
 import { clampWeight, resolveWeight } from '@/domain/weights';
 import { coreWeightRows, coreWeightValue, type CoreWeightId } from '@/domain/coreWeights';
-import { QUICK_LOG_OPTIONS } from '@/domain/checkin';
+import { QUICK_LOG_OPTIONS, participantsOf } from '@/domain/checkin';
 import type { Category, PlanTier, Reaction, Role, WeightSlot } from '@/domain/types';
 
 interface AppState extends Partial<Snapshot> {
@@ -17,9 +17,13 @@ interface AppState extends Partial<Snapshot> {
   repoKind: 'supabase' | 'local-mock';
   init(): Promise<void>;
   switchUser(userId: string): Promise<void>;
-  checkIn(itemId: string, note?: string): Promise<void>;
+  checkIn(itemId: string, note?: string, withIds?: string[]): Promise<void>;
   undoCheckin(logId: string): Promise<void>;
-  quickLog(optionKey: string): Promise<void>;
+  quickLog(optionKey: string, withIds?: string[]): Promise<void>;
+  /** 함께한 사람 수정 (기록한 사람만) */
+  setCheckinWith(logId: string, ids: string[]): Promise<void>;
+  /** 함께 기록에서 본인만 빠지기 */
+  leaveCheckin(logId: string): Promise<void>;
   updateSchedule(id: string, patch: SchedulePatch): Promise<void>;
   deleteSchedule(id: string): Promise<void>;
   updateSpaceName(name: string): Promise<void>;
@@ -43,6 +47,9 @@ interface AppState extends Partial<Snapshot> {
   /** 당겨서 새로고침: resync 와 같은 Promise 를 쓰며 refreshing 스피너만 켠다 */
   pullRefresh(): Promise<void>;
 }
+
+/** 함께한 사람 id 정리: 중복·본인 제거 */
+const cleanWith = (ids: string[] | undefined, me: string): string[] => [...new Set(ids ?? [])].filter((x) => x && x !== me);
 
 export const useApp = create<AppState>((set, get) => {
   const repo = () => getRepository();
@@ -76,7 +83,7 @@ export const useApp = create<AppState>((set, get) => {
       await guard(refresh);
     },
     switchUser: (userId) => guard(async () => { await repo().setCurrentUser(userId); await refresh(); }),
-    checkIn: (itemId, note) =>
+    checkIn: (itemId, note, withIds) =>
       guard(async () => {
         const { schedule, currentUserId } = get();
         const item = schedule?.find((i) => i.id === itemId);
@@ -86,6 +93,7 @@ export const useApp = create<AppState>((set, get) => {
           actor_user_id: currentUserId,
           category: item.category,
           note: note?.trim() ? note.trim() : null,
+          with_user_ids: cleanWith(withIds, currentUserId),
           at: new Date(),
         });
         await refresh();
@@ -95,13 +103,29 @@ export const useApp = create<AppState>((set, get) => {
         await repo().deleteCheckin(logId);
         await refresh();
       }),
-    quickLog: (optionKey) =>
+    quickLog: (optionKey, withIds) =>
       guard(async () => {
         const opt = QUICK_LOG_OPTIONS.find((o) => o.key === optionKey);
         const { currentUserId } = get();
         if (!opt || !currentUserId) return;
         // schedule_item_id = null, time_slot·applied_weight 는 Repository 가 시각·가중치로 자동 계산
-        await repo().addCheckin({ schedule_item_id: null, actor_user_id: currentUserId, category: opt.category, note: opt.label, at: new Date() });
+        await repo().addCheckin({ schedule_item_id: null, actor_user_id: currentUserId, category: opt.category, note: opt.label, with_user_ids: cleanWith(withIds, currentUserId), at: new Date() });
+        await refresh();
+      }),
+    setCheckinWith: (logId, ids) =>
+      guard(async () => {
+        const { logs, currentUserId } = get();
+        const log = logs?.find((l) => l.id === logId);
+        if (!log || !currentUserId || log.actor_user_id !== currentUserId) return; // actor 만
+        await repo().updateCheckinWith(logId, cleanWith(ids, currentUserId));
+        await refresh();
+      }),
+    leaveCheckin: (logId) =>
+      guard(async () => {
+        const { logs, currentUserId } = get();
+        const log = logs?.find((l) => l.id === logId);
+        if (!log || !currentUserId || !(log.with_user_ids ?? []).includes(currentUserId)) return;
+        await repo().updateCheckinWith(logId, log.with_user_ids.filter((x) => x !== currentUserId));
         await refresh();
       }),
     updateSchedule: (id, patch) => guard(async () => { await repo().updateSchedule(id, patch); await refresh(); }),
@@ -121,7 +145,7 @@ export const useApp = create<AppState>((set, get) => {
         const { logs, currentUserId } = get();
         const log = logs?.find((l) => l.id === logId);
         // 리액션은 상대방의 기록에만 남길 수 있다. 같은 리액션을 다시 누르면 해제.
-        if (!log || log.actor_user_id === currentUserId) return;
+        if (!log || !currentUserId || participantsOf(log).includes(currentUserId)) return; // 참여자(actor·함께)는 리액션 불가
         await repo().setReaction(logId, log.reaction === reaction ? null : reaction);
         await refresh();
       }),

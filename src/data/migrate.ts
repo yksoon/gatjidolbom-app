@@ -29,7 +29,7 @@ export function migrateSnapshot(raw: unknown, nowIso: string = new Date().toISOS
     }
   }
   const schedule: ScheduleItem[] = s.schedule.map((i) => ({ ...i, is_active: i.is_active ?? true }));
-  const logs: CheckinLog[] = s.logs.map((l) => ({ ...l, reaction: l.reaction ?? null, note: l.note ?? null, applied_weight: Number(l.applied_weight) || 1 }));
+  const logs: CheckinLog[] = s.logs.map((l) => ({ ...l, with_user_ids: l.with_user_ids ?? [], reaction: l.reaction ?? null, note: l.note ?? null, applied_weight: Number(l.applied_weight) || 1 }));
   const currentUserId = members.some((m) => m.user_id === s.currentUserId) ? (s.currentUserId as string) : (members[0]?.user_id ?? '');
   return { space, members, weights, schedule, logs, currentUserId, schemaVersion: SCHEMA_VERSION };
 }

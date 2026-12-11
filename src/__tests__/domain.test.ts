@@ -54,7 +54,7 @@ describe('resolveWeight', () => {
 describe('기여도', () => {
   const members: SpaceMember[] = ['a', 'b'].map((u) => ({ id: u, space_id: 's', user_id: u, display_name: u, role: 'parent', push_token: null, joined_at: '' }));
   const log = (actor: string, slot: CheckinLog['time_slot'], i: number): CheckinLog => ({
-    id: `${actor}${slot}${i}`, space_id: 's', schedule_item_id: null, actor_user_id: actor, category: 'feeding', time_slot: slot,
+    id: `${actor}${slot}${i}`, space_id: 's', schedule_item_id: null, actor_user_id: actor, with_user_ids: [], category: 'feeding', time_slot: slot,
     checked_at: '2026-12-01T00:00:00Z', note: null, reaction: null, applied_weight: 1,
   });
   // 횟수는 5:5 로 같다
@@ -71,6 +71,28 @@ describe('기여도', () => {
     const after = computeContribution(logs, members, [w('feeding', 'night', 2.0)], 'current');
     expect(after.members[0].percent).toBe(67);
     expect(computeContribution(logs, members, [w('feeding', 'night', 2.0)], 'snapshot').members[0].percent).toBe(50);
+  });
+  it('함께 기록: 참여자 각자 전액·건수 +1, 구간 total 은 로그당 1회, togetherCount', () => {
+    const together: CheckinLog = { ...log('a', 'night', 9), with_user_ids: ['b'] };
+    const c = computeContribution([together], members, [w('feeding', 'night', 1.5)], 'current');
+    expect(c.members.map((m) => m.weightSum)).toEqual([1.5, 1.5]);
+    expect(c.members.map((m) => m.count)).toEqual([1, 1]);
+    expect(c.members.map((m) => m.togetherCount)).toEqual([1, 1]);
+    expect(c.members.map((m) => m.percent)).toEqual([50, 50]);
+    expect(c.total).toBe(1.5);
+    expect(c.count).toBe(1);
+    expect(c.togetherCount).toBe(1);
+    const night = c.bySlot.find((s) => s.key === 'night')!;
+    expect(night.total).toBe(1.5);
+    expect(night.percent).toBe(100);
+    expect(night.byMember.map((m) => m.count)).toEqual([1, 1]);
+    expect(c.byCategory.find((k) => k.key === 'feeding')!.total).toBe(1.5);
+  });
+  it('with 없는 구데이터(undefined)도 actor 만 집계', () => {
+    const legacy = { ...log('a', 'night', 8), with_user_ids: undefined } as unknown as CheckinLog;
+    const c = computeContribution([legacy], members, [], 'current');
+    expect(c.members.map((m) => m.count)).toEqual([1, 0]);
+    expect(c.togetherCount).toBe(0);
   });
   it('퍼센트 합은 항상 100, 빈 입력은 0', () => {
     expect(toPercents([1, 1, 1]).reduce((a, b) => a + b, 0)).toBe(100);

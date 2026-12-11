@@ -1,5 +1,6 @@
 import { CATEGORIES, TIME_SLOTS } from './types';
 import type { Category, CheckinLog, SpaceMember, TaskWeight, TimeSlot } from './types';
+import { participantsOf } from './checkin';
 import { resolveWeight } from './weights';
 
 /**
@@ -16,6 +17,8 @@ export interface MemberShare {
   name: string;
   weightSum: number;
   count: number;
+  /** 이 구성원이 참여한 기록 중 '함께' 기록 건수 (count 에 포함됨) */
+  togetherCount: number;
   percent: number;
 }
 export interface BucketShare<K extends string> {
@@ -30,6 +33,8 @@ export interface ContributionResult {
   mode: ContributionMode;
   total: number;
   count: number;
+  /** 둘 이상이 함께 한 기록 건수 */
+  togetherCount: number;
   members: MemberShare[]; // 구성원 고정 순서 (점수순 정렬 금지)
   bySlot: BucketShare<TimeSlot>[];
   byCategory: BucketShare<Category>[];
@@ -73,18 +78,33 @@ export function computeContribution(
   const catMember = new Map<string, number>();
   const slotCount = new Map<string, number>();
   const catCount = new Map<string, number>();
+  const togBy = new Map<string, number>();
   let total = 0;
+  let togetherCount = 0;
   for (const log of logs) {
     const w = logWeight(log, weights, mode);
-    total += w;
-    sumBy.set(log.actor_user_id, (sumBy.get(log.actor_user_id) ?? 0) + w);
-    cntBy.set(log.actor_user_id, (cntBy.get(log.actor_user_id) ?? 0) + 1);
-    const sk = `${log.time_slot}|${log.actor_user_id}`;
-    const ck = `${log.category}|${log.actor_user_id}`;
-    slotMember.set(sk, (slotMember.get(sk) ?? 0) + w);
-    catMember.set(ck, (catMember.get(ck) ?? 0) + w);
-    slotCount.set(sk, (slotCount.get(sk) ?? 0) + 1);
-    catCount.set(ck, (catCount.get(ck) ?? 0) + 1);
+    total += w; // 함께 기록도 로그당 w 1회만 (전체 대비 비율 기준)
+    const parts = participantsOf(log);
+    if (parts.length > 1) togetherCount += 1;
+    // 함께 기록은 참여자 각자에게 가중치 전액·건수 +1 (0.5 분배 아님)
+    for (const uid of parts) {
+      sumBy.set(uid, (sumBy.get(uid) ?? 0) + w);
+      cntBy.set(uid, (cntBy.get(uid) ?? 0) + 1);
+      if (parts.length > 1) togBy.set(uid, (togBy.get(uid) ?? 0) + 1);
+      const sk = `${log.time_slot}|${uid}`;
+      const ck = `${log.category}|${uid}`;
+      slotMember.set(sk, (slotMember.get(sk) ?? 0) + w);
+      catMember.set(ck, (catMember.get(ck) ?? 0) + w);
+      slotCount.set(sk, (slotCount.get(sk) ?? 0) + 1);
+      catCount.set(ck, (catCount.get(ck) ?? 0) + 1);
+    }
+  }
+  const slotTotal = new Map<string, number>();
+  const catTotal = new Map<string, number>();
+  for (const log of logs) {
+    const w = logWeight(log, weights, mode);
+    slotTotal.set(log.time_slot, (slotTotal.get(log.time_slot) ?? 0) + w);
+    catTotal.set(log.category, (catTotal.get(log.category) ?? 0) + w);
   }
   const sums = members.map((m) => sumBy.get(m.user_id) ?? 0);
   const pcts = toPercents(sums);
@@ -93,11 +113,12 @@ export function computeContribution(
     name: m.display_name,
     weightSum: Math.round(sums[i] * 100) / 100,
     count: cntBy.get(m.user_id) ?? 0,
+    togetherCount: togBy.get(m.user_id) ?? 0,
     percent: pcts[i],
   }));
 
-  const bucket = <K extends string>(keys: K[], map: Map<string, number>, counts: Map<string, number>): BucketShare<K>[] => {
-    const totals = keys.map((k) => members.reduce((a, m) => a + (map.get(`${k}|${m.user_id}`) ?? 0), 0));
+  const bucket = <K extends string>(keys: K[], map: Map<string, number>, counts: Map<string, number>, totalMap: Map<string, number>): BucketShare<K>[] => {
+    const totals = keys.map((k) => totalMap.get(k) ?? 0); // 로그당 w 1회만
     const keyPct = toPercents(totals);
     return keys.map((k, i) => ({
       key: k,
@@ -115,8 +136,9 @@ export function computeContribution(
     mode,
     total: Math.round(total * 100) / 100,
     count: logs.length,
+    togetherCount,
     members: memberShares,
-    bySlot: bucket(TIME_SLOTS, slotMember, slotCount),
-    byCategory: bucket(CATEGORIES, catMember, catCount),
+    bySlot: bucket(TIME_SLOTS, slotMember, slotCount, slotTotal),
+    byCategory: bucket(CATEGORIES, catMember, catCount, catTotal),
   };
 }

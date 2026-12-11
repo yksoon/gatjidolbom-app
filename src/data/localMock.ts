@@ -85,6 +85,12 @@ export class LocalMockRepository implements Repository {
     s.logs.forEach((l) => { if (l.schedule_item_id === id) l.schedule_item_id = null; });
     await this.persist();
   }
+  async updateCheckinWith(logId: string, ids: string[]) {
+    const s = await this.ensure();
+    const l = s.logs.find((x) => x.id === logId);
+    if (l) l.with_user_ids = [...new Set(ids)].filter((x) => x !== l.actor_user_id);
+    await this.persist();
+  }
   async deleteCheckin(logId: string) {
     const s = await this.ensure();
     s.logs = s.logs.filter((l) => l.id !== logId);
@@ -112,6 +118,7 @@ export class LocalMockRepository implements Repository {
     const meta = checkinMeta(s.weights, c.category, c.at); // time_slot + applied_weight 스냅샷
     const log: CheckinLog = {
       id: uid('log'), space_id: s.space.id, schedule_item_id: c.schedule_item_id, actor_user_id: c.actor_user_id,
+      with_user_ids: [...new Set(c.with_user_ids ?? [])].filter((x) => x !== c.actor_user_id),
       category: c.category, time_slot: meta.time_slot, checked_at: c.at.toISOString(), note: c.note, reaction: null,
       applied_weight: meta.applied_weight,
     };

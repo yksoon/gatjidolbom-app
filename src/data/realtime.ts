@@ -14,7 +14,7 @@ type Row = Record<string, unknown>;
 
 const normSchedule = (r: Row) => ({ ...r, scheduled_time: String(r.scheduled_time ?? '').slice(0, 5) }) as unknown as ScheduleItem;
 const normWeight = (r: Row) => ({ ...r, weight: Number(r.weight) }) as unknown as TaskWeight;
-const normLog = (r: Row) => ({ ...r, applied_weight: Number(r.applied_weight) }) as unknown as CheckinLog;
+const normLog = (r: Row) => ({ ...r, with_user_ids: (r.with_user_ids as string[] | null) ?? [], applied_weight: Number(r.applied_weight) }) as unknown as CheckinLog;
 
 function upsert<T extends { id: string }>(list: T[], row: T): T[] {
   const i = list.findIndex((x) => x.id === row.id);
