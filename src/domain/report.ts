@@ -26,7 +26,7 @@ export function monthlySummaries(logs: CheckinLog[], members: SpaceMember[], wei
     return {
       month,
       count: ls.length,
-      text: `함께 나눈 돌봄 ${ls.length}건 (${split}). ${SLOT_LABEL[topSlot.key]}에 돌봄이 가장 모였고, ${CATEGORY_LABEL[topCat.key]}이(가) 큰 비중이었어요. 서로 건넨 마음 ${hugs}번.`,
+      text: `함께 나눈 돌봄 ${ls.length}건 (${split}). ${SLOT_LABEL[topSlot.key]}에 돌봄이 가장 모였고, ${CATEGORY_LABEL[topCat.key]}이(가) 큰 비중이었어요. 서로 건넨 마음 ${hugs}번.${c.togetherCount > 0 ? ` 함께한 돌봄 ${c.togetherCount}건.` : ''}`,
     };
   });
 }

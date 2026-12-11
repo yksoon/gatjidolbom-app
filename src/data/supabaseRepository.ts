@@ -67,7 +67,7 @@ export class SupabaseRepository implements Repository {
       members,
       weights: weights.map((w) => ({ ...w, weight: Number(w.weight) })),
       schedule: schedule.map((s) => ({ ...s, scheduled_time: String(s.scheduled_time).slice(0, 5) })),
-      logs: logs.map((l) => ({ ...l, applied_weight: Number(l.applied_weight) })),
+      logs: logs.map((l) => ({ ...l, with_user_ids: l.with_user_ids ?? [], applied_weight: Number(l.applied_weight) })),
       currentUserId: uid,
     };
   }
@@ -88,6 +88,9 @@ export class SupabaseRepository implements Repository {
   }
   async deleteSchedule(id: string) {
     fail((await this.client.from('schedule_items').delete().eq('id', id)).error); // 기록은 on delete set null 로 유지
+  }
+  async updateCheckinWith(logId: string, ids: string[]) {
+    fail((await this.client.from('checkin_logs').update({ with_user_ids: ids }).eq('id', logId)).error);
   }
   async deleteCheckin(logId: string) {
     fail((await this.client.from('checkin_logs').delete().eq('id', logId)).error);
@@ -113,11 +116,13 @@ export class SupabaseRepository implements Repository {
       .insert({
         space_id: sid, schedule_item_id: c.schedule_item_id, actor_user_id: c.actor_user_id, category: c.category,
         time_slot: slot, checked_at: c.at.toISOString(), note: c.note, applied_weight: applied,
+        with_user_ids: c.with_user_ids ?? [], // 0011 미적용 서버면 PGRST204 → 재시도 없이 오류 표시(기여 누락 방지)
       })
       .select()
       .single();
     fail(error);
-    return { ...(data as CheckinLog), applied_weight: applied };
+    const row = data as CheckinLog;
+    return { ...row, with_user_ids: row.with_user_ids ?? [], applied_weight: applied };
   }
   async setReaction(logId: string, reaction: Reaction | null) {
     fail((await this.client.from('checkin_logs').update({ reaction }).eq('id', logId)).error);

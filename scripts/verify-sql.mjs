@@ -1,4 +1,4 @@
-// 마이그레이션 0001~0009 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
+// 마이그레이션 0001~0011 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
 // 사용: npm run verify:sql
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -30,6 +30,7 @@ await db.exec(sql('0007_push_notifications.sql'));
 await db.exec(sql('0008_lock_plan_columns.sql'));
 await db.exec(sql('0009_iap_transactions.sql'));
 await db.exec(sql('0010_care_space_baby.sql'));
+await db.exec(sql('0011_checkin_with_members.sql'));
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -124,6 +125,34 @@ await db.exec('reset role');
 await db.exec(`update public.care_spaces set plan_tier = 'paid' where id = '${created.id}'`);
 await as(C, `select * from public.join_care_space_by_code($1, '삼촌')`, [code]);
 
+// 0011: 함께 완료(with_user_ids) 제약·트리거. 이 시점 구성원 A·B·C.
+{
+  const S = created.id;
+  const ins = (actor, withIds) => `insert into public.checkin_logs (space_id, actor_user_id, category, time_slot, with_user_ids) values ('${S}', '${actor}', 'nap', 'night', '{${withIds.join(',')}}') returning id`;
+  await fails(A, ins(A, [A]), /check constraint/); // 본인 포함 거부
+  await fails(A, ins(A, [D]), /구성원만/); // 비구성원 거부
+  await fails(A, ins(A, [B, C, '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b2']), /check constraint|구성원만/); // 4명 초과 거부
+  const lid = (await as(A, ins(A, [B, B, C]))).rows[0].id; // 중복 제거
+  const row = async () => (await db.query(`select with_user_ids w from public.checkin_logs where id = '${lid}'`)).rows[0].w;
+  assert.deepEqual(await row(), [B, C]);
+  assert.equal((await as(B, `select count(*)::int n from public.checkin_logs where '${B}' = any(with_user_ids)`)).rows[0].n, 1);
+  // 참여자는 목록을 임의로 바꿀 수 없다(추가·타인 제거 거부), 본인만 빠지기는 허용
+  await fails(B, `update public.checkin_logs set with_user_ids = '{}' where id = '${lid}'`, /본인만 빠질 수/);
+  await fails(B, `update public.checkin_logs set with_user_ids = '{${B}}' where id = '${lid}'`, /본인만 빠질 수/);
+  await as(B, `update public.checkin_logs set with_user_ids = '{${C}}' where id = '${lid}'`);
+  assert.deepEqual(await row(), [C]);
+  await fails(B, `update public.checkin_logs set with_user_ids = '{${B}}' where id = '${lid}'`, /본인만 빠질 수/);
+  // actor 는 자유롭게 수정
+  await as(A, `update public.checkin_logs set with_user_ids = '{${B},${C}}' where id = '${lid}'`);
+  // 탈퇴(B): 다른 구성원 기록의 공동 수행자 목록에서 제거 -> 이후 기존 탈퇴 검증은 계속된다
+  await as(B, `select public.delete_my_account()`);
+  assert.deepEqual(await row(), [C]);
+  await db.exec(`delete from public.checkin_logs where id = '${lid}'`);
+  await db.exec(`insert into auth.users values ('${B}','b@x')`);
+  await as(B, `select * from public.join_care_space_by_code($1, '아빠')`, [code]);
+  await as(B, `insert into public.checkin_logs (space_id, actor_user_id, category, time_slot) values ('${created.id}', '${B}', 'nap', 'night')`);
+  console.log('0011 checkin_with_members checks OK');
+}
 // 탈퇴: 공간이 남으면 본인 기록 삭제, 마지막 1명이면 공간 삭제
 await as(B, `select public.delete_my_account()`);
 assert.equal((await db.query(`select count(*)::int n from auth.users where id = '${B}'`)).rows[0].n, 0);

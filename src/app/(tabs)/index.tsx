@@ -30,7 +30,7 @@ function smooth() {
 export default function TodayScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { ready, space, members = [], schedule = [], logs = [], currentUserId, checkIn, toggleReaction, switchUser, undoCheckin, quickLog, error, pullRefresh, refreshing } = useApp();
+  const { ready, space, members = [], schedule = [], logs = [], currentUserId, checkIn, toggleReaction, switchUser, undoCheckin, quickLog, leaveCheckin, setCheckinWith, error, pullRefresh, refreshing } = useApp();
   const key = useToday((s) => s.todayKey);
   const view = useMemo(() => splitToday(schedule, logs, key), [schedule, logs, key]);
   const rate = completionRate(schedule, logs, key);
@@ -52,10 +52,10 @@ export default function TodayScreen() {
     const it = schedule.find((i) => i.id === l.schedule_item_id);
     return it ? it.title : l.note || CATEGORY_LABEL[l.category];
   };
-  const onQuick = async (k: string) => {
+  const onQuick = async (k: string, withIds?: string[]) => {
     setSheet(false);
     smooth();
-    await quickLog(k);
+    await quickLog(k, withIds);
     setToast('빠른 기록을 남겼어요. 잘못 눌렀다면 완료 목록에서 되돌릴 수 있어요.');
   };
 
@@ -101,14 +101,14 @@ export default function TodayScreen() {
         </View>
       ) : null}
       {view.pending.map((it) => (
-        <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} onCheck={(note) => { smooth(); void checkIn(it.id, note); }} />
+        <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} members={members} currentUserId={currentUserId ?? ''} onCheck={(note, withIds) => { smooth(); void checkIn(it.id, note, withIds); }} />
       ))}
 
       {view.doneLogs.length > 0 ? (
         <View style={{ gap: 8, marginTop: 8 }}>
           <H2>{`완료한 돌봄 (${view.doneLogs.length})`}</H2>
           {shown.map((l) => (
-            <DoneCard key={l.id} log={l} title={titleOf(l)} members={members} currentUserId={currentUserId ?? ''} onReact={toggleReaction} onUndo={(id) => { smooth(); void undoCheckin(id); }} />
+            <DoneCard key={l.id} log={l} title={titleOf(l)} members={members} currentUserId={currentUserId ?? ''} onReact={toggleReaction} onUndo={(id) => { smooth(); void undoCheckin(id); }} onLeave={(id) => { smooth(); void leaveCheckin(id); }} onChangeWith={(id, ids) => { void setCheckinWith(id, ids); }} />
           ))}
           {view.doneLogs.length > PREVIEW_COUNT ? (
             <Pressable testID="done-toggle" accessibilityRole="button" onPress={() => { smooth(); setExpanded((e) => !e); }} style={styles.moreBtn}>
@@ -120,7 +120,7 @@ export default function TodayScreen() {
       ) : null}
 
       {toast ? <Text style={styles.toast} testID="toast">{toast}</Text> : null}
-      <QuickLogSheet visible={sheet} onClose={() => setSheet(false)} onPick={onQuick} />
+      <QuickLogSheet visible={sheet} onClose={() => setSheet(false)} onPick={onQuick} members={members} currentUserId={currentUserId ?? ''} />
     </Screen>
   );
 }

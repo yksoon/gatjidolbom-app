@@ -31,6 +31,8 @@ export interface NewCheckin {
   actor_user_id: string;
   category: Category;
   note: string | null;
+  /** 함께 수행한 구성원 (actor 제외, 기본 []) */
+  with_user_ids?: string[];
   at: Date;
 }
 
@@ -43,6 +45,8 @@ export interface Repository {
   updateSchedule(id: string, patch: SchedulePatch): Promise<void>;
   deleteSchedule(id: string): Promise<void>;
   addCheckin(c: NewCheckin): Promise<CheckinLog>;
+  /** 함께한 사람 목록 교체 (actor 의 수정 또는 본인만 빠지기) */
+  updateCheckinWith(logId: string, ids: string[]): Promise<void>;
   /** 체크인 취소(되돌리기) */
   deleteCheckin(logId: string): Promise<void>;
   updateSpaceName(name: string): Promise<void>;

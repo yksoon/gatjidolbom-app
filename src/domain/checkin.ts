@@ -1,6 +1,6 @@
 import { resolveTimeSlot } from './timeSlot';
 import { resolveWeight } from './weights';
-import type { Category, TaskWeight, TimeSlot } from './types';
+import type { Category, CheckinLog, TaskWeight, TimeSlot } from './types';
 
 /** 체크인 시각·카테고리로부터 time_slot 과 applied_weight 를 자동 계산한다 (일정 체크인·빠른 기록 공통). */
 export function checkinMeta(
@@ -34,4 +34,9 @@ export function buildQuickLog(
   at: Date,
 ) {
   return { schedule_item_id: null, category: option.category, note: option.label, ...checkinMeta(weights, option.category, at) };
+}
+
+/** 기록의 모든 참여자 = [actor, ...with] (중복 제거). with 가 없는 구데이터는 actor 만. */
+export function participantsOf(log: Pick<CheckinLog, 'actor_user_id' | 'with_user_ids'>): string[] {
+  return [...new Set([log.actor_user_id, ...(log.with_user_ids ?? [])])];
 }

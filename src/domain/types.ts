@@ -62,6 +62,8 @@ export interface CheckinLog {
   space_id: string;
   schedule_item_id: string | null;
   actor_user_id: string;
+  /** 함께 완료: actor 를 제외한 공동 수행자 (구버전·Realtime null 은 [] 로 정규화) */
+  with_user_ids: string[];
   category: Category;
   time_slot: TimeSlot;
   checked_at: string;

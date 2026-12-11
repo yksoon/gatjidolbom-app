@@ -187,19 +187,30 @@ export interface CheckinNotifyInput {
   prefs: NotifyPrefs[];
   tokens: PushToken[];
   checkinId: string;
+  /** 함께 완료로 기록된 공동 수행자 (actor 제외). 없으면 []. */
+  withUserIds?: string[];
+  /** 공동 수행자 이름 (함께 알림 문구용, actor 제외) */
+  withNames?: string[];
 }
 
 /** 체크인 알림: 체크인한 본인은 제외, 같은 공간의 checkin_enabled 인 멤버에게만. */
 export function planCheckinNotifications(input: CheckinNotifyInput): PushMessage[] {
   const prefsBy = new Map(input.prefs.map((p) => [p.user_id, p]));
   const name = input.actorName.trim() || '가족';
-  const body = `${name}${iGa(name)} '${input.taskTitle}'${eulReul(input.taskTitle)} 완료했어요`;
+  const withIds = new Set(input.withUserIds ?? []);
+  const task = input.taskTitle;
+  const plain = `${name}${iGa(name)} '${task}'${eulReul(task)} 완료했어요`;
+  // 함께 기록에 포함된 사람: "엄마가 '목욕'을 함께 완료로 기록했어요" / 그 외: "엄마·아빠가 함께 '목욕'을 완료했어요"
+  const toWith = `${name}${iGa(name)} '${task}'${eulReul(task)} 함께 완료로 기록했어요`;
+  const allNames = [name, ...(input.withNames ?? []).map((n) => n.trim()).filter(Boolean)].join('·');
+  const toOthers = `${allNames}${iGa(allNames)} 함께 '${task}'${eulReul(task)} 완료했어요`;
   const out: PushMessage[] = [];
   const memberIds = new Set(input.members.filter((m) => m.space_id === input.spaceId).map((m) => m.user_id));
   for (const uid of memberIds) {
     if (uid === input.actorUserId) continue;
     const pref = prefsBy.get(uid);
     if (pref && !pref.checkin_enabled) continue;
+    const body = withIds.size === 0 ? plain : withIds.has(uid) ? toWith : toOthers;
     for (const t of input.tokens) {
       if (t.user_id !== uid) continue;
       out.push({ to: t.token, title: '같이돌봄', body, sound: 'default', channelId: 'default', data: { type: 'checkin', checkinId: input.checkinId } });

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { APP_GROUP } from '@/constants';
 import { dateKey, timeLabel } from '@/domain/kst';
 import { completionRate } from '@/domain/schedule';
+import { participantsOf } from '@/domain/checkin';
 import type { Snapshot } from '@/data/repository';
 
 /** 위젯이 읽을 App Group 공유 키. iOS 위젯 확장(com.yksoon.gatjidolbom.widget)은 이 키의 JSON 을 읽는다. */
@@ -21,7 +22,10 @@ export function buildWidgetState(s: Snapshot, now: Date = new Date()): WidgetSta
   const key = dateKey(now);
   const rate = completionRate(s.schedule, s.logs, key);
   const last = [...s.logs].sort((a, b) => b.checked_at.localeCompare(a.checked_at))[0];
-  const member = last ? s.members.find((m) => m.user_id === last.actor_user_id) : undefined;
+  const names = last
+    ? participantsOf(last).map((id) => s.members.find((m) => m.user_id === id)?.display_name).filter((n): n is string => !!n)
+    : [];
+  const by = names.length > 1 ? `${names.join('·')} 함께` : (names[0] ?? '');
   return {
     version: 1,
     updatedAt: now.toISOString(),
@@ -31,7 +35,7 @@ export function buildWidgetState(s: Snapshot, now: Date = new Date()): WidgetSta
     todayPercent: rate.percent,
     lastCheckin: last
       ? {
-          by: member?.display_name ?? '',
+          by,
           title: s.schedule.find((i) => i.id === last.schedule_item_id)?.title ?? null,
           time: timeLabel(new Date(last.checked_at)),
         }

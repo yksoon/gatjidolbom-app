@@ -90,7 +90,7 @@ export function buildSeed(now: Date = new Date()): Snapshot {
       let reaction: Reaction | null = null;
       if (other && rand() < 0.2) reaction = slot === 'night' ? 'night_hug' : reactionPool[Math.floor(rand() * 2)];
       logs.push({
-        id: `log-${key}-${it.id}`, space_id: SPACE_ID, schedule_item_id: it.id, actor_user_id: actor,
+        id: `log-${key}-${it.id}`, space_id: SPACE_ID, schedule_item_id: it.id, actor_user_id: actor, with_user_ids: [],
         category: it.category, time_slot: slot, checked_at: at.toISOString(),
         note: rand() < 0.08 ? '잘 먹었어요' : null, reaction,
         applied_weight: resolveWeight(weights, it.category, slot),
