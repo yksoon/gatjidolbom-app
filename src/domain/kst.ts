@@ -63,3 +63,9 @@ export function atKey(key: string, hhmm: string): Date {
 }
 
 export const DOW_LABEL = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** now 이후 첫 KST 자정(다음날 00:00 KST). 정확히 자정이면 그 다음 자정. */
+export function nextKstMidnight(now: Date): Date {
+  const next = parseDateKey(addDaysKey(dateKey(now), 1));
+  return makeKst(next.year, next.month, next.day);
+}

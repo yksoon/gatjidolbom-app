@@ -9,10 +9,15 @@ export const pushSupported = true;
 export const pushPlatform: 'ios' | 'android' | null = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : null;
 
 /** 앱이 켜져 있을 때도 알림을 보여 주고, Android 기본 채널을 만든다. 루트 레이아웃에서 한 번 호출. */
+export async function handleNotification(n: Notifications.Notification) {
+  const data = n?.request?.content?.data as { type?: string } | undefined;
+  // 자정 뱃지 초기화용 무음 알림은 포그라운드에서 아무것도 하지 않는다(앱이 계산한 값 우선)
+  if (data?.type === 'badge_reset') return { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false };
+  return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
+}
+
 export function configureNotifications(): void {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
-  });
+  Notifications.setNotificationHandler({ handleNotification });
   if (Platform.OS === 'ios') {
     // 일정 알림의 '완료' 버튼 (식별자에 ':'·'-' 금지). Android 는 등록하지 않아 버튼이 없다.
     void Notifications.setNotificationCategoryAsync('schedule_done', [

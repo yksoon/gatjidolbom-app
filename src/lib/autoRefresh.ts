@@ -3,7 +3,7 @@
  * 순수 로직(의존성 주입)이며 네이티브 의존성 없음 (OTA 가능).
  */
 import { AppState, Platform } from 'react-native';
-import { addDaysKey, dateKey, makeKst, parseDateKey } from '@/domain/kst';
+import { dateKey, nextKstMidnight } from '@/domain/kst';
 
 export const AUTO_REFRESH_INTERVAL_MS = 5 * 60_000;
 export const AUTO_REFRESH_MIN_GAP_MS = 30_000;
@@ -72,8 +72,7 @@ export function createAutoRefresh(deps: AutoRefreshDeps): AutoRefresh {
 
   const scheduleMidnight = () => {
     if (midnightTimer) clearTimeout(midnightTimer);
-    const next = parseDateKey(addDaysKey(dateKey(now()), 1));
-    const ms = Math.max(1000, makeKst(next.year, next.month, next.day).getTime() - now().getTime() + 1000);
+    const ms = Math.max(1000, nextKstMidnight(now()).getTime() - now().getTime() + 1000);
     midnightTimer = setTimeout(() => {
       midnightTimer = null;
       if (disposed || !fg) return;

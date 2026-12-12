@@ -8,7 +8,7 @@ import { BootSplash } from '@/components/BootSplash';
 import { attachAutoRefresh } from '@/lib/autoRefresh';
 import { attachAppBadge } from '@/lib/appBadge';
 import { badgeCount } from '@/domain/badge';
-import { setAppBadge } from '@/native/badge';
+import { scheduleBadgeReset, setAppBadge } from '@/native/badge';
 import { attachRealtimeLifecycle } from '@/lib/realtimeLifecycle';
 import { dateKey } from '@/domain/kst';
 import { resolveRoute } from '@/lib/routeGuard';
@@ -82,9 +82,12 @@ function useAppBadge() {
     const b = attachAppBadge({
       getCount: () => {
         const { schedule = [], logs = [] } = useApp.getState();
-        return badgeCount(schedule, logs, useToday.getState().todayKey);
+        return badgeCount(schedule, logs, dateKey(new Date()));
       },
-      apply: setAppBadge,
+      apply: async (n) => {
+        await setAppBadge(n);
+        await scheduleBadgeReset(n);
+      },
     });
     const u1 = useApp.subscribe(() => b.update());
     const u2 = useToday.subscribe(() => b.update());
