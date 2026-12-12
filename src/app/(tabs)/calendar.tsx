@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
@@ -7,15 +7,17 @@ import { CategorySummary, type CategoryCount } from '@/components/CategorySummar
 import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { ScheduleSheet } from '@/components/ScheduleSheet';
 import { ScheduleRow } from '@/components/ScheduleRow';
-import { addDaysKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
-import { itemsForDate } from '@/domain/schedule';
-import { CATEGORIES, type ScheduleItem } from '@/domain/types';
+import { addDaysKey, dateKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
+import { itemsForDate, logsForItemOnDate } from '@/domain/schedule';
+import { participantsOf } from '@/domain/checkin';
+import { DoneWhoLine } from '@/components/DoneWhoLine';
+import { CATEGORIES, CATEGORY_LABEL, type CheckinLog, type ScheduleItem } from '@/domain/types';
 import { useApp } from '@/store/useApp';
 import { useToday } from '@/store/useToday';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
 export default function CalendarScreen() {
-  const { schedule = [], addSchedule, setScheduleActive, updateSchedule, deleteSchedule, pullRefresh, refreshing } = useApp();
+  const { schedule = [], logs = [], members = [], addSchedule, setScheduleActive, updateSchedule, deleteSchedule, pullRefresh, refreshing } = useApp();
   const { colors } = useTheme();
   const { split } = useLayoutMode();
   const styles = useThemedStyles(makeStyles);
@@ -41,6 +43,30 @@ export default function CalendarScreen() {
     total: week.reduce((n, k) => n + itemsForDate(schedule, k).filter((i) => i.category === category).length, 0),
   }));
 
+  const monthPrefix = selected.slice(0, 7);
+  const doneByItem = useMemo(() => {
+    const m = new Map<string, CheckinLog[]>();
+    for (const it of items) {
+      const ls = logsForItemOnDate(logs, it.id, selected).slice().sort((a, b) => a.checked_at.localeCompare(b.checked_at));
+      if (ls.length) m.set(it.id, ls);
+    }
+    return m;
+  }, [items, logs, selected]);
+  const quickLogs = useMemo(
+    () => logs.filter((l) => l.schedule_item_id === null && dateKey(new Date(l.checked_at)) === selected).sort((a, b) => a.checked_at.localeCompare(b.checked_at)),
+    [logs, selected],
+  );
+  // 함께 완료 기록이 있는 날(표시 중인 월[분할] 또는 주 범위만)
+  const togetherDays = useMemo(() => {
+    const set = new Set<string>();
+    for (const l of logs) {
+      if (participantsOf(l).length <= 1) continue;
+      const k = dateKey(new Date(l.checked_at));
+      if (split ? k.startsWith(monthPrefix) : k >= weekStart && k <= week[6]) set.add(k);
+    }
+    return set;
+  }, [logs, split, monthPrefix, weekStart, week]);
+
   return (
     <Screen banner onRefresh={pullRefresh} refreshing={refreshing} aside={<>
       <View style={styles.rowBetween}>
@@ -54,7 +80,7 @@ export default function CalendarScreen() {
       </View>
       {split ? (
         <>
-          <MonthGrid selected={selected} todayKey={todayKey} schedule={schedule} onSelect={setSelected} />
+          <MonthGrid selected={selected} todayKey={todayKey} schedule={schedule} onSelect={setSelected} togetherDays={togetherDays} />
           <CategorySummary title="이번 주 일정 한눈에" rows={weekCounts} testID="week-summary" />
         </>
       ) : (
@@ -68,10 +94,13 @@ export default function CalendarScreen() {
             {week.map((k, i) => {
               const on = k === selected;
               return (
-                <Pressable key={k} testID={`day-${k}`} accessibilityState={{ selected: on }} onPress={() => setSelected(k)} style={[styles.cell, on && styles.cellOn]}>
+                <Pressable key={k} testID={`day-${k}`} accessibilityLabel={`${Number(k.slice(8))}일${togetherDays.has(k) ? ', 함께한 돌봄 있음' : ''}`} accessibilityState={{ selected: on }} onPress={() => setSelected(k)} style={[styles.cell, on && styles.cellOn]}>
                   <Text style={[styles.dow, on && { color: colors.onPrimary }]}>{DOW_LABEL[i]}</Text>
                   <Text style={[styles.day, on && { color: colors.onPrimary }]}>{Number(k.slice(8))}</Text>
-                  <View style={[styles.dot, k === todayKey && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />
+                  <View style={styles.dots}>
+                    <View style={[styles.dot, k === todayKey && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />
+                    {togetherDays.has(k) ? <View testID={`week-together-${k}`} style={[styles.dot, { backgroundColor: on ? colors.onPrimary : colors.accent }]} /> : null}
+                  </View>
                 </Pressable>
               );
             })}
@@ -85,8 +114,19 @@ export default function CalendarScreen() {
       </View>
       {items.length === 0 ? <Card><Soft>이 날은 비어 있어요. 여유로운 하루도 좋아요.</Soft></Card> : null}
       {items.map((it) => (
-        <ScheduleRow key={it.id} item={it} onEdit={() => { setEditing(it); setOpen(true); }} onToggle={(v) => setScheduleActive(it.id, v)} />
+        <ScheduleRow key={it.id} item={it} onEdit={() => { setEditing(it); setOpen(true); }} onToggle={(v) => setScheduleActive(it.id, v)} doneLogs={doneByItem.get(it.id)} members={members} />
       ))}
+      {quickLogs.length > 0 ? (
+        <Card>
+          <H2>따로 기록한 돌봄</H2>
+          {quickLogs.map((l) => (
+            <View key={l.id} style={{ gap: 2 }}>
+              <Text style={styles.quickTitle} numberOfLines={2}>{l.note ?? CATEGORY_LABEL[l.category]}</Text>
+              <DoneWhoLine log={l} members={members} testID={`done-who-${l.id}`} numberOfLines={2} />
+            </View>
+          ))}
+        </Card>
+      ) : null}
       <ScheduleSheet
         visible={open}
         item={editing}
@@ -110,7 +150,9 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   cellOn: { backgroundColor: colors.primary },
   dow: { fontSize: 12, color: colors.textSoft, fontWeight: '700' },
   day: { fontSize: 17, fontWeight: '800', color: colors.text },
-  dot: { width: 5, height: 5, borderRadius: 3, marginTop: 3, backgroundColor: 'transparent' },
+  dots: { flexDirection: 'row', gap: 3, marginTop: 3 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
+  quickTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   todayBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: touch.min, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.sageSoft },
   todayText: { color: colors.primary, fontWeight: '800', fontSize: 13 },

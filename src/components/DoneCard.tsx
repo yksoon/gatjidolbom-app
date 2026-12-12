@@ -4,7 +4,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Badge } from './ui';
 import { memberIndex, memberTone } from './Bars';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DoneWhoLine } from './DoneWhoLine';
 import { WithMemberSheet } from './WithMemberSheet';
+import { doneWho } from '@/domain/checkin';
 import { timeLabel } from '@/domain/kst';
 import { REACTIONS, REACTION_EMOJI, REACTION_LABEL, type CheckinLog, type Reaction, type SpaceMember } from '@/domain/types';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
@@ -18,10 +20,7 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo, 
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   // 탈퇴·추방 등 구성원에 없는 id 는 표시에서 제외
-  const withMembers = (log.with_user_ids ?? []).map((id) => members.find((m) => m.user_id === id)).filter((m): m is SpaceMember => !!m);
-  const together = withMembers.length > 0;
-  const actorName = members.find((m) => m.user_id === log.actor_user_id)?.display_name ?? '가족';
-  const who = together ? [actorName, ...withMembers.map((m) => m.display_name)].join('·') + ' 함께' : actorName;
+  const { withMembers, together, who } = doneWho(log, members);
   const tone = memberTone(colors, memberIndex(members, log.actor_user_id));
   const tone2 = together ? memberTone(colors, memberIndex(members, withMembers[0].user_id)) : tone;
   const time = timeLabel(new Date(log.checked_at));
@@ -55,11 +54,7 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo, 
         <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.title}>{title}</Text>
-          <View style={styles.whoRow}>
-            <View style={[styles.dot, { backgroundColor: tone.solid }]} />
-            {together ? <View style={[styles.dot, { backgroundColor: tone2.solid, marginLeft: -2 }]} /> : null}
-            <Text style={[styles.sub, { flexShrink: 1 }]}>{who} · {time} 완료{log.note && log.schedule_item_id ? ` · “${log.note}”` : ''}</Text>
-          </View>
+          <DoneWhoLine log={log} members={members} suffix={log.note && log.schedule_item_id ? ` · “${log.note}”` : ''} />
         </View>
         {log.applied_weight > 1 ? <Badge tone="coral" label={`×${log.applied_weight.toFixed(1)}`} /> : null}
         {mine ? (
@@ -138,8 +133,6 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   togetherRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingLeft: 34 },
   linkBtn: { minHeight: touch.min, justifyContent: 'center' },
   linkText: { fontSize: 13, fontWeight: '700', color: colors.primary, textDecorationLine: 'underline' },
-  whoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   undoBtn: { minHeight: touch.min, minWidth: touch.min, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   undoText: { fontSize: 13, fontWeight: '700', color: colors.text },

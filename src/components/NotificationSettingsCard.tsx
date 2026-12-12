@@ -8,7 +8,7 @@ import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
 
-/** 설정 탭: 사용자별 알림 설정. 일정 알림과 체크인 알림을 따로 켜고 끈다. */
+/** 설정 탭: 사용자별 알림 설정. 일정 알림과 완료 알림을 따로 켜고 끈다. */
 export function NotificationSettingsCard() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -57,8 +57,8 @@ export function NotificationSettingsCard() {
 
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>체크인 알림</Text>
-          <Soft>상대방이 돌봄을 완료하면 알려 줘요. 내가 한 체크인은 알리지 않아요.</Soft>
+          <Text style={styles.label}>완료 알림</Text>
+          <Soft>상대방이 돌봄을 완료하면 알려 줘요. 내가 완료한 건 알리지 않아요.</Soft>
         </View>
         <Switch testID="pref-checkin" value={prefs.checkin_enabled} onValueChange={(v) => void updatePrefs(uid, { checkin_enabled: v })} trackColor={{ true: colors.primary, false: colors.border }} />
       </View>

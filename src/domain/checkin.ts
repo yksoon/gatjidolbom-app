@@ -1,6 +1,6 @@
 import { resolveTimeSlot } from './timeSlot';
 import { resolveWeight } from './weights';
-import type { Category, CheckinLog, TaskWeight, TimeSlot } from './types';
+import type { Category, CheckinLog, SpaceMember, TaskWeight, TimeSlot } from './types';
 
 /** 체크인 시각·카테고리로부터 time_slot 과 applied_weight 를 자동 계산한다 (일정 체크인·빠른 기록 공통). */
 export function checkinMeta(
@@ -39,4 +39,16 @@ export function buildQuickLog(
 /** 기록의 모든 참여자 = [actor, ...with] (중복 제거). with 가 없는 구데이터는 actor 만. */
 export function participantsOf(log: Pick<CheckinLog, 'actor_user_id' | 'with_user_ids'>): string[] {
   return [...new Set([log.actor_user_id, ...(log.with_user_ids ?? [])])];
+}
+
+/** 완료 기록 표기용: 행위자·함께한 구성원(탈퇴 id 제외)·'엄마·아빠 함께' 문구. DoneCard·DoneWhoLine 공통. */
+export function doneWho(
+  log: Pick<CheckinLog, 'actor_user_id' | 'with_user_ids'>,
+  members: SpaceMember[],
+): { actorName: string; withMembers: SpaceMember[]; together: boolean; who: string } {
+  const withMembers = (log.with_user_ids ?? []).map((id) => members.find((m) => m.user_id === id)).filter((m): m is SpaceMember => !!m);
+  const together = withMembers.length > 0;
+  const actorName = members.find((m) => m.user_id === log.actor_user_id)?.display_name ?? '가족';
+  const who = together ? [actorName, ...withMembers.map((m) => m.display_name)].join('·') + ' 함께' : actorName;
+  return { actorName, withMembers, together, who };
 }

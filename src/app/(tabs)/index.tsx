@@ -28,7 +28,7 @@ function smooth() {
   }
 }
 
-/** 오늘 탭: 광고를 절대 두지 않는다 (원탭 체크인 동선 보호). */
+/** 오늘 탭: 배너는 Screen banner로 스크롤 영역 밖 최하단(탭바 위)에만, free 플랜만. 완료 버튼과 인접 금지(원탭 완료 동선 보호), 분할 열 안·레일 옆 배너 금지. */
 export default function TodayScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);

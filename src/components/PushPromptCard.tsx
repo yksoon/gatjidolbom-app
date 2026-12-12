@@ -23,7 +23,7 @@ export function PushPromptCard() {
         <H2>알림을 받아 볼까요?</H2>
         <Soft>{permissionHint('undetermined')}</Soft>
         <Soft>· 일정 시간에 맞춰 알려 드려요 (정시 또는 10분 전)</Soft>
-        <Soft>· 상대방이 돌봄을 완료하면 알려 드려요 (내가 한 체크인은 제외)</Soft>
+        <Soft>· 상대방이 돌봄을 완료하면 알려 드려요 (내가 완료한 건 제외)</Soft>
         <Soft>설정 탭에서 언제든 바꾸거나 끌 수 있어요.</Soft>
         <View style={styles.row}>
           <Button label="알림 켜기" icon="notifications-outline" onPress={() => void enable(userId)} disabled={busy} testID="push-enable" />

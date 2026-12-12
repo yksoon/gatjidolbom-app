@@ -19,7 +19,7 @@ export function shiftMonthKey(key: string, delta: number): string {
 }
 
 /** 분할(가로) 모드 왼쪽 칸용 월간 달력. 일정이 있는 날에 점을 찍는다(기존 일정 데이터만 사용). */
-export function MonthGrid({ selected, todayKey, schedule, onSelect }: { selected: string; todayKey: string; schedule: ScheduleItem[]; onSelect: (key: string) => void }) {
+export function MonthGrid({ selected, todayKey, schedule, onSelect, togetherDays }: { selected: string; todayKey: string; schedule: ScheduleItem[]; onSelect: (key: string) => void; togetherDays?: Set<string> }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { year, month } = parseDateKey(selected);
@@ -45,10 +45,14 @@ export function MonthGrid({ selected, todayKey, schedule, onSelect }: { selected
             if (!k) return <View key={ci} style={styles.cell} />;
             const on = k === selected;
             const has = itemsForDate(schedule, k).length > 0;
+            const together = togetherDays?.has(k) ?? false;
             return (
-              <Pressable key={k} testID={`month-day-${k}`} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onSelect(k)} style={[styles.cell, styles.day, on && styles.dayOn]}>
+              <Pressable key={k} testID={`month-day-${k}`} accessibilityRole="button" accessibilityLabel={`${Number(k.slice(8))}일${together ? ', 함께한 돌봄 있음' : ''}`} accessibilityState={{ selected: on }} onPress={() => onSelect(k)} style={[styles.cell, styles.day, on && styles.dayOn]}>
                 <Text style={[styles.dayText, k === todayKey && styles.todayText, on && { color: colors.onPrimary }]}>{Number(k.slice(8))}</Text>
-                <View style={[styles.dot, has && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />
+                <View style={styles.dots}>
+                  <View style={[styles.dot, has && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />
+                  {together ? <View testID={`month-together-${k}`} style={[styles.dot, { backgroundColor: on ? colors.onPrimary : colors.accent }]} /> : null}
+                </View>
               </Pressable>
             );
           })}
@@ -68,5 +72,6 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   dayOn: { backgroundColor: colors.primary },
   dayText: { fontSize: 15, fontWeight: '700', color: colors.text },
   todayText: { color: colors.primary, fontWeight: '900' },
-  dot: { width: 5, height: 5, borderRadius: 3, marginTop: 3, backgroundColor: 'transparent' },
+  dots: { flexDirection: 'row', gap: 3, marginTop: 3 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'transparent' },
 });
