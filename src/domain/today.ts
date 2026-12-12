@@ -11,11 +11,20 @@ export interface TodayView {
   nextId: string | null;
 }
 
+/** 해당 KST 날짜(key)에 체크인이 하나라도 있는 일정 id 집합. 오늘 화면과 알림 '완료' 액션이 같은 기준을 쓴다. */
+export function completedItemIds(logs: CheckinLog[], key: string): Set<string> {
+  const ids = new Set<string>();
+  for (const l of logs) {
+    if (l.schedule_item_id && dateKey(new Date(l.checked_at)) === key) ids.add(l.schedule_item_id);
+  }
+  return ids;
+}
+
 /** 오늘 화면용 분리: 미완료(시간순) / 완료(최신순) / 다음 순서 선정. */
 export function splitToday(items: ScheduleItem[], logs: CheckinLog[], key: string): TodayView {
   const todayItems = itemsForDate(items, key);
   const todayLogs = logs.filter((l) => dateKey(new Date(l.checked_at)) === key);
-  const doneItemIds = new Set(todayLogs.map((l) => l.schedule_item_id).filter(Boolean));
+  const doneItemIds = completedItemIds(todayLogs, key);
   const pending = todayItems.filter((i) => !doneItemIds.has(i.id));
   const doneLogs = [...todayLogs].sort((a, b) => b.checked_at.localeCompare(a.checked_at));
   return { pending, doneLogs, nextId: pending[0]?.id ?? null };

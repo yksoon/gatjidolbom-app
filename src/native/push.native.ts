@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
+import { QUICK_DONE_OPENS_APP } from '@/config/features';
 import type { PushPermission } from '@/lib/pushPrefs';
 
 export const pushSupported = true;
@@ -12,6 +13,12 @@ export function configureNotifications(): void {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
   });
+  if (Platform.OS === 'ios') {
+    // 일정 알림의 '완료' 버튼 (식별자에 ':'·'-' 금지). Android 는 등록하지 않아 버튼이 없다.
+    void Notifications.setNotificationCategoryAsync('schedule_done', [
+      { identifier: 'done', buttonTitle: '완료', options: { opensAppToForeground: QUICK_DONE_OPENS_APP, isAuthenticationRequired: true } },
+    ]).catch(() => undefined);
+  }
   if (Platform.OS === 'android') {
     void Notifications.setNotificationChannelAsync('default', {
       name: '같이돌봄 알림',

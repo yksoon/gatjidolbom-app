@@ -16,6 +16,7 @@ import { useOrientationPolicy } from '@/hooks/useOrientationPolicy';
 import { useLayoutDiagnostics } from '@/hooks/useLayoutMode';
 import { logAppDiagnostics } from '@/lib/diagnostics';
 import { configureNotifications } from '@/native/push';
+import '@/native/notificationResponse'; // 알림 응답 리스너(모듈 최상위 1회 등록)
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';

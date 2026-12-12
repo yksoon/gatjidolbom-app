@@ -71,6 +71,8 @@ describe('일정 알림 대상 계산', () => {
     expect(plan.messages.map((m) => m.to).sort()).toEqual(['ExponentPushToken[dad]', 'ExponentPushToken[mom1]', 'ExponentPushToken[mom2]']);
     expect(plan.messages[0].body).toBe("'목욕' 시간이에요");
     expect(plan.logs[0].key.kind).toBe('schedule_on_time');
+    expect(plan.messages.every((m) => m.categoryId === 'schedule_done')).toBe(true);
+    expect(plan.messages[0].data).toEqual({ type: 'schedule', itemId: 'i1', occurrenceDate: '2026-12-07' });
   });
   it('사용자별 lead: 엄마만 10분 전이면 19:20 에는 엄마만, 19:30 에는 아빠만', () => {
     const prefs = [pref('mom', { schedule_lead_minutes: 10 })];
@@ -104,6 +106,7 @@ describe('체크인 알림 대상·문구', () => {
     expect(msgs.map((m) => m.to).sort()).toEqual(['ExponentPushToken[mom1]', 'ExponentPushToken[mom2]']);
     expect(msgs[0].body).toBe("아빠가 '목욕'을 완료했어요");
     expect(msgs[0].data).toEqual({ type: 'checkin', checkinId: 'c1' });
+    expect(msgs.every((m) => m.categoryId === undefined)).toBe(true);
   });
   it('함께 기록: 포함된 사람과 그 외 사람에게 다른 문구, 기록자 제외', () => {
     const ms = [...members, { space_id: 's1', user_id: 'aunt', display_name: '이모' }];

@@ -18,3 +18,9 @@ export const IAP_RELEASE_ENABLED = false;
  * 개발·검증 모드(DEV_TOOLS_ENABLED)에서도 켠다. 웹·Android 에서는 결제 수단이 없어 숨긴다(이미 archiveEnabled 인 플랜의 기능은 그대로).
  */
 export const PAID_UPSELL_VISIBLE: boolean = DEV_TOOLS_ENABLED || (IAP_RELEASE_ENABLED && Platform.OS === 'ios');
+
+/**
+ * 일정 알림 '완료' 액션을 눌렀을 때 앱을 앞으로 열지 여부. false 면 백그라운드에서 바로 체크인한다.
+ * 실기기에서 백그라운드 처리가 불안정하면 true 로 바꿔 OTA 로 배포한다.
+ */
+export const QUICK_DONE_OPENS_APP = false;

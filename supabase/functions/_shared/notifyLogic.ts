@@ -44,6 +44,8 @@ export interface PushMessage {
   body: string;
   sound: 'default';
   channelId: 'default';
+  /** iOS 알림 액션 카테고리 (일정 알림의 '완료' 버튼). 체크인 알림에는 없다. */
+  categoryId?: string;
   data: Record<string, string>;
 }
 
@@ -150,8 +152,8 @@ export function planScheduleNotifications(input: ScheduleNotifyInput): ScheduleN
       logs.push({
         key,
         messages: tokens.map((to) => ({
-          to, title: '같이돌봄', body, sound: 'default', channelId: 'default',
-          data: { type: 'schedule', itemId: item.id },
+          to, title: '같이돌봄', body, sound: 'default', channelId: 'default', categoryId: 'schedule_done',
+          data: { type: 'schedule', itemId: item.id, occurrenceDate: key.occurrence_date },
         })),
       });
     }

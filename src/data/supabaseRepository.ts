@@ -10,6 +10,24 @@ function fail(error: { message: string; code?: string | null; status?: number | 
   if (error) throw toApiError(error);
 }
 
+/** 체크인 행 구성·insert (앱과 알림 '완료' 액션이 공용). */
+export async function insertCheckinRow(client: SupabaseClient, sid: string, c: NewCheckin): Promise<CheckinLog> {
+  const { data: w } = await client.from('task_weights').select('*').eq('space_id', sid);
+  const { time_slot: slot, applied_weight: applied } = checkinMeta(((w ?? []) as TaskWeight[]).map((x) => ({ ...x, weight: Number(x.weight) })), c.category, c.at);
+  const { data, error } = await client
+    .from('checkin_logs')
+    .insert({
+      space_id: sid, schedule_item_id: c.schedule_item_id, actor_user_id: c.actor_user_id, category: c.category,
+      time_slot: slot, checked_at: c.at.toISOString(), note: c.note, applied_weight: applied,
+      with_user_ids: c.with_user_ids ?? [], // 0011 미적용 서버면 PGRST204 → 재시도 없이 오류 표시(기여 누락 방지)
+    })
+    .select()
+    .single();
+  fail(error);
+  const row = data as CheckinLog;
+  return { ...row, with_user_ids: row.with_user_ids ?? [], applied_weight: applied };
+}
+
 /**
  * Supabase 구현. anon 키 + 사용자 세션(auth.uid())만 사용하며 RLS 가 가족 단위 접근을 보장한다.
  * service_role 키는 사용하지 않는다. 공간 생성·합류·탈퇴는 RPC(src/auth/authService.ts)로 하고,
@@ -108,21 +126,7 @@ export class SupabaseRepository implements Repository {
     fail((await this.client.from('space_members').update({ display_name: name }).eq('space_id', sid).eq('user_id', userId)).error);
   }
   async addCheckin(c: NewCheckin): Promise<CheckinLog> {
-    const sid = await this.space();
-    const { data: w } = await this.client.from('task_weights').select('*').eq('space_id', sid);
-    const { time_slot: slot, applied_weight: applied } = checkinMeta(((w ?? []) as TaskWeight[]).map((x) => ({ ...x, weight: Number(x.weight) })), c.category, c.at);
-    const { data, error } = await this.client
-      .from('checkin_logs')
-      .insert({
-        space_id: sid, schedule_item_id: c.schedule_item_id, actor_user_id: c.actor_user_id, category: c.category,
-        time_slot: slot, checked_at: c.at.toISOString(), note: c.note, applied_weight: applied,
-        with_user_ids: c.with_user_ids ?? [], // 0011 미적용 서버면 PGRST204 → 재시도 없이 오류 표시(기여 누락 방지)
-      })
-      .select()
-      .single();
-    fail(error);
-    const row = data as CheckinLog;
-    return { ...row, with_user_ids: row.with_user_ids ?? [], applied_weight: applied };
+    return insertCheckinRow(this.client, await this.space(), c);
   }
   async setReaction(logId: string, reaction: Reaction | null) {
     fail((await this.client.from('checkin_logs').update({ reaction }).eq('id', logId)).error);

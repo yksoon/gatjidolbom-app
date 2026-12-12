@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, StyleSheet, Switch, Text, View } from 'react-native';
 import { Button, Card, Chip, H2, Soft } from '@/components/ui';
 import { openSystemSettings, pushSupported } from '@/native/push';
 import { LEAD_OPTIONS, canReceive, permissionHint } from '@/lib/pushPrefs';
@@ -50,6 +50,9 @@ export function NotificationSettingsCard() {
             <Chip key={o.value} label={o.label} selected={prefs.schedule_lead_minutes === o.value} onPress={() => void updatePrefs(uid, { schedule_lead_minutes: o.value })} testID={`pref-lead-${o.value}`} />
           ))}
         </View>
+      ) : null}
+      {Platform.OS === 'ios' && pushSupported && prefs.schedule_enabled ? (
+        <Soft>일정 알림을 길게 누르면 바로 완료할 수 있어요</Soft>
       ) : null}
 
       <View style={styles.row}>
