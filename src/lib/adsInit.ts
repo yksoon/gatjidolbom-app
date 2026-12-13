@@ -1,3 +1,4 @@
+import { useAdStatus } from '@/store/useAdStatus';
 import mobileAds, { MaxAdContentRating } from 'react-native-google-mobile-ads';
 
 export const ADS_INIT_TIMEOUT_MS = 5000;
@@ -14,10 +15,13 @@ export function ensureAdsReady(): Promise<void> {
   const init = Promise.resolve()
     .then(() => mobileAds().setRequestConfiguration({ maxAdContentRating: MaxAdContentRating.G }))
     .then(() => mobileAds().initialize())
-    .then(() => undefined)
-    .catch(() => undefined);
+    .then(() => { useAdStatus.getState().setInitState('ready'); })
+    .catch(() => { useAdStatus.getState().setInitState('failed'); });
   const timeout = new Promise<void>((resolve) => {
-    const t = setTimeout(resolve, ADS_INIT_TIMEOUT_MS);
+    const t = setTimeout(() => {
+      if (useAdStatus.getState().initState === 'pending') useAdStatus.getState().setInitState('timeout');
+      resolve();
+    }, ADS_INIT_TIMEOUT_MS);
     void init.then(() => clearTimeout(t));
   });
   pending = Promise.race([init, timeout]);
@@ -27,4 +31,5 @@ export function ensureAdsReady(): Promise<void> {
 /** 테스트용 */
 export function resetAdsInitForTest() {
   pending = null;
+  useAdStatus.getState().setInitState('pending');
 }

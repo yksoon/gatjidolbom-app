@@ -1,7 +1,13 @@
 import { create } from 'zustand';
 import { EMPTY_AD_STATUS, formatAdStatus, summarizeAdError, type AdStatus } from '@/utils/adStatus';
 
+export type AdInitState = 'pending' | 'ready' | 'timeout' | 'failed';
+
 interface AdStatusState extends AdStatus {
+  initState: AdInitState;
+  retryCount: number;
+  setInitState(state: AdInitState): void;
+  recordRetry(attempt: number): void;
   recordRequest(): void;
   recordLoaded(): void;
   recordFailed(error: unknown): void;
@@ -10,8 +16,12 @@ interface AdStatusState extends AdStatus {
 /** 메모리 전용(저장·전송 없음). 설정 탭 '광고 상태' 한 줄용. */
 export const useAdStatus = create<AdStatusState>((set) => ({
   ...EMPTY_AD_STATUS,
+  initState: 'pending',
+  retryCount: 0,
+  setInitState: (initState) => set({ initState }),
+  recordRetry: (retryCount) => set({ retryCount }),
   recordRequest: () => set((s) => ({ requests: s.requests + 1 })),
-  recordLoaded: () => set((s) => ({ loads: s.loads + 1, lastOk: Date.now(), lastWasOk: true })),
+  recordLoaded: () => set((s) => ({ retryCount: 0, loads: s.loads + 1, lastOk: Date.now(), lastWasOk: true })),
   recordFailed: (error) => {
     const { code, message } = summarizeAdError(error);
     console.warn(`[ads] banner failed code=${code} message=${message}`);

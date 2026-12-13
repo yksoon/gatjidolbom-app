@@ -91,6 +91,7 @@ function BannerAdSlotImpl() {
     const t = setTimeout(() => {
       console.warn(`[ads] retry attempt=${attempt + 1} delay=${delay}ms`);
       setAttempt(attempt + 1);
+      useAdStatus.getState().recordRetry(attempt + 1);
       setFailed(false);
       setReqKey((k) => k + 1);
     }, delay);
