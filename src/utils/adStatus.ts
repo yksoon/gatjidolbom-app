@@ -46,3 +46,37 @@ export function formatAdStatus(s: AdStatus, showAds: boolean): string {
   if (s.lastWasOk) return `광고: 로드됨 · ${ratio}`;
   return `광고: 요청 중 · ${ratio}`;
 }
+
+export interface AdDiagInput {
+  showAds: boolean;
+  initState: string;
+  status: AdStatus;
+  retryCount: number;
+  maxRetries: number;
+  platform: string;
+  appVersion: string;
+  runtime?: string | null;
+  updateId?: string | null;
+}
+
+const INIT_LABEL: Record<string, string> = { pending: '대기 중', ready: '준비됨', timeout: '타임아웃(5초)', failed: '초기화 실패' };
+
+const fmtTime = (t: number | null) => (t == null ? '-' : new Date(t).toLocaleTimeString('ko-KR', { hour12: false }));
+
+/** 숨은 광고 진단 줄 목록. 광고 단위 ID·기기 식별자는 넣지 않는다. */
+export function buildAdDiagLines(d: AdDiagInput): string[] {
+  const e = d.status.lastError;
+  return [
+    `광고 사용: ${d.showAds ? '예' : '아니오(플랜)'}`,
+    `SDK 초기화: ${INIT_LABEL[d.initState] ?? d.initState}`,
+    `요청 ${d.status.requests}회 · 성공 ${d.status.loads}회 · 실패 ${d.status.failures}회`,
+    `마지막 성공: ${fmtTime(d.status.lastOk)}`,
+    `마지막 실패: ${e ? fmtTime(e.at) : '-'}`,
+    `오류 코드: ${e ? e.code : '-'}`,
+    `오류 메시지: ${e ? e.message || '-' : '-'}`,
+    `재시도: ${d.retryCount}/${d.maxRetries}`,
+    `플랫폼: ${d.platform}`,
+    `앱: ${d.appVersion}`,
+    `런타임: ${d.runtime ?? '-'} · 업데이트: ${d.updateId ?? '-'}`,
+  ];
+}

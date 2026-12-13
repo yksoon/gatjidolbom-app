@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Keyboard, Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
+import { AdDiagModal } from '@/components/AdDiagModal';
 import { CopyButton } from '@/components/CopyButton';
 import { formatInviteCode } from '@/lib/inviteCode';
 import { useAuth } from '@/store/useAuth';
@@ -74,6 +75,7 @@ export default function SettingsScreen() {
   const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
   const [busy, setBusy] = useState(false);
   const [paywall, setPaywall] = useState(false);
+  const [adDiag, setAdDiag] = useState(false);
   const { section } = useLocalSearchParams<{ section?: string }>();
   const [weightsOpen, setWeightsOpen] = useState(section === 'weights');
   const [detail, setDetail] = useState(false);
@@ -222,7 +224,10 @@ export default function SettingsScreen() {
         <Pressable onPress={() => open(POLICY_URLS.privacy)} testID="link-privacy" style={styles.linkRow}><Text style={styles.link}>개인정보처리방침</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         <Pressable onPress={() => open(POLICY_URLS.terms)} testID="link-terms" style={styles.linkRow}><Text style={styles.link}>이용약관</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         <Pressable onPress={() => open(POLICY_URLS.home)} style={styles.linkRow}><Text style={styles.link}>같이돌봄 소개</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
-        <Soft testID="app-version">{getAppVersionLabel()}</Soft>
+        <Pressable onLongPress={() => setAdDiag(true)} delayLongPress={800} accessible={false} testID="app-version-press">
+          <Soft testID="app-version">{getAppVersionLabel()}</Soft>
+        </Pressable>
+        <AdDiagModal visible={adDiag} onClose={() => setAdDiag(false)} />
         {ota ? (
           <>
             <Soft>채널 {ota.channel} · 런타임 {ota.runtime} · 업데이트 {ota.updateId}</Soft>
