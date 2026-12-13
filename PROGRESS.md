@@ -22,3 +22,4 @@
 - **제출 (2026-12-10 #13):** 1.0.2 심사 회수 → 같은 버전을 1.0.3·빌드 18로 교체, ko whatsNew·description·keywords·promoText 갱신, 6.9형 v5 5장 + APP_IPHONE_DUO 세트 10장(외부 세로 5·내부 가로 5) 업로드, reviewSubmission b8508aa1 WAITING_FOR_REVIEW. 남은 일: Android AAB 수동 업로드, 헤더·검색 결과 이미지(Asset Library) 웹 업로드, 출시 후 v1.0.3 태그.
 - **승인/결정 대기:** 이미지 최종 확인·1장 카피, 1.0.2 심사 결과 후 1.0.3 iOS 빌드(Xcode 27.1)·Android versionCode 5 빌드·ASC 업로드(헤더·검색 결과는 Asset Library, Duo 업로드 경로·규격 업로드 전 재확인)·제출, push. 남은 약점: 돌봄 흐름 분할 오른쪽 하단 빈 공간, 캘린더 왼쪽 "이번 주" 카드 일부 탭바에 가림.
 - **로드맵 대기:** Apple 토큰 Revoke 마무리, 시크릿 로테이션, AdMob/IAP 서버 검증·홈 위젯.
+- **진행 (2026-12-13, OTA·push 완료):** 광고 진단 화면(설정 앱 버전 길게 누르기) main 5327684 / 1.0.1 백포트 81f1518. OTA 그룹: 1.0.3 iOS 32c590c8(f9f81864)·Android 9be59375(a5df39f5), 1.0.1 iOS cea3ed88(9c0a8849)·Android b398cbf3(0bc00c4f). v1.0.1 태그 81f1518로 이동(v1.0.3 태그 없음). 다음: 사용자가 광고 미노출 시 진단 캡처 공유.
