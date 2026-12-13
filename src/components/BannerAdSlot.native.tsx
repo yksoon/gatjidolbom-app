@@ -1,67 +1,144 @@
-import React, { useEffect, useState } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
-import mobileAds, { BannerAd, BannerAdSize, MaxAdContentRating } from 'react-native-google-mobile-ads';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Keyboard, StyleSheet, View } from 'react-native';
+import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { AD_REQUEST_OPTIONS, bannerUnitId } from '@/config/ads';
+import { useTabFocus } from '@/hooks/useTabFocus';
+import { ensureAdsReady } from '@/lib/adsInit';
 import { useAdStatus } from '@/store/useAdStatus';
 import { usePlan } from '@/store/selectors';
 import { useThemedStyles, type Theme } from '@/theme';
+import { AD_STALE_AFTER_BG_MS, MAX_AD_RETRIES, nextAdRetryDelayMs } from '@/utils/adRetry';
 
-let initialized = false;
-function initAdsOnce() {
-  if (initialized) return;
-  initialized = true;
-  // 광고는 사용자별 추적 없이(비맞춤형) 일반 등급만. ATT 는 쓰지 않는다.
-  void mobileAds()
-    .setRequestConfiguration({ maxAdContentRating: MaxAdContentRating.G })
-    .then(() => mobileAds().initialize())
-    .catch(() => undefined);
+const UNIT_ID = bannerUnitId();
+
+interface StableBannerProps {
+  onLoaded: () => void;
+  onFailed: (error: unknown) => void;
 }
+
+/** 부모(화면) 리렌더로 BannerAd 가 다시 렌더되지 않도록 props 를 전부 고정한다. */
+const StableBanner = memo(function StableBanner({ onLoaded, onFailed }: StableBannerProps) {
+  return (
+    <BannerAd
+      unitId={UNIT_ID}
+      size={BannerAdSize.BANNER}
+      requestOptions={AD_REQUEST_OPTIONS}
+      onAdLoaded={onLoaded}
+      onAdFailedToLoad={onFailed}
+    />
+  );
+});
 
 /**
  * 메인 탭 화면 최하단(탭바 바로 위)의 배너 1개. free 플랜에서만 보인다 (판정은 usePlan -> utils/plan.ts).
  * 체크인 버튼과 붙지 않도록 Screen 이 스크롤 영역 밖에 두고, 위쪽 구분선과 여백을 준다.
- * 광고가 로드되기 전/실패 시에는 높이 0 이라 빈 칸이 생기지 않고, 키보드가 올라오면 숨긴다.
+ * 광고 SDK 초기화 전/로드 전/실패 시에는 높이 0 이라 빈 칸이 생기지 않고, 키보드가 올라오면 숨긴다.
+ * 실패하면 포커스+앱 active 일 때만 백오프(30s~300s, 최대 5회)로 재요청한다. 탭 전환만으로는 재요청하지 않는다.
  */
-export function BannerAdSlot() {
+function BannerAdSlotImpl() {
   const plan = usePlan();
+  const showAds = plan.showAds;
   const styles = useThemedStyles(makeStyles);
+  const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
+  const [reqKey, setReqKey] = useState(0);
+  const focused = useTabFocus();
+  const [active, setActive] = useState(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
+  const [stale, setStale] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const loadedRef = useRef(false);
+  const bgAtRef = useRef<number | null>(null);
+
   useEffect(() => {
     const a = Keyboard.addListener('keyboardDidShow', () => setKeyboard(true));
     const b = Keyboard.addListener('keyboardDidHide', () => setKeyboard(false));
     return () => { a.remove(); b.remove(); };
   }, []);
+
   useEffect(() => {
-    if (plan.showAds) {
-      initAdsOnce();
-      useAdStatus.getState().recordRequest();
-    }
-  }, [plan.showAds]);
-  if (!plan.showAds) return null;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        const bgAt = bgAtRef.current;
+        bgAtRef.current = null;
+        if (bgAt != null && Date.now() - bgAt >= AD_STALE_AFTER_BG_MS && loadedRef.current) setStale(true);
+        setActive(true);
+      } else {
+        if (bgAtRef.current == null) bgAtRef.current = Date.now();
+        setActive(false);
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
+  // SDK 초기화 완료(또는 실패/타임아웃) 뒤에만 첫 요청.
+  useEffect(() => {
+    if (!showAds) return;
+    let cancelled = false;
+    void ensureAdsReady().then(() => { if (!cancelled) setReady(true); });
+    return () => { cancelled = true; };
+  }, [showAds]);
+
+  useEffect(() => {
+    if (showAds && ready) useAdStatus.getState().recordRequest();
+  }, [showAds, ready, reqKey]);
+
+  // 실패 후 재시도: 포커스 + active 일 때만 타이머 가동(비포커스/백그라운드면 정지, 복귀 시 재개).
+  useEffect(() => {
+    if (!showAds || !ready || !failed || !focused || !active || attempt >= MAX_AD_RETRIES) return;
+    const delay = nextAdRetryDelayMs(attempt);
+    const t = setTimeout(() => {
+      console.warn(`[ads] retry attempt=${attempt + 1} delay=${delay}ms`);
+      setAttempt(attempt + 1);
+      setFailed(false);
+      setReqKey((k) => k + 1);
+    }, delay);
+    return () => clearTimeout(t);
+  }, [showAds, ready, failed, focused, active, attempt]);
+
+  // 30분 이상 백그라운드 후 복귀: 포커스된 슬롯이 1회만 새로 요청.
+  useEffect(() => {
+    if (!stale || !focused || !active) return;
+    const t = setTimeout(() => {
+      console.warn('[ads] reload after-bg');
+      setStale(false);
+      loadedRef.current = false;
+      setLoaded(false);
+      setFailed(false);
+      setReqKey((k) => k + 1);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [stale, focused, active]);
+
+  const onLoaded = useCallback(() => {
+    console.warn('[ads] banner loaded');
+    useAdStatus.getState().recordLoaded();
+    setAttempt(0);
+    loadedRef.current = true;
+    setFailed(false);
+    setLoaded(true);
+  }, []);
+  const onFailed = useCallback((error: unknown) => {
+    useAdStatus.getState().recordFailed(error);
+    loadedRef.current = false;
+    setLoaded(false);
+    setFailed(true);
+  }, []);
+
+  if (!showAds) return null;
   return (
     <View
       testID="banner-ad-slot"
       accessibilityLabel="광고 영역"
-      style={[styles.slot, (!loaded || keyboard) && styles.hidden]}
+      style={[styles.slot, (!ready || !loaded || keyboard) && styles.hidden]}
     >
-      <BannerAd
-        unitId={bannerUnitId()}
-        size={BannerAdSize.BANNER}
-        requestOptions={AD_REQUEST_OPTIONS}
-        onAdLoaded={() => {
-          console.warn('[ads] banner loaded');
-          useAdStatus.getState().recordLoaded();
-          setLoaded(true);
-        }}
-        onAdFailedToLoad={(error) => {
-          useAdStatus.getState().recordFailed(error);
-          setLoaded(false);
-        }}
-      />
+      {ready ? <StableBanner key={reqKey} onLoaded={onLoaded} onFailed={onFailed} /> : null}
     </View>
   );
 }
+
+export const BannerAdSlot = memo(BannerAdSlotImpl);
 
 const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   slot: { alignItems: 'center', paddingTop: 8, paddingBottom: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, backgroundColor: colors.card },

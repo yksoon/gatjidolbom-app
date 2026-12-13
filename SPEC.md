@@ -1,49 +1,37 @@
-# SPEC 7차 — 날짜가 바뀌면 앱 아이콘 뱃지 초기화 (2026-12-12)
+# SPEC: 배너 광고 간헐 미노출(빈 슬롯/접힘) 안정화 (2026-12-13)
 
 ## Goal & Release Type
-KST 자정이 지나면 아이콘 뱃지에 어제 남은 수가 남지 않게 한다. 앱을 열지 않으면 자정에 0, 앱이 켜져 있거나 다시 열리면 즉시 '오늘 남은 할 일' 수로 다시 맞춘다.
-원인(코드 확인): 뱃지는 로컬에서만 정한다(`_layout.tsx:75-97` useAppBadge → `badgeCount(schedule, logs, useToday.todayKey)`, background/active 때 강제 적용). 서버 push(notifyLogic.ts:155·218)에는 `badge` 키가 없어서 뱃지를 건드리지 않는다. 그래서 백그라운드에 들어갈 때 쓴 어제 값이 다음날까지 남는다. 보조 버그: `badge.native.ts:3,8`의 모듈 캐시 `last` 때문에 OS 뱃지가 바뀐 뒤 같은 값이면 적용을 건너뛴다.
-[배포 유형: JS-OTA] — expo-notifications는 이미 설치돼 있고(scheduleNotificationAsync 사용 중) package.json·app.json·plugins는 바꾸지 않는다. fingerprint는 iOS f9f81864 / Android a5df39f5 그대로여야 한다. SQL·Edge 변경 없음(재배포 불필요). 개인정보 변동 없음. N(1.0.3) 전용이고 1.0.1에는 뱃지 기능이 없어서 백포트하지 않는다.
+메인 탭 하단 배너가 "로드됐는데 빈 흰 칸(약 62pt)" 또는 "실패 후 다시 안 뜸"으로 남는 문제를 JS만으로 없앤다.
+[배포 유형: JS-OTA] 패키지·플러그인·app.json 변경 없음 → fingerprint 불변(iOS f9f81864 / Android a5df39f5). 버그 수정이라 1.0.1(ota/1.0.1, 9c0a8849/0bc00c4f) 백포트 대상.
 
-## 대안 비교 (결정)
-- (a) **채택**: iOS에서 다음 KST 자정에 뱃지만 0으로 바꾸는 로컬 예약 알림(알림 문구·소리 없음)을 고정 id로 1개만 걸어 둔다. 앱을 열지 않아도 OS가 지운다. 네트워크·서버 필요 없음.
-- (b) 기각: 서버 push의 badge는 push가 올 때만 바뀌어서 자정에 push가 없으면 소용없다. Edge 재배포가 필요하고, 서버가 사용자별 남은 수를 계산하는 비용도 든다.
-- (c) 보조로만 사용: 앱을 열거나 복귀할 때 다시 계산한다(아래 DEV 2). 이것만으로는 사용자 불만(열지 않을 때 남아 있음)이 해결되지 않는다.
-- 값: 자정 예약은 **0**으로 한다(사용자 요구가 '초기화'이고, 새 날의 수를 미리 띄우면 '안 지워졌다'로 보인다). 앱이 활성일 때는 기존처럼 오늘 남은 할 일 수를 유지한다(오늘 탭 '할 일'과 같은 정의).
+## 원인 분석 (근거 파일:라인)
+- [확정] ② 실패 후 재시도 없음: `src/components/BannerAdSlot.native.tsx:57-60` 실패 시 `loaded=false`로 접기만 하고 재요청 경로가 없다. 재시도는 AdMob 콘솔 자동 새로고침 설정에만 의존 → 첫 요청 no-fill(code 3)이면 그 탭은 세션 내내 광고 없음.
+- [확정] ⑤ 초기화 대기 없음: `:9-18` `initialize()`를 기다리지 않고 같은 렌더에서 `<BannerAd>`가 마운트(`:48`)되어 첫 요청이 초기화 전에 나간다. 첫 실패 확률↑.
+- [확정] ③ 불필요한 리렌더: `BannerAdSlot`이 memo가 아니고 `Screen`(`src/components/ui.tsx:56`) 자식이라 당겨서 새로고침·5분 자동 새로고침의 `refreshing` 토글, 인셋·테마 변화, 자기 `loaded`/`keyboard` state 변화마다 `<BannerAd>`가 인라인 콜백(`:52,57`)과 함께 다시 렌더된다.
+- [추정] 빈 흰 칸 = `loaded=true`인데 네이티브 GADBannerView 내용이 비는 상태(슬롯 높이 8+50+4=62pt, 배경 `colors.card` `:67`과 스크린샷 일치). 실패 이벤트 없이 생기는 경우라 ①리렌더 시 네이티브 재요청/교체 중 공백, ②react-navigation 비활성 탭 detach·백그라운드 복귀 후 iOS 배너 미복원 중 하나로 본다. 상태 boolean 하나로는 감지 불가.
+- [해당 없음] ① ID: `src/config/ads.ts:12-15` iOS/Android 분리 실제 unit ID, `__DEV__`만 테스트 ID(`:19,30`), app.json:69-72 실제 App ID 정상. ④ 고정 `BannerAdSize.BANNER`(320x50), 분할(폭 900+)은 배너를 두 열 아래 1곳에 두므로 iPhone 세로와 무관. ⑥ 킬스위치 없음, 차단 조건은 `plan.showAds`(`src/utils/plan.ts:23`)뿐.
+- [코드 외, 추정] ⑦ 비맞춤형 전용(`ads.ts:17`)+ATT 미사용(IDFA 없음)+신규 앱이라 국내 fill률이 낮고 no-fill이 자주 난다. AdMob 콘솔에서 앱-스토어 연결, app-ads.txt 인증 상태, 광고 단위 자동 새로고침(권장 60초)을 사용자가 확인해야 한다.
 
-## [DEV] Tasks
-- 작업 전 `graphify query`/`explain`/`path`로 관련 코드(useAppBadge, attachAppBadge, badgeCount, setAppBadge, configureNotifications, attachAutoRefresh, makeKst)를 먼저 찾고, 그래프가 가리킨 파일만 열 것. 수정 후 `graphify update .`. node_modules·dist·.git·graphify-out은 읽지 않는다.
-1. `src/domain/kst.ts`(또는 새 `src/domain/badgeReset.ts`): 순수 함수 `nextKstMidnight(now: Date): Date`를 만든다. autoRefresh.ts:75-76과 같은 계산(addDaysKey+makeKst)이고 +1초는 없다. autoRefresh는 이 함수를 쓰도록 바꿔도 된다(+1000ms 동작은 유지).
-2. `src/app/_layout.tsx` useAppBadge: getCount의 날짜는 `useToday.todayKey` 대신 `dateKey(new Date())`로 바꾼다. 자정 직후 background나 active가 autoRefresh의 onDayChange보다 먼저 와도 어제 값을 쓰지 않게 하려는 것이다. 어제 로그는 splitToday가 날짜로 걸러 낸다. apply는 `async (n) => { await setAppBadge(n); await scheduleBadgeReset(n); }`로 한다.
-3. `src/native/badge.native.ts`:
-   - setAppBadge에서 모듈 캐시 `last`의 조기 return을 지운다. 중복 방지는 createAppBadge에 맡기고, force 적용은 OS 값과 상관없이 항상 반영한다.
-   - `scheduleBadgeReset(n)`: iOS만 동작한다(Android는 뱃지 전용 알림이 보이는 알림이 되므로 return). 권한이 없거나 allowsBadge가 false면 return. 먼저 `cancelScheduledNotificationAsync('badge-reset-midnight')`를 부르고 실패는 무시한다. n<=0이면 여기서 끝낸다. 그 외에는 `scheduleNotificationAsync({ identifier: 'badge-reset-midnight', content: { badge: 0, sound: false, data: { type: 'badge_reset' } }, trigger: { type: SchedulableTriggerInputTypes.DATE, date: nextKstMidnight(new Date()) } })`. title·body는 넣지 않는다(문구 없음). 전부 try/catch로 감싸고 실패해도 조용히 넘어간다.
-   - `cancelBadgeReset()`: 같은 id를 취소한다. clearAppBadge에서 함께 부른다(로그아웃·세션 정리 경로 `useAuth.ts:68`이 그대로 적용됨).
-   - `src/native/badge.ts` 웹 스텁: `scheduleBadgeReset`, `cancelBadgeReset`를 no-op으로 추가한다.
-4. `src/native/push.native.ts:14` handleNotification(notification): `data.type === 'badge_reset'`이면 `{ shouldShowBanner:false, shouldShowList:false, shouldPlaySound:false, shouldSetBadge:false }`. 포그라운드에서는 앱이 계산한 값이 우선한다(autoRefresh 자정 타이머 → setTodayKey → b.update). 나머지는 기존 반환값을 바꾸지 않는다.
-5. 경우별 동작
-   - 포그라운드에서 자정이 지날 때: autoRefresh 자정 타이머 → onDayChange → useToday 구독 → 새 날의 남은 수가 된다(예약 알림 배너·뱃지는 무시).
-   - 백그라운드에서 다음날 복귀할 때: 예약 알림이 이미 0으로 만들어 둔 상태다. active 강제 update가 dateKey(now)로 새 날 수를 적용하고, 캐시를 지웠으므로 어제와 같은 값이어도 반영된다. 이어서 resync한다.
-   - 앱을 열지 않을 때: 마지막 background에서 예약한 자정 알림이 0으로 만든다. 여러 날이 지나도 0이 유지된다.
-   - 오늘 할 일을 다 끝냈을 때(n=0): 예약을 취소하고 0을 유지한다. quickDone의 -1 처리(`notificationResponse.native.ts:13-14`)는 occurrenceDate===오늘일 때만 ok이므로 그대로 둔다.
-6. 테스트(jest.setup.ts mock에 `scheduleNotificationAsync`·`cancelScheduledNotificationAsync`·`SchedulableTriggerInputTypes`가 없으면 추가):
-   - `nextKstMidnight`: KST 23:59:59 → 다음날 00:00 KST, 00:00:00 → 그 다음 자정, UTC 15:00 경계.
-   - badge.native: n>0이면 id 'badge-reset-midnight'·badge 0·DATE 트리거로 예약, n=0이면 cancel만, Android나 권한이 없으면 예약하지 않음, 같은 값으로 두 번 force하면 setBadgeCountAsync도 2회 호출.
-   - useAppBadge·getCount: todayKey가 어제로 남아 있어도 dateKey(now) 기준으로 계산.
-   - handleNotification: badge_reset이면 배너·소리·뱃지 모두 false.
-   - 기존 appBadge·badge·quickDone·autoRefresh 테스트는 계속 통과해야 한다.
-7. 완료 조건: `npx tsc --noEmit`, `npx expo lint`, `npm test`(기존 수 + 신규), `npx expo export --platform web --output-dir /tmp/gdb-web-check`(확인 후 삭제), `npx expo-updates fingerprint:generate --platform ios` 최상위 hash = f9f818647e541c388ec48371e57f1fbfa96afd4e(Android a5df39f5 유지). verify:sql은 해당 없음.
+## [DEV] Tasks (gatjidolbom-dev) — 작업 전 graphify query "BannerAdSlot", 수정 후 graphify update .
+1. `src/lib/adsInit.ts`(신규, 네이티브 전용 로직): `ensureAdsReady(): Promise<void>` 모듈 단일 promise(setRequestConfiguration G → initialize). 실패·5초 타임아웃이어도 resolve(광고 요청은 진행). `BannerAdSlot.native.tsx`의 `initAdsOnce` 대체.
+2. `src/utils/adRetry.ts`(신규, 순수): `nextAdRetryDelayMs(attempt)` = min(30s·2^attempt, 300s), `MAX_AD_RETRIES = 5`(슬롯별 세션당). 성공 시 attempt 0으로 리셋.
+3. `BannerAdSlot.native.tsx` 재구성:
+   - 컨테이너: `ready`(ensureAdsReady 후 true) 전엔 BannerAd 미마운트·높이 0. `reqKey` state를 `<StableBanner key={reqKey}>`에 전달.
+   - `StableBanner = React.memo(...)`: unitId는 모듈 상수로 1회 계산, requestOptions는 `AD_REQUEST_OPTIONS` 상수, 콜백은 `useRef`로 고정해 부모 리렌더가 BannerAd를 다시 렌더하지 않게.
+   - 실패: 접기(높이 0 유지) → 탭 포커스(`useFocusEffect`, expo-router)이고 AppState active일 때만 백오프 타이머로 `reqKey+1`. 비포커스·백그라운드면 타이머 정지, 복귀 시 재개. 최대 횟수 초과 시 접힌 채 유지.
+   - 빈 칸 방어: 로드 후 앱이 백그라운드에 30분 이상 있었다가 복귀하면 그 탭 포커스 때 `loaded=false`+`reqKey+1` 1회(탭 전환만으로는 재요청 금지 → 요청 폭증·빈도 제한 방지).
+   - `BannerAdSlot` export도 `React.memo`. 언마운트 시 타이머·AppState 리스너 정리.
+   - 로그: `[ads] retry attempt=N delay=Ms`, `[ads] reload after-bg` (기존 diagnostics 형식, 개인정보 없음).
+4. 금지: 탭 전환마다 리마운트, 웹(`BannerAdSlot.tsx`) 변경, app.json/package.json 수정, 체크인 버튼 근접 배치 변경.
+5. 검증 4종 + `fingerprint:generate` iOS/Android 해시가 f9f81864/a5df39f5와 같은지 확인. 백포트는 CLAUDE.md N-1 절차(9c0a8849/0bc00c4f 일치 필수).
 
 ## [DESIGN] Tasks
-- 해당 없음(UI 변경 없음). 예약 알림에는 문구·소리가 없어서 사용자에게 보이는 알림이 늘지 않는다(알림 피로 없음). 광고 영향 없음.
-
-## [DOCS] Tasks
-- 해당 없음(새 수집 항목 없음. 로컬 예약 알림은 기기 안에서만 처리. 개인정보처리방침 갱신 불필요).
+- 해당 없음(시각 변경 없음). 슬롯 스타일(`:66-69`)과 '로드 전/실패 = 높이 0' 규칙 유지.
 
 ## [QA] Acceptance Criteria
-1. 검증 4종 통과 + fingerprint iOS f9f81864 / Android a5df39f5가 같다. package.json·app.json·plugins diff 0건, supabase/ diff 0건.
-2. 기능: 테스트로 자정 예약(id·badge 0·KST 자정 Date), n=0 취소, 어제 todayKey로 남아 있어도 dateKey(now) 기준 계산, 같은 값 강제 재적용, badge_reset 포그라운드 비표시를 확인한다. 실기기 확인 항목: 뱃지 2 상태로 백그라운드 → 자정 이후 0, 열면 새 날 수.
-3. 회귀: 로그아웃 시 뱃지 0과 예약 취소, 일정·완료 push 표시와 '완료' 액션(schedule_done) 동작 불변, quickDone 뒤 -1, 웹은 no-op(크래시 없음), 하드코딩 색·NSUserTrackingUsageDescription 0건.
+1. 단위 테스트 추가(`src/__tests__/bannerAdSlot.test.tsx`, jest.setup.ts 모킹 활용): 실패 시 높이 0 + fake timers 30s 후 BannerAd 재마운트(key 변경), 5회 초과 시 더 재시도 없음, 성공 시 attempt 리셋, 비포커스/백그라운드에서는 타이머 미동작, `ready` 전 BannerAd 미렌더. `adRetry.test.ts`에서 지연값 30/60/120/240/300s.
+2. 리렌더 회귀: 부모 `Screen` 리렌더(refreshing 토글)·keyboard 토글 시 StableBanner 렌더 횟수 증가 없음(렌더 카운트 테스트). 탭 전환만으로 recordRequest 증가 없음.
+3. 회귀: tsc·expo lint·npm test·web export 통과, 웹에서 배너 숨김 유지, paid(`showAds=false`)면 null, fingerprint iOS f9f81864/Android a5df39f5 불변. 실기기 확인 포인트: 캘린더 탭에 빈 흰 칸 미발생, `[ads]` 로그의 failed code 분포 수집(code 3 비율 높으면 ⑦ 계정 측 조치).
 
----
-이전(구현 완료, 미커밋·이번 OTA에 함께 포함): SPEC 6차 캘린더 '함께 완료' 표시(doneWho·DoneWhoLine·MonthGrid 함께 점) + 오늘 탭 광고 주석·'완료 알림' 용어 정리, JS-OTA, 개인정보 변동 없음.
+## 개인정보
+- 수집·처리 항목 변경 없음(메모리 전용 상태·로그만). 개인정보처리방침 갱신 불필요. [DOCS] 해당 없음.
