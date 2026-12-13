@@ -86,16 +86,16 @@ describe('BannerAdSlot (native)', () => {
     expect(mockBanners.mounts).toBe(6);
   });
 
-  it('성공 시 attempt 리셋', async () => {
+  it('성공 후에는 실패해도 재마운트하지 않는다', async () => {
     await render(<BannerAdSlot />);
     await flush();
     await fail(); await advance(30000);
     await fail(); await advance(60000);
     expect(mockBanners.mounts).toBe(3);
     await act(async () => { mockBanners.props!.onAdLoaded(); });
-    await fail();
+    await fail(); // 로드된 뒤의 실패는 갱신 실패 -> 재시도 없음
     await advance(30000);
-    expect(mockBanners.mounts).toBe(4);
+    expect(mockBanners.mounts).toBe(3);
   });
 
   it('비포커스/백그라운드에서는 타이머 미동작, 복귀 시 재개', async () => {
@@ -146,5 +146,30 @@ describe('BannerAdSlot (native)', () => {
     await advance(1);
     expect(mockBanners.mounts).toBe(2);
     expect(useAdStatus.getState().requests).toBe(requests + 1);
+  });
+
+  it('로드 후 갱신 실패: 슬롯 유지·재시도 없음·갱신 실패만 기록', async () => {
+    const r = await render(<BannerAdSlot />);
+    await flush();
+    await act(async () => { mockBanners.props!.onAdLoaded(); });
+    const before = useAdStatus.getState();
+    await fail();
+    await advance(600000);
+    expect(mockBanners.mounts).toBe(1);
+    const style = JSON.stringify(r.getByTestId('banner-ad-slot').props.style);
+    expect(style).not.toContain('"height":0');
+    const st = useAdStatus.getState();
+    expect(st.refreshFailures).toBe(before.refreshFailures + 1);
+    expect(st.failures).toBe(before.failures);
+    expect(st.lastWasOk).toBe(true);
+  });
+
+  it('최초 로드 실패: 슬롯 접힘·백오프 재시도', async () => {
+    const r = await render(<BannerAdSlot />);
+    await flush();
+    await fail();
+    expect(JSON.stringify(r.getByTestId('banner-ad-slot').props.style)).toContain('"height":0');
+    await advance(30000);
+    expect(mockBanners.mounts).toBe(2);
   });
 });

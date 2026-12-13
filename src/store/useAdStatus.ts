@@ -11,6 +11,7 @@ interface AdStatusState extends AdStatus {
   recordRequest(): void;
   recordLoaded(): void;
   recordFailed(error: unknown): void;
+  recordRefreshFailed(error: unknown): void;
 }
 
 /** 메모리 전용(저장·전송 없음). 설정 탭 '광고 상태' 한 줄용. */
@@ -26,5 +27,10 @@ export const useAdStatus = create<AdStatusState>((set) => ({
     const { code, message } = summarizeAdError(error);
     console.warn(`[ads] banner failed code=${code} message=${message}`);
     set((s) => ({ failures: s.failures + 1, lastWasOk: false, lastError: { code, message, at: Date.now() } }));
+  },
+  recordRefreshFailed: (error) => {
+    const { code, message } = summarizeAdError(error);
+    console.warn(`[ads] banner refresh failed, keeping current ad code=${code} message=${message}`);
+    set((s) => ({ refreshFailures: s.refreshFailures + 1, lastError: { code, message: `refresh 실패, 기존 광고 유지: ${message}`.slice(0, 80), at: Date.now() } }));
   },
 }));

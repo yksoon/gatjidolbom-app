@@ -3,13 +3,15 @@ export interface AdStatus {
   requests: number;
   loads: number;
   failures: number;
+  /** 이미 표시 중인 광고의 자동 갱신 실패 횟수(슬롯은 유지됨) */
+  refreshFailures: number;
   lastOk: number | null;
   lastError: { code: string; message: string; at: number } | null;
   /** 마지막 결과가 성공인가 (아직 결과 없으면 null) */
   lastWasOk: boolean | null;
 }
 
-export const EMPTY_AD_STATUS: AdStatus = { requests: 0, loads: 0, failures: 0, lastOk: null, lastError: null, lastWasOk: null };
+export const EMPTY_AD_STATUS: AdStatus = { requests: 0, loads: 0, failures: 0, refreshFailures: 0, lastOk: null, lastError: null, lastWasOk: null };
 
 const NAMES: Record<string, string> = {
   '0': '내부 오류', 'internal-error': '내부 오류',
@@ -70,6 +72,7 @@ export function buildAdDiagLines(d: AdDiagInput): string[] {
     `광고 사용: ${d.showAds ? '예' : '아니오(플랜)'}`,
     `SDK 초기화: ${INIT_LABEL[d.initState] ?? d.initState}`,
     `요청 ${d.status.requests}회 · 성공 ${d.status.loads}회 · 실패 ${d.status.failures}회`,
+    `갱신 실패(기존 광고 유지): ${d.status.refreshFailures ?? 0}회`,
     `마지막 성공: ${fmtTime(d.status.lastOk)}`,
     `마지막 실패: ${e ? fmtTime(e.at) : '-'}`,
     `오류 코드: ${e ? e.code : '-'}`,
