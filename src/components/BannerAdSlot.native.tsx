@@ -121,6 +121,11 @@ function BannerAdSlotImpl() {
     setLoaded(true);
   }, []);
   const onFailed = useCallback((error: unknown) => {
+    // 이미 로드된 인스턴스의 자동 갱신 실패: 기록만 하고 기존 광고·슬롯 유지(재시도 없음).
+    if (loadedRef.current) {
+      useAdStatus.getState().recordRefreshFailed(error);
+      return;
+    }
     useAdStatus.getState().recordFailed(error);
     loadedRef.current = false;
     setLoaded(false);
