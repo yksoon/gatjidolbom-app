@@ -2,7 +2,7 @@
   "expo": {
     "name": "같이돌봄",
     "slug": "gatjidolbom",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "gatjidolbom",
