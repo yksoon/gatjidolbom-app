@@ -72,9 +72,9 @@
   - iOS 보정: SDK 58 템플릿은 scene 기반이라 라이브러리 플러그인이 AppDelegate URL 핸들러를 못 넣음 → `plugins/withKakaoOpenUrl.js`가 `application(_:open:options:)` override 주입.
   - Supabase 필요 설정: Auth > Providers > Kakao Client ID 를 `<REST API 키>,<네이티브 앱 키>` 쉼표 구분으로(id_token aud 검증용, 두 키 모두 허용).
   - 카카오 콘솔 필수: OpenID Connect 활성화, 네이티브 앱 키에 iOS 번들 ID `com.yksoon.gatjidolbom` 등록, Android 패키지 `com.yksoon.gatjidolbom` + 키 해시(EAS 서명 인증서 SHA-1 → base64) 등록, 카카오 로그인 활성화·동의항목(이메일 필수).
-- 네이버: Edge Function 경유, 가상 이메일 `naver_<id>@naver.gatjidolbom.invalid` 사용(네이버 이메일 동의와 무관하게 설정 화면엔 '이메일 비공개'로 표시됨). '개발 중' 상태라 테스터만 가능. PC 웹 서비스 URL은 현재 `http://sa6400.tail444962.ts.net:8081`(Referer 불일치 시 '등록되지 않은 사이트').
+- 네이버: Edge Function 경유, 가상 이메일 `naver_<id>@naver.gatjidolbom.invalid` 사용(네이버 이메일 동의와 무관하게 설정 화면엔 '이메일 비공개'로 표시됨). 일반 사용자 로그인 동작 확인(2026-12-12, 사용자 확인). PC 웹 서비스 URL은 현재 `http://sa6400.tail444962.ts.net:8081`(Referer 불일치 시 '등록되지 않은 사이트').
 - 실기기 확인: Apple·카카오(네이티브)·네이버·Google 4종 모두 TestFlight에서 정상 동작 확인(2026-12-07).
-- Google: 테스트 상태라 테스트 사용자만 가능 (출시 시 프로덕션 게시).
+- Google: 일반 사용자 로그인 동작 확인(2026-12-12, 사용자 확인).
 - 버튼 활성화: `EXPO_PUBLIC_AUTH_<KAKAO|NAVER|GOOGLE>_ENABLED` + `EXPO_PUBLIC_NAVER_CLIENT_ID` (.env 및 EAS env preview/production에 등록됨).
 
 ## 웹 프리뷰
@@ -122,8 +122,8 @@
 - 웹 카카오 OAuth는 iCloud 비공개 릴레이 사용 시 카카오 2단계 인증에서 차단될 수 있음(웹은 제한 안내). 네이티브 카카오 SDK 로그인은 iOS 실기기 확인 완료, Android 실기기는 미확인.
 - Expo(EAS Update)를 개인정보처리방침 처리위탁 항목에 추가할지 검토.
 - 회원 탈퇴 시 Apple 연결 해제(Sign in with Apple token revoke) — App Store 심사 필수(가이드라인 5.1.1(v)). Apple 로그인 키 Key ID T5V3K7UAXX(.p8는 /root/.persist/secrets/, 커밋 금지), Team ID JJ2PDB3Q6S, client_id com.yksoon.gatjidolbom. 구현 방향: 로그인 시 authorizationCode 저장 또는 탈퇴 시 재인증으로 code 획득 -> Edge Function에서 client_secret(JWT) 생성 -> https://appleid.apple.com/auth/revoke 호출 -> 이후 delete_my_account.
-- 네이버 출시: PC 웹 서비스 URL을 개발용 `http://sa6400.tail444962.ts.net:8081` → `https://yksoon.github.io/gatjidolbom/` 로 변경, 앱 로그인 재확인, 검수 요청(필요시 iOS/Android 환경 추가).
-- Google OAuth 앱 프로덕션 게시, 카카오 출시 전 점검.
+- [완료 2026-12-12] 네이버·Google 로그인 일반 사용자 동작 확인(사용자 확인). 남은 확인: 네이버 PC 웹 서비스 URL을 개발용 `http://sa6400.tail444962.ts.net:8081` → `https://yksoon.github.io/gatjidolbom/` 로 변경, 앱 로그인 재확인, 검수 요청(필요시 iOS/Android 환경 추가).
+- 카카오 출시 전 점검.
 - 비밀값 재발급(대화 기록 노출): Supabase secret key·DB 비밀번호·sbp_ 토큰, 카카오/네이버 Client Secret → 재등록.
 - [완료 2026-12-09] Supabase 커스텀 SMTP: Gmail SMTP(smtp.gmail.com:465, 발신 gatjidolbom.app@gmail.com, 앱 비밀번호는 /root/.persist/secrets/smtp-gmail-app-password.txt), 발송 한도 시간당 30통, 가입 확인·재설정·이메일 변경·매직링크·초대 템플릿 한국어(링크 방식)로 교체.
 - [완료 2026-12-08] `plan_tier`·`ads_removed`·`archive_retention_days` 클라이언트 update 권한 회수(0008, Management API로 원격 적용·검증). 플랜 전환은 service_role·관리 SQL만. 결제 도입 시 서버 검증이 갱신. 프리뷰 '개발자 검증' 플랜 토글은 Supabase 모드에서 permission denied(로컬 모크에서만 동작).
