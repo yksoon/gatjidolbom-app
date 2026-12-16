@@ -64,6 +64,7 @@ npx expo-updates fingerprint:generate --platform ios   # 새 런타임 해시 �
 eas build --platform ios --profile production --non-interactive
 ```
 - 제출: eas.json submit 에 ascApiKeyPath/Id/IssuerId 를 **임시로** 넣고 `eas submit --platform ios --profile production --latest --non-interactive` 후 `git checkout eas.json` (키 경로는 `/root/.persist/secrets/`, 커밋 금지). eas.json 의 `metadataPath` 줄은 유지해야 하므로 되돌릴 때 그 줄이 사라지지 않게 임시 수정만 되돌린다.
+- **iOS 심사 제출 기본값 = 자동 출시**: 버전 `releaseType`은 항상 `AFTER_APPROVAL`(심사 승인 후 자동 출시)로 둔다. 제출 전/후 ASC API `PATCH /v1/appStoreVersions/{id}` 로 `attributes.releaseType = AFTER_APPROVAL` 설정(WAITING_FOR_REVIEW 상태에서도 가능, 1.0.6에서 확인). MANUAL 로 두지 않는다.
 - 메타데이터 업로드(ASC 에 실제 반영): `eas metadata:lint` 통과 확인 후 `eas metadata:push --profile production` — 앱 정보를 덮어쓰므로 ASC 에서 이미 입력한 값이 있으면 먼저 `eas metadata:pull` 로 비교.
 - ASC 에서 직접 입력: 연락처(이름·전화·이메일), 데모 계정, 앱 개인정보 보호(app-privacy.md), 연령 등급 질문지, 가격(무료), 스크린샷, 빌드 선택, 수출 규정(암호화 없음, 이미 설정됨).
 - 심사 제출은 나중에 사용자가 결정.
