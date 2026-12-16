@@ -6,9 +6,10 @@ import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } fro
 import { toApiError } from '@/lib/sessionCheck';
 import { startRealtime, type RealtimeHandlers } from './realtime';
 import { t } from '@/i18n';
+import { mapAuthError } from '@/auth/errors';
 
 function fail(error: { message: string; code?: string | null; status?: number | null } | null) {
-  if (error) throw toApiError(error);
+  if (error) throw toApiError(error, mapAuthError(error));
 }
 
 /** 체크인 행 구성·insert (앱과 알림 '완료' 액션이 공용). */

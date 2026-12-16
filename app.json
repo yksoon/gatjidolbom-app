@@ -2,7 +2,7 @@
   "expo": {
     "name": "같이돌봄",
     "slug": "gatjidolbom",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "gatjidolbom",
@@ -37,7 +37,11 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "output": "single",
@@ -155,7 +159,7 @@
         "privacy": "https://yksoon.github.io/gatjidolbom/privacy.html",
         "terms": "https://yksoon.github.io/gatjidolbom/terms.html"
       },
-      "adsNote": "AdMob non-personalized only, no ATT. Never add NSUserTrackingUsageDescription / expo-tracking-transparency. Banner: src/components/BannerAdSlot(.native).tsx. Real AdMob App IDs are set in the react-native-google-mobile-ads plugin options; banner unit IDs live in src/config/ads.ts (Google test IDs in __DEV__/Jest).",
+      "adsNote": "AdMob personalized ads allowed per UMP consent (request options {}), no ATT. Never add NSUserTrackingUsageDescription / expo-tracking-transparency. Banner: src/components/BannerAdSlot(.native).tsx. Real AdMob App IDs are set in the react-native-google-mobile-ads plugin options; banner unit IDs live in src/config/ads.ts (Google test IDs in __DEV__/Jest).",
       "router": {
         "asyncRoutes": {
           "web": true

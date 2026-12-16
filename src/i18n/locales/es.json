@@ -578,5 +578,24 @@
       "notMember": "Solo los miembros de este espacio familiar pueden hacerlo.",
       "generic": "No se pudo completar. Inténtalo de nuevo en un momento."
     }
+  },
+  "serverErrors": {
+    "notAuthenticated": "Necesitas iniciar sesión.",
+    "nameLength": "El nombre del espacio admite hasta 20 caracteres y tu apodo hasta 12.",
+    "displayLength": "Tu apodo admite hasta 12 caracteres.",
+    "alreadyInSpace": "Ya perteneces a un espacio familiar.",
+    "alreadyInOtherSpace": "Ya perteneces a otro espacio familiar.",
+    "inviteCheck": "Revisa de nuevo el código de invitación.",
+    "inviteNotFound": "No encontramos ese código de invitación. Revísalo de nuevo.",
+    "spaceFull": "El plan gratuito admite hasta 2 cuidadores. Este espacio ya está completo.",
+    "invalidPushToken": "El token de notificaciones no es válido.",
+    "invalidPlatform": "La plataforma no es válida.",
+    "invalidTimeZone": "La zona horaria no es válida.",
+    "invalidLocale": "El idioma no es válido.",
+    "noSpace": "Todavía no tienes un espacio familiar.",
+    "ownerOnlyTimeZone": "Solo quien creó el espacio puede cambiar la zona horaria.",
+    "withMembersOnly": "Solo los miembros del mismo espacio pueden registrarse como participantes.",
+    "withMembersEdit": "Solo quien lo registró puede cambiar la lista de participantes, o tú puedes quitarte a ti mismo.",
+    "notMember": "Solo los miembros de este espacio familiar pueden hacerlo."
   }
 }

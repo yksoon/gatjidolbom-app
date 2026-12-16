@@ -1,34 +1,34 @@
-# SPEC — AdMob 맞춤형 광고 허용 전환 (2026-12-16)
-
+# SPEC — 1.0.6 준비 (2026-12-16, 빌드·제출·OTA·원격 DB/Edge 없음, QA까지만)
 ## Goal & Release Type
-배너 광고 요청을 비맞춤 전용에서 맞춤형 허용으로 바꿔 일치율(13%)을 높인다. ATT·IDFA·네이티브 변경은 없다.
-개인정보처리방침·스토어 신고를 같은 방침으로 맞춘다. 순서: DEV → QA → 정책 게시(web-docs-ops) → production OTA → push. [배포 유형: JS-OTA]
+1.0.5 심사 대기 중 1.0.6 네이티브 릴리스를 준비: adsNote 맞춤형 반영·Android 저장소 권한 차단·서버 RPC 오류문 4개 언어 매핑·Duo 스크린샷 4개 언어 재현 스크립트·릴리스 노트.
+[배포 유형: Native-Build] app.json(extra·android) 변경으로 fingerprint 변경 → OTA 불가. 빌드·제출은 1.0.5 승인 후 별도 지시. SQL 변경 없음(원격 적용 없음).
+개인정보 수집 항목 변동 없음(권한 축소·문구·오류 번역만) → 방침 갱신 불필요, ASC 라벨·Play 데이터 보안 변경 없음.
 
-## [DEV] Tasks (gatjidolbom-dev, sonnet. 시작 전 graphify query "AD_REQUEST_OPTIONS")
-1. `src/config/ads.ts:17` → `export const AD_REQUEST_OPTIONS = {} as const;` (옵션을 제거하면 SDK 기본값으로 맞춤형 허용. 타입은 `RequestOptions` 호환. 사용처는 `BannerAdSlot.native.tsx:27` 한 곳). 주석 :8 → "맞춤형 허용(UMP 동의가 있는 지역은 동의 결과를 따름), ATT 미사용·IDFA 미접근".
-2. `src/lib/adsInit.ts:11` 주석: "비맞춤형" 표현 삭제. maxAdContentRating(일반 등급)·UMP canRequestAds 흐름·tagForChildDirected 설정은 그대로 둔다.
-3. 테스트 갱신: `src/__tests__/pushClient.test.ts:14-15` → it('맞춤형 허용: 비맞춤 강제 옵션 없음'), `expect(AD_REQUEST_OPTIONS).not.toHaveProperty('requestNonPersonalizedAdsOnly')`. `src/__tests__/store.test.tsx:139` → `toEqual({})`.
-4. 앱 내 안내 문구: `src/`(i18n 4개 언어 포함)에서 '비맞춤'·non-personalized·パーソナライズ·personaliz 문구가 없음을 PM이 확인했다. `AdDiagModal.tsx`도 해당 문구 없음. 다시 grep해서 있으면 "맞춤형 광고 허용"으로 고치고, 없으면 수정하지 않는다.
-5. `app.json` extra.adsNote: @expo/fingerprint는 기본 설정에서 expoConfig 전체(extra 포함)를 해시하므로 바뀔 가능성이 크다. 판정 절차: ① 1~3 적용 후 `npx expo-updates fingerprint:generate --platform ios`/`android` hash 기록 ② adsNote를 "AdMob personalized ads allowed (UMP consent respected), no ATT/IDFA. ..."로 임시 수정해 다시 생성 ③ hash가 하나라도 다르면 adsNote를 즉시 원복하고 보고에 "adsNote 제외(fingerprint 영향)"라고 적는다. 같으면 유지한다.
-6. 문서 동기화(.md만): `CLAUDE.md:19`·`README.md:44,50,131`의 "비맞춤형" 표현을 맞춤형 허용·ATT 미사용으로 수정한다.
-7. 금지: `app.json` 네이티브 필드·`package.json`·플러그인·`.gitignore` 수정, expo-tracking-transparency·NSUserTrackingUsageDescription 추가, Android AD_ID 권한 차단·추가 설정.
-8. 검증: tsc / expo lint / npm test(테스트 수) / web export. fingerprint 최상위 hash가 iOS `b21cdb43…`, Android `1b071bab…`(1.0.5 런타임)과 같아야 한다. 다르면 중단하고 보고한다.
-9. OTA 범위: 1.0.5 런타임만. 1.0.3·1.0.4는 백포트하지 않는다(신규 방침이고 버그 수정이 아님. 구버전은 비맞춤 그대로라 방침 범위 안). 커밋은 한글로 하고, OTA는 정책 게시가 끝난 뒤 실행한다.
+## [DEV] Tasks (gatjidolbom-dev) — 작업 전 graphify query, package.json·루트 .gitignore 수정 금지
+1. `app.json`: `expo.version` 1.0.5→1.0.6(빌드 번호는 EAS remote autoIncrement, 손대지 않음). `adsNote`를 "AdMob personalized ads allowed per UMP consent (request options {}), no ATT. Never add NSUserTrackingUsageDescription / expo-tracking-transparency. ..."로 교체(배너 경로·ID 위치 문장 유지).
+2. `app.json` `expo.android.blockedPermissions`에 `android.permission.READ_EXTERNAL_STORAGE`·`android.permission.WRITE_EXTERNAL_STORAGE` 추가(기존 항목 유지, 중복 금지). 확인: `npx expo config --type introspect`의 AndroidManifest에 두 권한이 `tools:node="remove"`로 나오는지.
+3. 서버 오류 i18n — 신규 `src/i18n/serverErrors.ts`(src/app 밖):
+   - `mapServerMessage(msg: string): string | null` = 서버 원문(trim) 정확 일치 표 → `t('serverErrors.<key>')`. 키: notAuthenticated('로그인이 필요해요.'·'not authenticated'), nameLength('공간 이름은 20자, 호칭은 12자 이내로 적어 주세요.'), displayLength('호칭은 12자 이내로…'), alreadyInSpace('이미 가족 공간에 속해 있어요.'), alreadyInOtherSpace('이미 다른 가족 공간에 속해 있어요.'), inviteCheck('초대 코드를 다시 확인해 주세요.'), inviteNotFound('초대 코드를 찾을 수 없어요…'), spaceFull('무료 플랜은 양육자 2명까지…'), invalidPushToken, invalidPlatform, invalidTimeZone, invalidLocale, noSpace('가족 공간이 없어요.'), ownerOnlyTimeZone, withMembersOnly(0011:28), withMembersEdit(0011:51), notMember('not_member'). 원문 전체 목록은 `supabase/migrations/0003·0007·0011·0012·0013`의 `raise exception` grep으로 누락 없이 채운다(0013 due_date_consent_required는 기존 `domain/dueConsent.ts` 유지).
+   - 표에 없는 한글 원문: 현재 언어가 ko면 원문 그대로, 그 외 언어면 `errors.generic`+코드 접미사(한국어 노출 금지).
+   - `src/auth/errors.ts:55` `if (m && HANGUL.test(m)) return m;` 앞에 `mapServerMessage(m)` 적용 후 위 규칙. `src/data/supabaseRepository.ts:11` `fail()`은 `toApiError(error, mapAuthError(error))`로(code·status 보존 → `judgeSessionError`·`reportApiError` 판정 불변 확인).
+   - `src/i18n/locales/{ko,en,ja,es}.json`에 `serverErrors.*` 동일 키 추가(ko 값 = 서버 원문과 동일).
+4. 테스트 `src/__tests__/serverErrors.test.ts`: 4개 언어 × 대표 5개 매핑, 표 밖 한글의 en 폴백, 키 집합 4개 언어 일치, 기존 boot.test(toApiError 코드 보존) 회귀.
+5. 검증 4종 + `fingerprint:generate --platform ios/android` 해시를 보고(1.0.5 b21cdb43/1b071bab와 달라야 정상). 로컬 커밋까지, push 없음.
 
-## [DESIGN] Tasks
-- 없음. 화면·레이아웃·광고 위치는 바뀌지 않는다. 광고 비침범 규칙(완료 버튼 비인접, 로그인·웰컴·온보딩·시트 금지, 웹 숨김)은 QA 회귀 항목으로 확인한다.
+## [DESIGN] Tasks (gatjidolbom-design) — Duo 다국어 스크린샷, 앱 소스 수정 금지
+- 위치: `/projects/store-art-drafts/gatjidolbom/v6/tools/`(앱 저장소 밖 = PNG 미커밋). 참고 `/projects/reset-day-app/scripts/build-store-screenshots.mjs` iphone-duo 타깃(규격·알파 0·금칙어 가드).
+- `capture.mjs` SETS에 `duo-outer`(세로, sim `duo-outer-port`), `duo-inner`(가로, sim `duo-inner-land`, 폭≥900 2열 분할) 추가. 캡처용 export는 `EXPO_PUBLIC_SIM_INSETS=1 EXPO_PUBLIC_FORCE_LOCALE=$L`로 /tmp에만(프로덕션 env 금지), 서버 포트 18431(8081·4173 금지).
+- `compose.mjs`에 `--only duo-outer,duo-inner` 출력 추가: `../<lang>/duo-outer/01~05.png` 1398x2034, `../<lang>/duo-inner/01~05.png` 2853x2007, RGB(알파 채널 없음), 캡션은 기존 v6 5장 카피(langs.json) 재사용.
+- 체크: 레일 탭이 상태 열과 겹치지 않음, 내부 가로 2열 거터 24(힌지) 위에 글자·카드 없음, 배너는 콘텐츠 최하단 1개만(열 안 배너·체크인 버튼 인접 금지), 기여도 순위/승패 표현 없음, 다크·라이트 중 기존 v6 톤 유지. README에 재현 명령 추가, `compose.mjs --check`로 크기·알파 감사.
 
-## [DOCS] Tasks (gatjidolbom-docs, haiku) — "개인정보처리방침 갱신 필요" ON
-1. 초안 `docs/policy-drafts/2026-12-16-personalized-ads-privacy-diff.md`: 원문 `docs/policy-drafts/2026-12-legal/privacy.{ko,en,ja,es}.md`(게시본 `/projects/yksoon.github.io/gatjidolbom/privacy*.html`) 기준 변경 전후 표 + 4개 언어 교체 문단. 시행일 2026-12-16 개정(또는 게시일).
-   - 요약·광고 조항(ko :7,:87,:93,:120 해당 부분): "비맞춤형만" → "Google AdMob이 광고 식별자(Android 광고 ID)·기기 정보(기종·OS·언어·IP 기반 대략적 위치)·광고 상호작용을 맞춤형 광고 제공 목적으로 처리할 수 있음". iOS는 ATT를 요청하지 않아 IDFA에 접근하지 않는다(제한된 신호로 처리). 아기 정보·일정·기록은 광고 SDK로 전송하지 않는다.
-   - 거부 방법: Android 설정 > Google > 광고(또는 개인정보 보호 > 광고) > 광고 ID 삭제/재설정. iOS 설정 > 개인정보 보호 및 보안 > 추적(앱 추적 허용 끄기)·Apple 광고 > 맞춤형 광고 끄기. Google 광고 설정 https://adssettings.google.com. EEA 등은 앱 설정 '광고 개인정보 옵션'(UMP).
-   - 처리위탁/제3자 표(Google LLC), EEA 11.2 표 "광고 표시(비맞춤형)" → "광고 표시(맞춤형 포함)·법적 근거 동의", 11.3 문구 수정. 약관 `terms.*` 광고 문단의 "(비맞춤형)" 삭제.
-   - 미국 주법(CCPA 등): 매출 기준 미만이라 의무는 없지만 "Do Not Sell/Share" 미해당 근거를 OPEN-QUESTIONS.md에 기록한다.
-2. 스토어 문서 갱신: `store/ios/app-privacy.md:31,34,41,57`, `store/android/data-safety.md:22,60`, `store/android/app-content.md:15-16,23`, `store/android/listing.{ko,en}.md:48`(다음 listing 반영분), `store/ios/review-notes.md:26`.
-3. 사용자 수동 체크리스트(초안 말미): ASC 앱 개인정보 — 기기 ID·광고 데이터 '서드파티 광고' 유지, 추적 여부 '아니오' 유지 근거(IDFA 미접근·ATT 없음). Google이 iOS에서 타사 데이터와 결합한다고 판단되면 ATT가 필요해지므로 iOS만 비맞춤으로 되돌리는 선택지를 명시. Play 데이터 보안 — 광고 ID·기기 ID '광고 또는 마케팅'(맞춤형) 체크, 앱 콘텐츠 > 광고 ID 선언 '예/광고' 용도 갱신. AdMob 콘솔 — 개인 맞춤 광고 설정 확인.
-4. 게시는 web-docs-ops가 맡는다(초안 경로만 넘긴다). 게시가 끝나야 OTA를 실행한다.
+## [DOCS] Tasks (gatjidolbom-docs)
+- `store/android/release-notes-1.0.6.{ko,en,ja,es}.txt`(Play 500자 이내) + `store/ios/whats-new-1.0.6.md`(4개 언어, ASC 4000자 이내). 내용: ① 한국어 외 언어에서 오류 안내가 해당 언어로 표시 ② 안정성 개선(Android 불필요한 저장소 권한 제거) ③ 큰 화면(iPhone 접이식) 스크린샷 갱신은 노트에 쓰지 않음. 1.0.5 노트(`store/android/release-notes-1.0.5.*.txt`) 톤·용어(glossary `store/aso/glossary.md`) 준수, 광고 문구 금지.
+- 개인정보처리방침 갱신 불필요(플래그 off). Play 데이터 보안·ASC 라벨 변경 없음을 노트 파일 상단 주석이 아닌 보고에만 기재.
 
-## [QA] Acceptance Criteria (gatjidolbom-qa, haiku)
-1. tsc·lint·npm test 전부 통과, web export 성공. `requestNonPersonalizedAdsOnly`가 src 런타임 코드에 0건. 갱신된 2개 테스트 통과.
-2. fingerprint iOS/Android hash가 1.0.5 런타임(b21cdb43/1b071bab)과 일치(OTA 가능). `NSUserTrackingUsageDescription`·`expo-tracking-transparency`가 app.json·package.json에 0건.
-3. 회귀: UMP canRequestAds 전 광고 미요청, 배너 위치·비침범 규칙, 광고 진단 모달 렌더(adDiag.test) 정상. adsNote가 바뀌었다면 fingerprint 불변을 다시 확인.
+## 실행 순서
+DEV·DESIGN·DOCS 병렬 가능(파일 겹침 없음: app.json/src ↔ store-art-drafts ↔ store/). 단 DESIGN 캡처 export는 DEV의 locales 변경과 무관. 이후 QA 단독.
+
+## [QA] Acceptance Criteria
+1. tsc·expo lint·npm test(신규 serverErrors 포함, 실패 0)·web export 통과, SQL 무변경이라 verify:sql 생략 가능. introspect: Android 매니페스트에 READ/WRITE_EXTERNAL_STORAGE 없음(remove), iOS에 NSUserTrackingUsageDescription 없음, version 1.0.6, fingerprint가 1.0.5 런타임과 다름(네이티브 빌드 필요 확인).
+2. 오류 i18n: en/ja/es 로케일에서 서버 한글 원문(예: '초대 코드를 찾을 수 없어요…', '이미 가족 공간에 속해 있어요.')이 해당 언어로, 미등록 한글은 generic+코드로 표시되고 ko는 원문 유지. 세션 판정(signOut/retry/keep) 회귀 없음.
+3. Duo: 4개 언어 × (외부 1398x2034 5장 + 내부 2853x2007 5장) = 40장, 알파 없음, 금칙어·광고 침범 없음, git status에 PNG 미포함. 릴리스 노트 4개 언어 글자 수 한도 충족.

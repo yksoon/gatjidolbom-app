@@ -578,5 +578,24 @@
       "notMember": "この家族スペースのメンバーだけが行えます。",
       "generic": "処理できませんでした。しばらくしてからもう一度お試しください。"
     }
+  },
+  "serverErrors": {
+    "notAuthenticated": "ログインが必要です。",
+    "nameLength": "スペース名は20文字、呼び名は12文字以内で入力してください。",
+    "displayLength": "呼び名は12文字以内で入力してください。",
+    "alreadyInSpace": "すでに家族スペースに参加しています。",
+    "alreadyInOtherSpace": "すでに別の家族スペースに参加しています。",
+    "inviteCheck": "招待コードをもう一度確認してください。",
+    "inviteNotFound": "招待コードが見つかりません。もう一度確認してください。",
+    "spaceFull": "無料プランで一緒に使えるのは2人までです。このスペースはすでにいっぱいです。",
+    "invalidPushToken": "プッシュトークンが正しくありません。",
+    "invalidPlatform": "プラットフォームが正しくありません。",
+    "invalidTimeZone": "タイムゾーンが正しくありません。",
+    "invalidLocale": "言語が正しくありません。",
+    "noSpace": "家族スペースがありません。",
+    "ownerOnlyTimeZone": "タイムゾーンを変更できるのはスペースを作った人だけです。",
+    "withMembersOnly": "同じケアスペースのメンバーだけを「一緒にした人」として記録できます。",
+    "withMembersEdit": "一緒にした人の変更は記録した人だけができます。自分だけを外すこともできます。",
+    "notMember": "このスペースのメンバーだけができる操作です。"
   }
 }

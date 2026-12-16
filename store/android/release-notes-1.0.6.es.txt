@@ -1,0 +1,6 @@
+<es-419>
+- Los mensajes de error ahora también aparecen en el idioma de tu dispositivo.
+- Los errores inesperados muestran un aviso breve con un código de error.
+- Se eliminaron permisos de almacenamiento innecesarios para una app más ligera.
+- Mejoras de estabilidad.
+</es-419>

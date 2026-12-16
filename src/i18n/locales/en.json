@@ -578,5 +578,24 @@
       "notMember": "Only members of this family space can do this.",
       "generic": "Something went wrong. Please try again in a moment."
     }
+  },
+  "serverErrors": {
+    "notAuthenticated": "Please sign in first.",
+    "nameLength": "Keep the space name within 20 characters and your nickname within 12.",
+    "displayLength": "Keep your nickname within 12 characters.",
+    "alreadyInSpace": "You already belong to a family space.",
+    "alreadyInOtherSpace": "You already belong to another family space.",
+    "inviteCheck": "Please check the invite code again.",
+    "inviteNotFound": "We could not find that invite code. Please check it again.",
+    "spaceFull": "The free plan supports up to 2 caregivers. This space is already full.",
+    "invalidPushToken": "The push token is not valid.",
+    "invalidPlatform": "The platform is not valid.",
+    "invalidTimeZone": "The time zone is not valid.",
+    "invalidLocale": "The language is not valid.",
+    "noSpace": "You do not have a family space yet.",
+    "ownerOnlyTimeZone": "Only the person who created the space can change the time zone.",
+    "withMembersOnly": "Only members of the same care space can be recorded as having helped.",
+    "withMembersEdit": "Only the person who logged it can change who took part, or you can remove only yourself.",
+    "notMember": "Only members of this family space can do this."
   }
 }

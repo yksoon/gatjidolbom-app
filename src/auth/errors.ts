@@ -1,4 +1,5 @@
 import { t } from '@/i18n';
+import { allowRawHangul, mapServerMessage } from '@/i18n/serverErrors';
 
 const HANGUL = /[가-힣]/;
 
@@ -52,7 +53,9 @@ const shortCode = (e: AuthErrorLike): string | null => {
 export function mapAuthError(input: string | AuthErrorLike | null | undefined, previewHost: string | null | undefined = readPreviewHost()): string {
   const err: AuthErrorLike = typeof input === 'string' || input == null ? { message: input } : input;
   const m = (err.message ?? '').trim();
-  if (m && HANGUL.test(m)) return m;
+  const mapped = m ? mapServerMessage(m) : null;
+  if (mapped) return mapped;
+  if (m && HANGUL.test(m)) return allowRawHangul() ? m : withCode(t('errors.generic'), err); // 표 밖 한글은 ko 에서만 원문
   if (isWafBlock(err)) return wafMessage(previewHost);
   if (!m) return withCode(t('errors.generic'), err);
   const l = m.toLowerCase();

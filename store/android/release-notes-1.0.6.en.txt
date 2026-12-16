@@ -1,0 +1,6 @@
+<en-US>
+- Error messages now appear in your device language, not only the rest of the app.
+- Unexpected errors show a short message with an error code.
+- Removed unnecessary storage permissions for a lighter app.
+- Stability improvements.
+</en-US>
