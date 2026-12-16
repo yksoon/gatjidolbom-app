@@ -1,12 +1,12 @@
 # Privacy Policy
 
-Effective date: [to be entered at publication]
+Effective date: December 16, 2026
 
 *English translation of the Korean privacy policy (`privacy.ko.md`). The Korean text prevails in case of conflict.*
 
 GatjiCare (Korean name: 같이돌봄, the "App") is developed and operated by an individual developer, YKSoon (the "Developer"). The Developer complies with applicable laws, including the Korean Personal Information Protection Act, and handles users' personal information with care. This policy explains what information the App handles and how. It applies only to GatjiCare; the ResetDay app has a separate policy.
 
-**Summary:** GatjiCare stores information in the cloud (Supabase, Seoul region in the Republic of Korea) so that members of a family space can share schedules and records. Baby's name (nickname), and baby's date of birth or expected due date, are optional; you can use all core features without them. An expected due date is treated as health-related information and is saved only after you give separate consent. The App is intended for carers aged 18 or older. Ads are non-personalised banner ads from Google AdMob shown at the bottom of every main tab, and the App does not request App Tracking Transparency (ATT/IDFA) permission. Users in the European Economic Area (EEA), the United Kingdom and Switzerland are subject to the additional notice in Article 11.
+**Summary:** GatjiCare stores information in the cloud (Supabase, Seoul region in the Republic of Korea) so that members of a family space can share schedules and records. Baby's name (nickname), and baby's date of birth or expected due date, are optional; you can use all core features without them. An expected due date is treated as health-related information and is saved only after you give separate consent. The App is intended for carers aged 18 or older. Ads are banner ads from Google AdMob shown at the bottom of every main tab, and Google may process advertising identifiers and device information to provide personalised ads (following your consent choice; see Article 6 for how to opt out). The App does not request App Tracking Transparency (ATT) permission, and baby information, schedules and records are not sent to ad SDKs. Users in the European Economic Area (EEA), the United Kingdom and Switzerland are subject to the additional notice in Article 11.
 
 ## Article 1 (Information we collect and purposes)
 
@@ -81,18 +81,18 @@ The Developer does not ask for your phone number or resident registration number
 The App uses **Google AdMob** from Google LLC to show **banner ads** at the **bottom of every main tab**. If a lifetime licence is purchased, ads may be removed. When ads are requested and shown, the following information may be **automatically collected and used by Google**. The Developer does not collect or view it directly.
 
 - Items: device advertising identifier (Android Advertising ID (AAID), or the advertising identifier on iOS where available), IP address, device information such as model, OS version and language, ad impression and click records, diagnostic data
-- Purposes: ad delivery and performance measurement, prevention of invalid clicks and fraud, service improvement
+- Purposes: ad delivery, including personalised ads, and performance measurement, prevention of invalid clicks and fraud, service improvement
 - Controller: Google LLC. Retention: per Google's privacy policy
 - Google privacy policy: https://policies.google.com/privacy
 - How Google uses ad data: https://policies.google.com/technologies/partner-sites
 
-The App requests **only non-personalised ads**. It does not request iOS App Tracking Transparency (ATT) permission, so it does not access the IDFA on iOS. You can limit or reset the advertising identifier in device settings (iOS: Settings > Privacy & Security > Tracking; Android: Settings > Google > Ads). Information may be transferred to countries where Google data centres are located, including the USA, during AdMob use.
+The App requests ads with **personalised ads allowed**. Google may process the advertising identifier (Android Advertising ID), device information (model, OS, language and approximate location based on IP address), and ad impression and click records **to provide personalised ads**. Where a consent screen applies, Google UMP consent decides whether personalised ads are shown. The App does not request iOS App Tracking Transparency (ATT) permission and therefore does not access the IDFA on iOS; personalised ads on iOS may be limited in that case. Baby information, care schedules, check-in records and information about co-carers are **not sent to ad SDKs**. You can limit or reset the advertising identifier in device settings (iOS: Settings > Privacy & Security > Tracking; Android: Settings > Google > Ads). Information may be transferred to countries where Google data centres are located, including the USA, during AdMob use.
 
 **Ad consent management (EEA, UK and similar regions)**
 
 - Users in the European Economic Area (EEA), the United Kingdom and similar regions see an **ad consent screen** provided by Google UMP before ads are requested. The wording is provided by Google, based on the messages the Developer configures in the AdMob console.
 - To display the consent screen and determine consent status, Google processes device information and IP address. Your choice is stored on your device (see Articles 1 and 3). Where consent is required, ads are not requested before consent is given.
-- Regardless of consent, the App currently requests **only non-personalised ads**. Users in regions where the consent screen does not apply will not see it.
+- The App requests ads with personalised ads allowed; whether and how personalised ads are shown follows your consent status (where a consent screen applies) and your device settings. Users in regions where the consent screen does not apply will not see it.
 - Legal basis: for EEA and UK users, processing of ad consent information is based on the legal obligation to manage ad consent under the GDPR and the Developer's legitimate interest in providing the service and managing ad revenue. You can change your consent choice at any time in the **ad privacy options** on the Settings tab (shown only in those regions).
 - International transfer: consent decision information may be transferred by Google LLC to countries where Google data centres are located, including the USA.
 
@@ -119,7 +119,13 @@ You can also find the account and data deletion instructions on the account dele
 - You can turn off notifications at any time in the App's Settings tab or in your device settings. Turning them off or signing out deletes your push token.
 - **Ad privacy options:** users in the EEA, the UK and similar regions can reopen the ad consent choice in the **ad privacy options** on the Settings tab. The space time zone can be changed in space settings by the space owner.
 - If a lifetime-licence purchase was made, you can restore purchases from the same Apple account using "Restore Purchases" in Settings. Refunds follow Apple's policies and procedures (for example, reportaproblem.apple.com). If a refund is confirmed, the paid benefits may be withdrawn.
-- Only non-personalised ads are requested. Google's ad policies are available at https://policies.google.com/technologies/ads
+- Ads are requested with personalised ads allowed. If you do not want personalised ads, you can opt out as described below. Google's ad policies are available at https://policies.google.com/technologies/ads
+- **How to opt out of personalised ads:**
+  - Android: Settings > Google > Ads > turn off ads personalisation or delete the advertising ID (menu names may vary by device and OS version)
+  - iOS: Settings > Privacy & Security > Tracking > turn off "Allow Apps to Request to Track", and turn off personalised ads in the Apple advertising setting (menu names may vary by OS version)
+  - Google Ads Settings: https://adssettings.google.com
+  - EEA, the UK and similar regions: change your ad consent choice under "Ad privacy options" in the Settings tab
+  - Core features of the App remain available if you opt out of personalised ads.
 
 ## Article 7 (App permissions)
 
@@ -142,7 +148,7 @@ To report privacy incidents or seek advice: Personal Information Infringement Re
 
 If content is added, deleted or changed, we will notify you through an app update or this document at least 7 days before it takes effect. Important changes to your rights will be announced at least 30 days in advance.
 
-- Effective date: [to be entered at publication]
+- Effective date: December 16, 2026
 - Revision history (summary):
   - 2026-12-07: per-provider sign-in information and sign-in method record (user_profiles)
   - 2026-12-07: push notification data, AdMob ad data, outsourcing and transfers to Expo, Google and Apple
@@ -151,7 +157,8 @@ If content is added, deleted or changed, we will notify you through an app updat
   - 2026-12-12: members who did care together (optional), skip option
   - 2026-12-13: link to the web account deletion page
   - 2026-12-16: ad consent management under Google UMP (EEA/UK legal basis, rights, transfers); device language stored with push tokens; space time zone added
-  - [to be entered at publication]: expected due date defined as health-related sensitive information with separate consent, consent record, withdrawal and handling of existing values; processor and international transfer table updated (Seoul storage, safeguards); minimum age unified at 18; data portability (JSON) and rights added; additional notice for EEA, UK and Switzerland added (Article 11)
+  - 2026-12-16: expected due date defined as health-related sensitive information with separate consent, consent record, withdrawal and handling of existing values; processor and international transfer table updated (Seoul storage, safeguards); minimum age unified at 18; data portability (JSON) and rights added; additional notice for EEA, UK and Switzerland added (Article 11)
+  - 2026-12-16: ad personalisation setting changed (personalised ads allowed, following Google UMP consent; no ATT; baby information not sent to ad SDKs) and opt-out methods added
 
 ## Article 11 (Additional notice for users in the EEA, UK and Switzerland)
 
@@ -167,11 +174,11 @@ If content is added, deleted or changed, we will notify you through an app updat
 | Sending authentication emails | Email address, email content | Performance of a contract (Art. 6(1)(b)) |
 | Sending notifications and preventing duplicates; security and abuse prevention; service stability | Push token, notification log, access information | Legitimate interests (Art. 6(1)(f)) |
 | Processing of expected due date | Due date, consent record | Explicit consent (Art. 6(1)(a) and Art. 9(2)(a)) |
-| Display of non-personalised ads and storage/access on the device | Advertising identifier, device information, ad interaction data | Consent (Art. 5(3) ePrivacy Directive; IAB TCF consent) (Art. 6(1)(a)) |
+| Display of ads (including personalised ads) and storage/access on the device | Advertising identifier, device information, ad interaction data | Consent (Art. 5(3) ePrivacy Directive; IAB TCF consent) (Art. 6(1)(a)) |
 | Recording of ad-consent status | Ad-consent status (TCF string) | Legal obligation (Art. 6(1)(c)) and legitimate interests (Art. 6(1)(f)) |
 | Retention of purchase records (if a paid licence is offered) | Transaction ID, product ID, purchase date | Legal obligation (Art. 6(1)(c)) |
 
-**11.3 Advertising provider.** Google LLC processes information in providing ads as an independent controller. Storage and access on your device for non-personalised ads follow the choice you make on the consent screen. Ads are not requested before consent is given.
+**11.3 Advertising provider.** Google LLC processes information in providing ads as an independent controller. Storage and access on your device and display of ads (including personalised ads) follow the choice you make on the consent screen. Ads are not requested before consent is given.
 
 **11.4 Your rights.** You may request access, rectification, erasure, restriction of processing, object to processing, data portability (JSON, Article 6), and withdraw consent (for processing based on consent). Withdrawal does not affect the lawfulness of processing before withdrawal. Requests can be made by email (Article 9) or in the App settings.
 

@@ -1,6 +1,6 @@
 # Terms of Service
 
-Effective date: [to be entered at publication]
+Effective date: December 16, 2026
 
 *English translation of the Korean terms (`terms.ko.md`). The Korean text prevails in case of conflict.*
 
@@ -47,7 +47,7 @@ These terms set out the conditions and procedures for using the mobile app Gatji
 
 ## Article 7 (Advertising)
 
-- Google AdMob banner advertising (non-personalised) is shown at the bottom of every main tab. If a lifetime licence is purchased, advertising may be removed.
+- Google AdMob banner advertising is shown at the bottom of every main tab. If a lifetime licence is purchased, advertising may be removed.
 - Responsibility for the content of advertisements and for the products or services advertised rests with the advertiser. Information processing is governed by the Privacy Policy.
 
 ## Article 8 (Disclaimers)
@@ -81,4 +81,4 @@ However, if you are a consumer, these terms do not deprive you of any protection
 ## Supplementary provisions
 
 - These terms took effect on 8 December 2026. (Revised: correction of ad placement; addition of provisions on paid lifetime licences, which may be offered in future, via Apple in-app purchase.)
-- These terms take effect on [to be entered at publication]. (Revised: new minimum-age (18+) clause; carve-out in Article 8 for death, personal injury and liability that cannot be excluded by law; consumer proviso in Article 11 on mandatory rules of the country of residence and the right to sue in its courts.)
+- These terms take effect on December 16, 2026. (Revised: new minimum-age (18+) clause; carve-out in Article 8 for death, personal injury and liability that cannot be excluded by law; consumer proviso in Article 11 on mandatory rules of the country of residence and the right to sue in its courts.)

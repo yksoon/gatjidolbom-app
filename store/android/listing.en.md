@@ -45,7 +45,7 @@ Invite only your partner with a code. The schedule and records in your space are
 Start with a social account or email. You can delete your account anytime in Settings. Deleting your account removes your account and your own records.
 
 [Ads and permissions]
-A banner ad appears at the bottom of the screen. Only non-personalized ads are requested. The app does not request App Tracking permission. You can use every feature except notifications without allowing notifications.
+A banner ad appears at the bottom of the screen. Ad personalization follows your device settings and ad consent choice. The app does not request App Tracking permission. You can use every feature except notifications without allowing notifications.
 
 [Contact]
 Privacy policy: https://yksoon.github.io/gatjidolbom/privacy.html

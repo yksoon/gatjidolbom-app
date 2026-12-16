@@ -46,7 +46,7 @@ Invita a tu pareja con un código. El espacio y sus registros solo los ven sus m
 Empieza con una cuenta social o con tu correo electrónico. Puedes eliminar tu cuenta en cualquier momento desde Ajustes. Al eliminarla, se borran tu cuenta y tus propios registros.
 
 [Anuncios y permisos]
-Verás un anuncio de banner en la parte inferior de la pantalla. Solo se solicitan anuncios no personalizados. La app no pide el permiso de seguimiento de la app. Puedes usar todas las funciones sin permitir las notificaciones.
+Verás un anuncio de banner en la parte inferior de la pantalla. La personalización de anuncios depende de los ajustes del dispositivo y de tu elección de consentimiento. La app no pide el permiso de seguimiento de la app. Puedes usar todas las funciones sin permitir las notificaciones.
 
 [Contacto]
 Política de privacidad: https://yksoon.github.io/gatjidolbom/privacy.html

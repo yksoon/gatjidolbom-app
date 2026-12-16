@@ -8,7 +8,7 @@ let pending: Promise<void> | null = null;
 /**
  * 광고 SDK 초기화를 1회만 수행하고 완료(또는 실패/5초 타임아웃)까지 기다리는 단일 promise.
  * 실패·타임아웃이어도 resolve 하므로 호출 측은 이후 광고 요청을 진행한다.
- * 광고는 사용자별 추적 없이(비맞춤형) 일반 등급만. ATT 는 쓰지 않는다.
+ * 광고는 일반 등급만, 동의(UMP) 결과를 따른다. ATT 는 쓰지 않는다.
  */
 export function ensureAdsReady(): Promise<void> {
   if (pending) return pending;

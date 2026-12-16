@@ -1,12 +1,12 @@
 # Política de privacidad
 
-Fecha de entrada en vigor: [se indicará en la publicación]
+Fecha de entrada en vigor: 16 de diciembre de 2026
 
 *Traducción al español de la política de privacidad coreana (`privacy.ko.md`). En caso de discrepancia prevalece el texto coreano.*
 
 GatjiCare (nombre en coreano: 같이돌봄, la «App») es desarrollada y operada por el desarrollador individual YKSoon (el «Desarrollador»). El Desarrollador cumple la normativa aplicable, incluida la Ley coreana de protección de datos personales, y trata los datos personales de las personas usuarias con cuidado. Esta política explica qué información trata la App y de qué manera. Se aplica solo a GatjiCare; la aplicación ResetDay tiene una política distinta.
 
-**Resumen:** GatjiCare guarda información en la nube (Supabase, región de Seúl, República de Corea) para que los miembros de un espacio familiar compartan horarios y registros. El nombre del bebé (apodo) y la fecha de nacimiento o la fecha prevista de parto son opcionales; puede usar todas las funciones básicas sin introducirlos. La fecha prevista de parto se trata como información relativa a la salud y solo se guarda si da su consentimiento por separado. La App está destinada a personas cuidadoras mayores de 18 años. La publicidad son banners no personalizados de Google AdMob mostrados en la parte inferior de todas las pestañas principales, y la App no solicita el permiso de seguimiento App Tracking Transparency (ATT/IDFA). Las personas usuarias del Espacio Económico Europeo (EEE), del Reino Unido y de Suiza están sujetas a la información adicional del artículo 11.
+**Resumen:** GatjiCare guarda información en la nube (Supabase, región de Seúl, República de Corea) para que los miembros de un espacio familiar compartan horarios y registros. El nombre del bebé (apodo) y la fecha de nacimiento o la fecha prevista de parto son opcionales; puede usar todas las funciones básicas sin introducirlos. La fecha prevista de parto se trata como información relativa a la salud y solo se guarda si da su consentimiento por separado. La App está destinada a personas cuidadoras mayores de 18 años. La publicidad son banners de Google AdMob mostrados en la parte inferior de todas las pestañas principales, y Google puede tratar identificadores publicitarios e información del dispositivo para mostrar anuncios personalizados (según su elección de consentimiento; consulte el artículo 6 para rechazarlos). La App no solicita el permiso ATT, y la información del bebé, los horarios y los registros no se envían a los SDK de publicidad. Las personas usuarias del Espacio Económico Europeo (EEE), del Reino Unido y de Suiza están sujetas a la información adicional del artículo 11.
 
 ## Artículo 1 (Información que recogemos y finalidades)
 
@@ -81,18 +81,18 @@ El Desarrollador no le pide su número de teléfono ni ningún número de identi
 La App utiliza **Google AdMob**, de Google LLC, para mostrar **banners publicitarios** en la **parte inferior de todas las pestañas principales**. Si se compra una licencia permanente de pago, los anuncios pueden eliminarse. Al solicitar y mostrar anuncios, Google puede **recoger y usar automáticamente** la información siguiente. El Desarrollador no la recoge ni la consulta directamente.
 
 - Datos: identificador publicitario del dispositivo (ID de publicidad de Android (AAID) o, en iOS cuando esté disponible, el identificador publicitario), dirección IP, información del dispositivo como modelo, versión del sistema operativo e idioma, registros de impresiones y clics, datos de diagnóstico
-- Finalidades: entrega de anuncios y medición de resultados, prevención de clics no válidos y fraude, mejora del servicio
+- Finalidades: entrega de anuncios, incluidos los personalizados, y medición de resultados, prevención de clics no válidos y fraude, mejora del servicio
 - Responsable: Google LLC. Conservación: según la política de privacidad de Google
 - Política de privacidad de Google: https://policies.google.com/privacy
 - Uso de los datos publicitarios por Google: https://policies.google.com/technologies/partner-sites
 
-La App solicita **solo anuncios no personalizados**. No solicita el permiso App Tracking Transparency (ATT) de iOS, por lo que en iOS no accede al IDFA. Puede limitar o restablecer el identificador publicitario en los ajustes del dispositivo (iOS: Ajustes > Privacidad y seguridad > Seguimiento; Android: Ajustes > Google > Anuncios). Durante el uso de AdMob, la información puede transferirse a países donde se encuentran los centros de datos de Google, incluido Estados Unidos.
+La App solicita anuncios **con personalización permitida**. Google puede tratar el identificador publicitario (ID de publicidad de Android), la información del dispositivo (modelo, sistema operativo, idioma y ubicación aproximada según la dirección IP) y los registros de impresiones y clics **para mostrar anuncios personalizados**. Cuando se aplique la pantalla de consentimiento, se seguirá la decisión de consentimiento de Google UMP. La App no solicita el permiso App Tracking Transparency (ATT) de iOS, por lo que no accede al IDFA en iOS; en ese caso, la personalización de los anuncios en iOS puede estar limitada. La información del bebé, los horarios de cuidado, los registros de cuidado y la información de las personas que cuidan junto con usted **no se envían a los SDK de publicidad**. Puede limitar o restablecer el identificador publicitario en los ajustes del dispositivo (iOS: Ajustes > Privacidad y seguridad > Seguimiento; Android: Ajustes > Google > Anuncios). Durante el uso de AdMob, la información puede transferirse a países donde se encuentran los centros de datos de Google, incluido Estados Unidos.
 
 **Gestión del consentimiento publicitario (EEE, Reino Unido y regiones similares)**
 
 - Las personas usuarias del Espacio Económico Europeo (EEE), del Reino Unido y regiones similares ven, antes de que se soliciten anuncios, una **pantalla de consentimiento publicitario** proporcionada por Google UMP. El texto lo facilita Google a partir de los mensajes que el Desarrollador configura en la consola de AdMob.
 - Para mostrar la pantalla de consentimiento y determinar el estado del consentimiento, Google trata información del dispositivo y la dirección IP. Su elección se guarda en su dispositivo (véanse los artículos 1 y 3). Cuando se requiere consentimiento, no se solicitan anuncios antes de que este se otorgue.
-- Con independencia del consentimiento, la App solicita actualmente **solo anuncios no personalizados**. Las personas usuarias de regiones en las que no se aplica la pantalla de consentimiento no la verán.
+- La App solicita anuncios con personalización permitida; si se muestran anuncios personalizados depende de su consentimiento (cuando se aplique la pantalla de consentimiento) y de los ajustes del dispositivo. Las personas usuarias de regiones en las que no se aplica la pantalla de consentimiento no la verán.
 - Base jurídica: para las personas usuarias del EEE y del Reino Unido, el tratamiento de la información del consentimiento publicitario se basa en la obligación legal de gestionar el consentimiento publicitario conforme al RGPD y en el interés legítimo del Desarrollador en prestar el servicio y gestionar los ingresos publicitarios. Puede cambiar su elección de consentimiento en cualquier momento en las **opciones de privacidad de anuncios** de la pestaña Ajustes (solo se muestran en esas regiones).
 - Transferencia internacional: la información de la decisión de consentimiento puede ser transferida por Google LLC a países donde se encuentran los centros de datos de Google, incluido Estados Unidos.
 
@@ -119,7 +119,13 @@ También puede consultar las instrucciones para eliminar la cuenta y los datos e
 - Puede desactivar las notificaciones en cualquier momento en la pestaña Ajustes de la App o en los ajustes de su dispositivo. Al desactivarlas o cerrar sesión, se elimina su token push.
 - **Opciones de privacidad de anuncios:** las personas usuarias del EEE, del Reino Unido y regiones similares pueden volver a abrir su elección de consentimiento publicitario y cambiarla en las **opciones de privacidad de anuncios** de la pestaña Ajustes. La persona propietaria del espacio puede cambiar la zona horaria del espacio en los ajustes del espacio.
 - Si se realizó una compra de licencia permanente, puede restaurar las compras realizadas con la misma cuenta de Apple mediante «Restaurar compras» en los Ajustes. Los reembolsos se rigen por las políticas y procedimientos de Apple (por ejemplo, reportaproblem.apple.com). Si se confirma un reembolso, las ventajas de pago pueden retirarse.
-- Solo se solicitan anuncios no personalizados. Las políticas de Google sobre anuncios están disponibles en https://policies.google.com/technologies/ads
+- Los anuncios se solicitan con personalización permitida. Si no desea anuncios personalizados, puede rechazarlos como se describe a continuación. Las políticas de Google sobre anuncios están disponibles en https://policies.google.com/technologies/ads
+- **Cómo rechazar los anuncios personalizados:**
+  - Android: Ajustes > Google > Anuncios > desactivar la personalización de anuncios o eliminar el ID de publicidad (los nombres de los menús pueden variar según el dispositivo y la versión del sistema)
+  - iOS: Ajustes > Privacidad y seguridad > Seguimiento > desactivar "Permitir que las apps soliciten seguimiento", y desactivar los anuncios personalizados en el ajuste de publicidad de Apple (los nombres de los menús pueden variar según la versión del sistema)
+  - Configuración de anuncios de Google: https://adssettings.google.com
+  - EEE, Reino Unido y regiones similares: cambie su elección de consentimiento publicitario en "Opciones de privacidad de anuncios" de la pestaña Ajustes
+  - Si rechaza los anuncios personalizados, las funciones básicas de la App siguen disponibles.
 
 ## Artículo 7 (Permisos de la aplicación)
 
@@ -142,7 +148,7 @@ Para denunciar incidencias de privacidad o pedir asesoramiento: Centro de Denunc
 
 Si se añade, elimina o modifica contenido, se lo comunicaremos mediante una actualización de la App o a través de este documento con al menos 7 días de antelación a su entrada en vigor. Los cambios importantes para sus derechos se anunciarán con al menos 30 días de antelación.
 
-- Fecha de entrada en vigor: [se indicará en la publicación]
+- Fecha de entrada en vigor: 16 de diciembre de 2026
 - Historial de revisiones (resumen):
   - 2026-12-07: información de inicio de sesión por proveedor y registro del método de inicio de sesión (user_profiles)
   - 2026-12-07: datos de notificaciones push, datos publicitarios de AdMob, encargados y transferencias a Expo, Google y Apple
@@ -151,7 +157,8 @@ Si se añade, elimina o modifica contenido, se lo comunicaremos mediante una act
   - 2026-12-12: miembros que realizaron el cuidado juntos (opcional), opción de omitirlo
   - 2026-12-13: enlace a la página web de eliminación de cuenta y datos
   - 2026-12-16: gestión del consentimiento publicitario con Google UMP (base jurídica en el EEE y el Reino Unido, derechos, transferencias); idioma del dispositivo guardado con los tokens push; zona horaria del espacio
-  - [se indicará en la publicación]: fecha prevista de parto definida como dato sensible de salud con consentimiento separado, registro del consentimiento, retirada y tratamiento de los valores existentes; tabla de encargados y transferencias internacionales actualizada (almacenamiento en Seúl, garantías); edad mínima unificada en 18 años; portabilidad (JSON) y derechos añadidos; información adicional para el EEE, el Reino Unido y Suiza (artículo 11)
+  - 2026-12-16: fecha prevista de parto definida como dato sensible de salud con consentimiento separado, registro del consentimiento, retirada y tratamiento de los valores existentes; tabla de encargados y transferencias internacionales actualizada (almacenamiento en Seúl, garantías); edad mínima unificada en 18 años; portabilidad (JSON) y derechos añadidos; información adicional para el EEE, el Reino Unido y Suiza (artículo 11)
+  - 2026-12-16: ajuste de personalización de anuncios (anuncios personalizados permitidos según el consentimiento de Google UMP; sin ATT; información del bebé no enviada a los SDK de publicidad) y métodos para rechazarlos
 
 ## Artículo 11 (Información adicional para personas usuarias del EEE, Reino Unido y Suiza)
 
@@ -167,11 +174,11 @@ Si se añade, elimina o modifica contenido, se lo comunicaremos mediante una act
 | Envío de correos de autenticación | Correo electrónico, contenido del correo | Ejecución de un contrato (art. 6, apartado 1, letra b) |
 | Envío de notificaciones y prevención de duplicados; seguridad y prevención de abusos; estabilidad del servicio | Token push, registro de notificaciones, información de acceso | Interés legítimo (art. 6, apartado 1, letra f) |
 | Tratamiento de la fecha prevista de parto | Fecha prevista, registro del consentimiento | Consentimiento explícito (art. 6, apartado 1, letra a, y art. 9, apartado 2, letra a) |
-| Mostrar anuncios no personalizados y almacenamiento/acceso en el dispositivo | Identificador publicitario, información del dispositivo, datos de interacción con anuncios | Consentimiento (art. 5, apartado 3, de la Directiva ePrivacy; consentimiento IAB TCF) (art. 6, apartado 1, letra a) |
+| Mostrar anuncios (incluidos los personalizados) y almacenamiento/acceso en el dispositivo | Identificador publicitario, información del dispositivo, datos de interacción con anuncios | Consentimiento (art. 5, apartado 3, de la Directiva ePrivacy; consentimiento IAB TCF) (art. 6, apartado 1, letra a) |
 | Registro del estado del consentimiento publicitario | Estado del consentimiento (cadena TCF) | Obligación legal (art. 6, apartado 1, letra c) e interés legítimo (art. 6, apartado 1, letra f) |
 | Conservación de registros de compra (si se ofrece una licencia de pago) | ID de transacción, ID de producto, fecha de compra | Obligación legal (art. 6, apartado 1, letra c) |
 
-**11.3 Proveedor de publicidad.** Google LLC trata la información al prestar publicidad como responsable independiente. El almacenamiento y el acceso en su dispositivo para anuncios no personalizados se rigen por la opción que elija en la pantalla de consentimiento. No se solicitan anuncios antes de que haya consentimiento.
+**11.3 Proveedor de publicidad.** Google LLC trata la información al prestar publicidad como responsable independiente. El almacenamiento y el acceso en su dispositivo y la visualización de anuncios (incluidos los personalizados) se rigen por la opción que elija en la pantalla de consentimiento. No se solicitan anuncios antes de que haya consentimiento.
 
 **11.4 Sus derechos.** Puede solicitar acceso, rectificación, supresión, limitación del tratamiento, oponerse al tratamiento, portabilidad (JSON, artículo 6) y retirar el consentimiento (cuando el tratamiento se base en él). La retirada no afecta a la licitud del tratamiento anterior. Puede hacer las solicitudes por correo (artículo 9) o desde los ajustes de la App.
 

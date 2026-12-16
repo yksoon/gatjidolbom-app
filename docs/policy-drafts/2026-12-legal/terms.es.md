@@ -1,6 +1,6 @@
 # Términos de servicio
 
-Fecha de entrada en vigor: [se indicará en la publicación]
+Fecha de entrada en vigor: 16 de diciembre de 2026
 
 *Traducción al español del texto coreano (`terms.ko.md`). En caso de discrepancia prevalece el texto coreano.*
 
@@ -47,7 +47,7 @@ Estos términos establecen las condiciones y los procedimientos de uso de la apl
 
 ## Artículo 7 (Publicidad)
 
-- En la parte inferior de todas las pestañas principales se muestran anuncios banner de Google AdMob (no personalizados). Si se adquiere una licencia permanente, los anuncios pueden eliminarse.
+- En la parte inferior de todas las pestañas principales se muestran anuncios banner de Google AdMob. Si se adquiere una licencia permanente, los anuncios pueden eliminarse.
 - La responsabilidad por el contenido de los anuncios y por los productos o servicios anunciados corresponde al anunciante. El tratamiento de datos se rige por la Política de privacidad.
 
 ## Artículo 8 (Exclusiones de responsabilidad)
@@ -81,4 +81,4 @@ No obstante, si usted es consumidor, estos términos no le privan de la protecci
 ## Disposiciones finales
 
 - Estos términos entraron en vigor el 8 de diciembre de 2026. (Modificados: corrección de la ubicación de los anuncios; adición de disposiciones sobre licencias permanentes de pago que podrían ofrecerse en el futuro mediante compra in-app de Apple.)
-- Estos términos entran en vigor el [se indicará en la publicación]. (Modificados: nuevo requisito de edad mínima (18 años o más); salvedad en el artículo 8 para la muerte, las lesiones personales y las responsabilidades no excluibles por ley; salvedad en el artículo 11 sobre las normas imperativas del país de residencia y el derecho a demandar ante sus tribunales.)
+- Estos términos entran en vigor el 16 de diciembre de 2026. (Modificados: nuevo requisito de edad mínima (18 años o más); salvedad en el artículo 8 para la muerte, las lesiones personales y las responsabilidades no excluibles por ley; salvedad en el artículo 11 sobre las normas imperativas del país de residencia y el derecho a demandar ante sus tribunales.)

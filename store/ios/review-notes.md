@@ -23,7 +23,7 @@ Settings tab > "회원 탈퇴" (Delete account) > confirm twice. The account and
 The app does not collect any child's personal information (no names, photos, birth dates or health data). Only the two adult users sign in. The app is not directed to children and has no Kids Category listing.
 
 **Advertising**
-Google AdMob banner ads for the free plan only: non-personalized ads, no App Tracking Transparency prompt, no IDFA. No ad is shown next to the check-in button, on login, onboarding or bottom sheets. There is no in-app purchase or subscription in this version.
+Google AdMob banner ads for the free plan only: personalized ads allowed (consent via Google UMP where required), no App Tracking Transparency prompt, no IDFA access. No ad is shown next to the check-in button, on login, onboarding or bottom sheets. There is no in-app purchase or subscription in this version.
 
 **User-generated content / reporting (1.2)**
 All content (schedules, check-ins, reactions) lives in a private family space that only invited members (the couple) can see, joined by an invite code. There is no public feed, search, profile discovery, chat with strangers or content shared with other users, so reporting/blocking tools for UGC are not applicable.

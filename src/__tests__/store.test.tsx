@@ -136,7 +136,7 @@ describe('UI', () => {
     expect(screen.getAllByTestId('banner-ad-slot')).toHaveLength(1);
     const btn = await screen.findByTestId(`checkin-${id}`);
     expect(within(btn).queryByTestId('banner-ad-slot')).toBeNull(); // 버튼과 같은 서브트리에 광고 없음
-    expect(screen.getByTestId('mock-banner-ad').props.requestOptions).toEqual({ requestNonPersonalizedAdsOnly: true });
+    expect(screen.getByTestId('mock-banner-ad').props.requestOptions).toEqual({});
     await act(async () => { await fireEvent.press(btn); });
     await waitFor(() => expect(screen.queryByTestId(`checkin-${id}`)).toBeNull());
   });

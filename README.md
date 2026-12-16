@@ -41,13 +41,13 @@
 ## 개인정보와 광고 원칙
 - 가족 공간은 초대 코드로만 들어올 수 있는 **비공개 공간**입니다. 모든 데이터는 공간 구성원만 읽을 수 있도록 DB 행 단위 보안(RLS)으로 막습니다.
 - 프로필 사진은 저장하지 않습니다. 소셜 로그인은 계정 식별에 필요한 정보만 사용합니다.
-- 광고는 각 탭 하단의 배너 1개뿐이며 **비맞춤형 광고만** 요청합니다. 앱 추적(ATT)은 하지 않습니다.
+- 광고는 각 탭 하단의 배너 1개뿐이며 **맞춤형 광고를 허용**하며 동의(UMP) 결과를 따릅니다. 앱 추적(ATT)은 하지 않습니다.
 - 설정에서 언제든 탈퇴할 수 있고, 탈퇴하면 기록과 계정이 삭제되며 Apple 로그인 연결도 해제됩니다.
 
 ## 플랜
 | | 무료 | 프리미엄 (준비 중) |
 | --- | --- | --- |
-| 광고 | 각 탭 하단 배너 1개 (비맞춤형) | 광고 제거 |
+| 광고 | 각 탭 하단 배너 1개 (맞춤형 허용) | 광고 제거 |
 | 기록 | 최근 30일 | 아카이브 · 월간 리포트 |
 
 프리미엄은 가족 공간 단위의 평생 이용권(비소모성 인앱결제 `premium_lifetime`)으로 구현돼 있지만 **현재는 꺼져 있습니다**(`src/config/features.ts`의 `IAP_RELEASE_ENABLED=false`). 사업자등록과 App Store 유료 앱 계약을 마친 뒤 새 빌드에서 켭니다.
@@ -128,7 +128,7 @@ kill $(cat /tmp/gatjidolbom-preview.pid)   # 중지
 - Android: Play 출시 전(preview APK만 운영).
 
 ## 개인정보 · 스토어
-- 앱 추적(ATT) 미사용, 광고는 비맞춤형만 요청(`NSUserTrackingUsageDescription` 없음).
+- 앱 추적(ATT) 미사용, 광고는 맞춤형 허용(UMP 동의 따름)(`NSUserTrackingUsageDescription` 없음).
 - App Store 개인정보 라벨 답변표 `store/ios/app-privacy.md`, 심사 메모 `store/ios/review-notes.md`, 스토어 메타데이터 `store/ios/store.config.json`.
 - 수집 항목이 바뀌면 개인정보처리방침(yksoon.github.io/gatjidolbom) 갱신이 필요하다.
 

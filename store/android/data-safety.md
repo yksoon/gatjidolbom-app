@@ -19,7 +19,7 @@
 | 앱 활동 > 기타 앱 활동 (체크인 기록, 공감 리액션, 함께 완료 구성원 ID) | 예 | 아니오 | 필수(체크인) / 선택(함께 완료) | 앱 기능, 기여도 산출 | Supabase (수탁) | checkin_logs, 0011 with_user_ids |
 | 기기 또는 기타 ID > 푸시 알림 토큰 | 예 | 아니오 | 선택 (알림 허용 시) | 앱 기능 (알림 발송) | Expo (중계, 수탁), Google LLC (FCM, 수탁) | 0007 push_tokens, Expo Push Service |
 | 앱 활동 > 알림 설정·발송 기록 | 예 | 아니오 | 자동 (알림 사용 시) | 앱 기능 (알림 중복 방지) | Supabase (수탁) | 0007 notification_prefs / notification_log (7일 후 삭제) |
-| 기기 또는 기타 ID > 광고 ID (Android 광고 ID, AD_ID) | 예 (AdMob SDK) | 예 | 자동 수집 (SDK) | 광고 (비맞춤형) | Google LLC (AdMob) | app.json react-native-google-mobile-ads, requestNonPersonalizedAdsOnly |
+| 기기 또는 기타 ID > 광고 ID (Android 광고 ID, AD_ID) | 예 (AdMob SDK) | 예 | 자동 수집 (SDK) | 광고 (맞춤형 광고 허용, 광고 동의 상태 따름) | Google LLC (AdMob) | app.json react-native-google-mobile-ads, src/config/ads.ts AD_REQUEST_OPTIONS = {} (2026-12-16) |
 | 앱 상호작용 (광고 노출·클릭) | 예 (AdMob SDK) | 예 | 자동 수집 (SDK) | 광고 | Google LLC (AdMob) | 광고 SDK 수집 |
 | 기기 정보·IP 주소 (광고 요청 시) | 예 (AdMob SDK) | 예 | 자동 수집 (SDK) | 광고, 부정 클릭 방지 | Google LLC (AdMob) | 광고 SDK 수집 |
 | 앱 정보 및 성능 > 진단 (광고 SDK 진단) | 예 (AdMob SDK) | 예 | 자동 수집 (SDK) | 광고, 앱 기능 | Google LLC (AdMob) | 앱 자체 크래시 수집 SDK 없음 |
@@ -57,7 +57,7 @@
 
 | 대조 항목 | 코드 근거 | 결과 |
 | --- | --- | --- |
-| AdMob 광고 ID·비맞춤 광고 | app.json AdMob 플러그인, src/config/ads.ts | 일치 |
+| AdMob 광고 ID·맞춤형 광고 허용 | app.json AdMob 플러그인, src/config/ads.ts (AD_REQUEST_OPTIONS = {}) | DEV 반영 후 재대조 필요 (2026-12-16 전환) |
 | expo-notifications·푸시 토큰 | app.json 플러그인, 0007 push_tokens | 일치 |
 | 아기 정보(이름·생년월일/출산 예정일) | 0010 migration (baby_birth_date 허용 범위 2000~오늘+300일) | 일치 (출산 예정일 포함) |
 | 함께 완료 식별자 | 0011 checkin_logs.with_user_ids | 일치 |
