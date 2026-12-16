@@ -1,0 +1,7 @@
+<es-419>
+- La app ahora se muestra en el idioma de tu dispositivo: coreano, inglés, japonés o español.
+- En un dispositivo con otro idioma, la app se muestra en inglés.
+- Las fechas, los días de la semana y los números siguen tu idioma.
+- Los botones de inicio de sesión se ordenan según tu idioma y tu región.
+- Mejoras de estabilidad y de diseño.
+</es-419>

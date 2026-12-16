@@ -28,8 +28,11 @@ Google AdMob banner ads for the free plan only: non-personalized ads, no App Tra
 **User-generated content / reporting (1.2)**
 All content (schedules, check-ins, reactions) lives in a private family space that only invited members (the couple) can see, joined by an invite code. There is no public feed, search, profile discovery, chat with strangers or content shared with other users, so reporting/blocking tools for UGC are not applicable.
 
+**Ad consent (EEA / UK, 2026-12-16 addition for 1.0.5)**
+Users in the European Economic Area and the United Kingdom see a consent screen before ads are requested. The screen is provided by Google's User Messaging Platform (UMP) using the message configured in the AdMob console. No ad is requested before consent in those regions. Ads remain non-personalized regardless of the choice, and no App Tracking Transparency prompt is shown. Users in other regions do not see the consent screen. The choice can be changed later from Settings > "광고 개인정보 옵션" (shown only in those regions). The consent information is stored on the device only. The app does not send it to its own servers.
+
 **Notifications**
 Push permission is requested only after the user taps "알림 켜기" (Turn on notifications) in a card, never at launch. Notifications are schedule reminders and the partner's check-ins.
 
 **Language**
-The UI is Korean only in this version.
+The UI follows the device language in four languages: English, Korean, Japanese, and Spanish. Any other device language shows English. There is no in-app language picker; the language follows the iOS/Android system (or per-app) setting.

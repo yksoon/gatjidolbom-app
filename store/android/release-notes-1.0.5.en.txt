@@ -1,0 +1,7 @@
+<en-US>
+- The app now appears in your device language: Korean, English, Japanese, or Spanish.
+- On a device set to any other language, the app appears in English.
+- Dates, weekdays, and numbers follow your language.
+- Sign-in buttons are arranged for your language and region.
+- Stability and layout improvements.
+</en-US>

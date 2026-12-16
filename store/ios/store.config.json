@@ -2,7 +2,7 @@
   "configVersion": 0,
   "apple": {
     "copyright": "2026 yksoon",
-    "version": "1.0.2",
+    "version": "1.0.5",
     "categories": [
       "LIFESTYLE",
       "PRODUCTIVITY"
@@ -34,12 +34,11 @@
       "ko": {
         "title": "같이돌봄",
         "subtitle": "부부가 함께 쓰는 육아 일정·분담",
-        "description": "같이돌봄은 부부가 함께 아이를 돌보는 일정과 분담을 한곳에서 나누는 가족 전용 앱이에요.\n\n[주요 기능]\n- 오늘 탭: 오늘 돌봄 일정을 한눈에 보고, 버튼 한 번으로 \"돌봤어요\"를 배우자에게 알려요.\n- 캘린더: 병원, 등하원, 장보기 같은 돌봄 일정을 함께 만들고 고쳐요.\n- 돌봄 흐름: 분담 비율, 시간대(평일 주간·평일 저녁·평일 야간·주말), 카테고리별 분담을 부드럽게 돌아봐요. 순위나 점수 경쟁이 아니라, 서로의 수고를 알아주는 화면이에요.\n- 함께 정한 가중치: 어떤 돌봄이 얼마나 힘든지 부부가 함께 정해요.\n- 공감 리액션: 고마운 마음을 가볍게 보내요.\n- 알림: 일정 알림과 배우자의 돌봄 완료 알림을 원하는 만큼만 받아요.\n- 라이트·다크 모드를 지원해요.\n\n[우리 가족만의 공간]\n초대 코드로 배우자만 초대하는 비공개 공간이에요. 다른 사람에게 공개되지 않아요.\n\n[가입과 탈퇴]\nApple, Google, 카카오, 네이버, 이메일로 시작할 수 있어요. 설정에서 언제든 회원 탈퇴를 할 수 있어요.\n\n[광고]\n무료로 이용할 수 있고, 하단에 비침투형 배너 광고가 표시돼요. 맞춤형이 아닌 광고만 요청하며, 앱 간 추적은 하지 않아요.",
+        "description": "같이돌봄은 부부가 함께 아이를 돌보는 일정과 돌봄 기록을 나누는 공동 육아 파트너 앱이에요.\n\n눈에 잘 띄지 않던 육아와 살림의 시간을 서로 알아주고, 고마운 마음을 가볍게 전하는 것이 목표예요. 누가 더 많이 했는지 따지지 않아요.\n\n[주요 기능]\n- 오늘: 오늘의 돌봄 일정을 한눈에 보고, 끝낸 돌봄을 버튼 한 번으로 기록해요.\n- 캘린더: 병원, 등하원, 장보기처럼 함께 챙길 일정을 만들고 고쳐요.\n- 돌봄 흐름: 시간대와 카테고리별로 돌봄이 어떻게 나뉘었는지 부드럽게 돌아봐요.\n- 함께 정한 가중치: 어떤 돌봄이 얼마나 품이 드는지 부부가 함께 정해요.\n- 함께 완료: 둘이 같이 한 돌봄은 함께한 구성원 모두의 기록으로 남아요.\n- 공감 리액션: 고마운 마음을 가볍게 남겨요.\n- 알림: 일정 알림과 배우자의 돌봄 완료 알림을 원하는 만큼만 받아요.\n- 아기 정보(선택): 아기 이름과 생년월일 또는 출산 예정일을 입력하면 '만난 지 N일째'를 보여줘요. 입력하지 않아도 모든 기능을 쓸 수 있어요.\n- 라이트·다크 모드를 지원해요.\n\n[우리 가족만의 공간]\n초대 코드로 배우자만 초대하는 비공개 공간이에요. 공간의 일정과 기록은 구성원끼리만 볼 수 있어요.\n\n[로그인과 탈퇴]\n소셜 계정이나 이메일로 시작할 수 있어요. 설정에서 언제든 회원 탈퇴를 할 수 있으며, 탈퇴하면 계정과 본인의 기록이 삭제돼요.\n\n[광고와 권한]\n화면 하단에 배너 광고가 표시되며, 맞춤형이 아닌 광고만 요청해요. 앱 추적 권한은 요청하지 않아요. 알림을 허용하지 않아도 알림 외 기능은 모두 쓸 수 있어요.",
         "keywords": [
           "공동육아",
           "육아",
           "부부",
-          "돌봄",
           "육아일정",
           "가족캘린더",
           "육아분담",
@@ -48,7 +47,51 @@
           "아기"
         ],
         "promoText": "육아의 수고를 서로 알아주는 부부 전용 공간. 일정은 함께, 마음은 가볍게.",
-        "releaseNotes": "· 아이폰을 접고 펼칠 때도 화면이 잘리지 않고 가운데에 맞춰 보여요\n· 펼친 큰 화면에서 가로로 보면 두 칸으로 나눠 보여요\n· 화면 폭이 바뀌어도 보고 있던 탭과 소개 화면이 그대로 유지돼요\n· 넓은 화면에서 카드와 입력 폼이 지나치게 늘어나지 않도록 폭을 정리했어요\n· 스토어 화면 이미지와 안내 문구를 새로 정리했어요",
+        "releaseNotes": "· 기기 언어(한국어·영어·일본어·스페인어)에 맞춰 앱이 표시돼요\n· 지원하지 않는 언어의 기기에서는 영어로 표시돼요\n· 날짜와 요일, 숫자 표기가 언어에 맞게 바뀌어요\n· 로그인 버튼 순서를 언어와 지역에 맞게 정리했어요\n· 안정성과 화면 표시를 다듬었어요",
+        "marketingUrl": "https://yksoon.github.io/gatjidolbom/",
+        "supportUrl": "https://yksoon.github.io/gatjidolbom/",
+        "privacyPolicyUrl": "https://yksoon.github.io/gatjidolbom/privacy.html"
+      },
+      "en-US": {
+        "title": "GatjiCare: Co-Parenting",
+        "subtitle": "Shared baby care, with thanks",
+        "description": "GatjiCare is a co-parenting app for two parents who share baby care.\n\nMuch of the daily childcare and household work goes unseen. GatjiCare gives it a place to be shared, so you can notice each other's effort and say thank you. It is not a scoreboard.\n\n[Key features]\n- Today: See today's care plan at a glance and log finished care with one tap.\n- Calendar: Create and edit shared plans such as clinic visits, school pick-ups, and grocery runs.\n- Care flow: Gently look back at how care was split by time of day and by category.\n- Weights you agree on: Decide together how much effort each type of care takes.\n- Done together: Care you finish as a pair is recorded for everyone in the family space.\n- Reactions: Send a small note of thanks.\n- Notifications: Get schedule reminders and your partner's care alerts, only as many as you want.\n- Baby profile (optional): Add your baby's name and birth date or due date to see how many days you have shared so far. Every feature works without it.\n- Light and dark mode.\n\n[A private space for your family]\nInvite only your partner with a code. The schedule and records in your space are visible only to its members.\n\n[Sign-in and account deletion]\nStart with a social account or email. You can delete your account anytime in Settings. Deleting your account removes your account and your own records.\n\n[Ads and permissions]\nA banner ad appears at the bottom of the screen. Only non-personalized ads are requested. The app does not request App Tracking permission. You can use every feature except notifications without allowing notifications.",
+        "keywords": ["parents", "family", "calendar", "baby", "chores", "newborn", "schedule", "couple", "household", "routine", "planner"],
+        "promoText": "Share the unseen childcare and household work with your partner, and say thank you more often.",
+        "releaseNotes": "- The app now appears in your device language: Korean, English, Japanese, or Spanish.\n- On a device set to any other language, the app appears in English.\n- Dates, weekdays, and numbers follow your language.\n- Sign-in buttons are arranged for your language and region.\n- Stability and layout improvements.",
+        "marketingUrl": "https://yksoon.github.io/gatjidolbom/",
+        "supportUrl": "https://yksoon.github.io/gatjidolbom/",
+        "privacyPolicyUrl": "https://yksoon.github.io/gatjidolbom/privacy.html"
+      },
+      "ja": {
+        "title": "いっしょ育児 - 夫婦の育児共有",
+        "subtitle": "見えない家事と育児を感謝でつなぐ",
+        "description": "同じ育児を分かち合うための夫婦向けアプリです。見えにくかった育児と家事の時間を、ふたりで見える形にして、ありがとうを伝え合えます。\n\n誰がどれだけしたかを比べるためのアプリではありません。ふたりのケアを認め合うための、やさしい共有スペースです。\n\n[主な機能]\n・今日: 今日のケア予定をひと目で確認し、終わったケアをボタンひとつで記録できます。\n・カレンダー: 通院・登園降園・買い物など、ふたりで確認したい予定を作成・編集できます。\n・ケアの流れ: 時間帯やカテゴリ別に、ケアがどう分かれていたかをやさしく振り返れます。\n・ふたりで決めた重み: どのケアにどのくらい手間がかかるかを、ふたりで決められます。\n・一緒に完了: ふたりで行ったケアは、家族スペースの全員の記録になります。\n・リアクション: 感謝の気持ちを気軽に送れます。\n・通知: 予定の通知と、パートナーのケア完了の通知を、必要な分だけ受け取れます。\n・赤ちゃんの情報(任意): 名前と誕生日または出産予定日を入力すると、一緒に過ごした日数を表示します。入力しなくても、すべての機能を使えます。\n・ライト・ダークモードに対応しています。\n\n[家族だけの非公開スペース]\n招待コードでパートナーだけを招待できる非公開スペースです。予定と記録は、メンバーだけが見られます。\n\n[ログインと退会]\nソーシャルアカウントまたはメールアドレスで始められます。設定からいつでも退会でき、退会するとアカウントと自分の記録が削除されます。\n\n[広告と権限]\n画面下部にバナー広告が表示されます。パーソナライズされていない広告のみをリクエストします。アプリのトラッキング許可は求めません。通知を許可しなくても、通知以外のすべての機能を使えます。",
+        "keywords": ["子育て", "家事", "家族", "カレンダー", "赤ちゃん", "新生児", "予定", "分担"],
+        "promoText": "見えない家事と育児を、ふたりで分かち合う。予定はふたりで、ありがとうはすぐに伝えましょう。",
+        "releaseNotes": "・端末の言語（日本語・英語・スペイン語・韓国語）に合わせて表示されます\n・対応していない言語の端末では英語で表示されます\n・日付・曜日・数字の表記が言語に合わせて変わります\n・ログイン画面のボタンの並びを言語と地域に合わせて整えました\n・安定性と画面表示を改善しました",
+        "marketingUrl": "https://yksoon.github.io/gatjidolbom/",
+        "supportUrl": "https://yksoon.github.io/gatjidolbom/",
+        "privacyPolicyUrl": "https://yksoon.github.io/gatjidolbom/privacy.html"
+      },
+      "es-ES": {
+        "title": "Crianza Juntos",
+        "subtitle": "Agradece el cuidado invisible",
+        "description": "Crianza Juntos es una app para parejas que crían a sus hijos juntas.\n\nMuchas tareas de cuidado y del hogar pasan desapercibidas. Esta app te ayuda a verlas, a reconocer el esfuerzo del otro y a darle las gracias.\n\n[Funciones principales]\n- Hoy: consulta de un vistazo los cuidados previstos para hoy y marca con un toque los que ya has terminado.\n- Calendario: crea y edita planes compartidos, como citas médicas, recogidas del colegio o la compra.\n- Flujo de cuidados: revisa con calma cómo se han repartido los cuidados por franja horaria y por categoría.\n- Pesos acordados: decide con tu pareja cuánto esfuerzo requiere cada tipo de cuidado.\n- Hecho juntos: los cuidados que realizas en pareja quedan registrados para todos los miembros del espacio.\n- Reacciones: envía un mensaje breve de agradecimiento.\n- Notificaciones: recibe avisos de tus planes y de los cuidados que registra tu pareja, solo los que quieras.\n- Perfil del bebé (opcional): añade el nombre y la fecha de nacimiento o de parto previsto para ver cuántos días llevan juntos. Todas las funciones funcionan sin este dato.\n- Modo claro y modo oscuro.\n\n[Un espacio privado para tu familia]\nInvita a tu pareja con un código. El espacio y sus registros solo los ven sus miembros.\n\n[Acceso y eliminación de la cuenta]\nEmpieza con una cuenta social o con tu correo electrónico. Puedes eliminar tu cuenta en cualquier momento desde Ajustes. Al eliminarla, se borran tu cuenta y tus propios registros.\n\n[Anuncios y permisos]\nVerás un anuncio de banner en la parte inferior de la pantalla. Solo se solicitan anuncios no personalizados. La app no pide el permiso de seguimiento de la app. Puedes usar todas las funciones sin permitir las notificaciones.",
+        "keywords": ["familia", "calendario", "bebé", "tareas", "hogar", "rutina", "neonato", "pareja", "horarios", "reparto", "cuidado"],
+        "promoText": "Reconoce el trabajo invisible del hogar y del cuidado, y compártelo con tu pareja.",
+        "releaseNotes": "- La app ahora se muestra en el idioma de tu dispositivo: coreano, inglés, japonés o español.\n- En un dispositivo con otro idioma, la app se muestra en inglés.\n- Las fechas, los días de la semana y los números siguen tu idioma.\n- Los botones de inicio de sesión se ordenan según tu idioma y tu región.\n- Mejoras de estabilidad y de diseño.",
+        "marketingUrl": "https://yksoon.github.io/gatjidolbom/",
+        "supportUrl": "https://yksoon.github.io/gatjidolbom/",
+        "privacyPolicyUrl": "https://yksoon.github.io/gatjidolbom/privacy.html"
+      },
+      "es-MX": {
+        "title": "Crianza Juntos",
+        "subtitle": "Agradece el cuidado invisible",
+        "description": "Crianza Juntos es una app para parejas que crían a sus hijos juntas.\n\nMuchas tareas de cuidado y del hogar pasan desapercibidas. Esta app te ayuda a verlas, a reconocer el esfuerzo del otro y a darle las gracias.\n\n[Funciones principales]\n- Hoy: consulta de un vistazo los cuidados previstos para hoy y marca con un toque los que ya has terminado.\n- Calendario: crea y edita planes compartidos, como citas médicas, recogidas del colegio o la compra.\n- Flujo de cuidados: revisa con calma cómo se han repartido los cuidados por franja horaria y por categoría.\n- Pesos acordados: decide con tu pareja cuánto esfuerzo requiere cada tipo de cuidado.\n- Hecho juntos: los cuidados que realizas en pareja quedan registrados para todos los miembros del espacio.\n- Reacciones: envía un mensaje breve de agradecimiento.\n- Notificaciones: recibe avisos de tus planes y de los cuidados que registra tu pareja, solo los que quieras.\n- Perfil del bebé (opcional): añade el nombre y la fecha de nacimiento o de parto previsto para ver cuántos días llevan juntos. Todas las funciones funcionan sin este dato.\n- Modo claro y modo oscuro.\n\n[Un espacio privado para tu familia]\nInvita a tu pareja con un código. El espacio y sus registros solo los ven sus miembros.\n\n[Acceso y eliminación de la cuenta]\nEmpieza con una cuenta social o con tu correo electrónico. Puedes eliminar tu cuenta en cualquier momento desde Ajustes. Al eliminarla, se borran tu cuenta y tus propios registros.\n\n[Anuncios y permisos]\nVerás un anuncio de banner en la parte inferior de la pantalla. Solo se solicitan anuncios no personalizados. La app no pide el permiso de seguimiento de la app. Puedes usar todas las funciones sin permitir las notificaciones.",
+        "keywords": ["familia", "calendario", "bebé", "tareas", "hogar", "rutina", "neonato", "pareja", "horarios", "reparto", "cuidado"],
+        "promoText": "Reconoce el trabajo invisible del hogar y del cuidado, y compártelo con tu pareja.",
+        "releaseNotes": "- La app ahora se muestra en el idioma de tu dispositivo: coreano, inglés, japonés o español.\n- En un dispositivo con otro idioma, la app se muestra en inglés.\n- Las fechas, los días de la semana y los números siguen tu idioma.\n- Los botones de inicio de sesión se ordenan según tu idioma y tu región.\n- Mejoras de estabilidad y de diseño.",
         "marketingUrl": "https://yksoon.github.io/gatjidolbom/",
         "supportUrl": "https://yksoon.github.io/gatjidolbom/",
         "privacyPolicyUrl": "https://yksoon.github.io/gatjidolbom/privacy.html"
