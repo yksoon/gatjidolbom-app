@@ -1,5 +1,8 @@
 # 같이돌봄 (gatjidolbom-app) Progress Tracker
 
+- **완료 (2026-12-16 #2, 해외 법규 보완, QA PASS 488):** 점검 문서 docs/compliance/2026-12-16-global-legal-review.md. ASC 배포 국가에서 EEA·UK·CH 31개국 제외(store/ios/territories.md, 남은 144개국). 출산 예정일 = 민감/건강정보 → 미래 날짜 입력 시 명시적 동의·동의 기록·철회 시 삭제·서버 트리거 차단(0013 원격 적용, 미동의 미래 예정일 0건), 로그인·설정에 기기 언어별 방침·약관 링크. 커밋 bec5b9e·23e7c4f push, OTA 1.0.5 런타임만 iOS 63c087cd-06f0-4aa7-abd1-f0c9d9c4a088 / Android 03efa580-48a1-42e8-b870-cdaa2b68f4b2(1.0.3·1.0.4 백포트 없음 — 미래 예정일 신규 저장은 서버가 거부). 방침·약관 4개 언어 개정(EEA 고지·국외 이전(서울, 적정성 결정)·18세·준거법 단서·APPI 28·32조·이동권) yksoon.github.io 608daea, 시행 2026-12-16. 개인정보처리방침 갱신 완료.
+  - 사용자 할 일: Play 테스트 국가에서 EEA·UK·CH 제외, ASC 라벨(아기 정보·건강)·Play 데이터 보안(건강 '예') — store/compliance-checklist-2026-12.md, AdMob 방침 URL 오타 수정.
+  - 다음: EU 재개 시 DSA 트레이더 신고·EU/UK 대리인 지정(docs/policy-drafts/OPEN-QUESTIONS.md R1~R4), 법률 검토 권장 L1~L10, 앱 내 데이터 내보내기(이동권), IAP 활성화 전 EU 철회권·特商法 표기.
 - **완료 (2026-12-16, 1.0.5 다국어·글로벌 전환, QA PASS 477):** en/ko/ja/es(기기 언어 추종·미지원 en), 앱 이름 en GatjiCare/ja いっしょ育児/es Crianza Juntos, 비한국어권 로그인은 Apple·Google·이메일 우선(카카오·네이버 접힘), UMP 광고 동의(EEA 포함, canRequestAds 후 광고), 공간 시간대(care_spaces.time_zone, DST)·푸시 다국어(push_tokens.locale). 커밋 fd8ed55·45f0ffe·0981d11·836c2ed push 완료. 0012 원격 적용, schedule-notify·checkin-notify 재배포. 스토어 이미지 v6 44장(/projects/store-art-drafts/gatjidolbom/v6, Play 납품 store/android/graphics/<lang>/), ASO store/aso/*.json·glossary.md.
   - 빌드: iOS 1.0.5 빌드 21(런타임 b21cdb43) WAITING_FOR_REVIEW(스크린샷은 APP_IPHONE_67 슬롯, ko Duo는 구버전 유지) / Android 1.0.5 vc7(런타임 1b071bab) AAB https://expo.dev/artifacts/eas/l88FC4zHFHRadZqgKLRAc9uJ10pqfuFaMVUiVpEi9aE.aab 미제출.
   - 정책: 개인정보처리방침 갱신 완료(4개 언어, 시행 2026-12-16, yksoon.github.io 92e5773), 약관·계정삭제 번역본(8f98d91). GDPR 법적 근거 문구 법률 검토 미실시.
