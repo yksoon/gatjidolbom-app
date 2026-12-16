@@ -92,7 +92,7 @@ export function Badge({ label, tone = 'sage', icon }: { label: string; tone?: Ba
   );
 }
 
-export function Chip({ label, selected, onPress, testID, tone = 'sage', icon }: { label: string; selected?: boolean; onPress?: () => void; testID?: string; tone?: 'sage' | 'coral'; icon?: IconName }) {
+export function Chip({ label, selected, onPress, testID, tone = 'sage', icon, accessibilityLanguage }: { label: string; selected?: boolean; onPress?: () => void; testID?: string; tone?: 'sage' | 'coral'; icon?: IconName; accessibilityLanguage?: string }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const on = tone === 'sage' ? colors.primary : colors.coral;
@@ -100,6 +100,7 @@ export function Chip({ label, selected, onPress, testID, tone = 'sage', icon }: 
   return (
     <Pressable
       testID={testID}
+      accessibilityLanguage={accessibilityLanguage}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}

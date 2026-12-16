@@ -1,34 +1,29 @@
-# SPEC — 1.0.6 준비 (2026-12-16, 빌드·제출·OTA·원격 DB/Edge 없음, QA까지만)
+# SPEC — 설정 '언어' 메뉴 (2026-12-17)
+
 ## Goal & Release Type
-1.0.5 심사 대기 중 1.0.6 네이티브 릴리스를 준비: adsNote 맞춤형 반영·Android 저장소 권한 차단·서버 RPC 오류문 4개 언어 매핑·Duo 스크린샷 4개 언어 재현 스크립트·릴리스 노트.
-[배포 유형: Native-Build] app.json(extra·android) 변경으로 fingerprint 변경 → OTA 불가. 빌드·제출은 1.0.5 승인 후 별도 지시. SQL 변경 없음(원격 적용 없음).
-개인정보 수집 항목 변동 없음(권한 축소·문구·오류 번역만) → 방침 갱신 불필요, ASC 라벨·Play 데이터 보안 변경 없음.
+설정 탭에서 앱 언어를 '기기 설정 따르기'(기본)/한국어/English/日本語/Español 중 직접 고르고, 즉시 반영·재시작 후에도 유지한다.
+기존 i18next·expo-localization·AsyncStorage만 사용(새 네이티브 모듈·app.json 변경 없음). [배포 유형: JS-OTA] — 대상 런타임은 main HEAD = 1.0.6(iOS b326f6b1 / Android 24346269)만, 1.0.5 백포트 없음(신기능). 빌드 지시 없음.
 
-## [DEV] Tasks (gatjidolbom-dev) — 작업 전 graphify query, package.json·루트 .gitignore 수정 금지
-1. `app.json`: `expo.version` 1.0.5→1.0.6(빌드 번호는 EAS remote autoIncrement, 손대지 않음). `adsNote`를 "AdMob personalized ads allowed per UMP consent (request options {}), no ATT. Never add NSUserTrackingUsageDescription / expo-tracking-transparency. ..."로 교체(배너 경로·ID 위치 문장 유지).
-2. `app.json` `expo.android.blockedPermissions`에 `android.permission.READ_EXTERNAL_STORAGE`·`android.permission.WRITE_EXTERNAL_STORAGE` 추가(기존 항목 유지, 중복 금지). 확인: `npx expo config --type introspect`의 AndroidManifest에 두 권한이 `tools:node="remove"`로 나오는지.
-3. 서버 오류 i18n — 신규 `src/i18n/serverErrors.ts`(src/app 밖):
-   - `mapServerMessage(msg: string): string | null` = 서버 원문(trim) 정확 일치 표 → `t('serverErrors.<key>')`. 키: notAuthenticated('로그인이 필요해요.'·'not authenticated'), nameLength('공간 이름은 20자, 호칭은 12자 이내로 적어 주세요.'), displayLength('호칭은 12자 이내로…'), alreadyInSpace('이미 가족 공간에 속해 있어요.'), alreadyInOtherSpace('이미 다른 가족 공간에 속해 있어요.'), inviteCheck('초대 코드를 다시 확인해 주세요.'), inviteNotFound('초대 코드를 찾을 수 없어요…'), spaceFull('무료 플랜은 양육자 2명까지…'), invalidPushToken, invalidPlatform, invalidTimeZone, invalidLocale, noSpace('가족 공간이 없어요.'), ownerOnlyTimeZone, withMembersOnly(0011:28), withMembersEdit(0011:51), notMember('not_member'). 원문 전체 목록은 `supabase/migrations/0003·0007·0011·0012·0013`의 `raise exception` grep으로 누락 없이 채운다(0013 due_date_consent_required는 기존 `domain/dueConsent.ts` 유지).
-   - 표에 없는 한글 원문: 현재 언어가 ko면 원문 그대로, 그 외 언어면 `errors.generic`+코드 접미사(한국어 노출 금지).
-   - `src/auth/errors.ts:55` `if (m && HANGUL.test(m)) return m;` 앞에 `mapServerMessage(m)` 적용 후 위 규칙. `src/data/supabaseRepository.ts:11` `fail()`은 `toApiError(error, mapAuthError(error))`로(code·status 보존 → `judgeSessionError`·`reportApiError` 판정 불변 확인).
-   - `src/i18n/locales/{ko,en,ja,es}.json`에 `serverErrors.*` 동일 키 추가(ko 값 = 서버 원문과 동일).
-4. 테스트 `src/__tests__/serverErrors.test.ts`: 4개 언어 × 대표 5개 매핑, 표 밖 한글의 en 폴백, 키 집합 4개 언어 일치, 기존 boot.test(toApiError 코드 보존) 회귀.
-5. 검증 4종 + `fingerprint:generate --platform ios/android` 해시를 보고(1.0.5 b21cdb43/1b071bab와 달라야 정상). 로컬 커밋까지, push 없음.
+## [DEV] Tasks (gatjidolbom-dev) — graphify query "detectLanguage syncLanguageWithDevice" 먼저
+1. `src/i18n/languagePref.ts`(신규, themeStore 패턴): `LANGUAGE_KEY='gatjidolbom.language.v1'`, `LanguagePref = 'system' | Lang`, `parseLanguagePref(raw)`(미지원 값→null), zustand `useLanguageStore {pref, hydrated, hydrate(), setPref(p)}`. 'system'은 저장하지 않고 `removeItem`(테마와 동일: 명시 선택만 저장). 저장 실패는 삼키고 이번 실행엔 반영.
+2. `src/i18n/index.ts`: 모듈 변수 `userPref: Lang|null` + `setUserLanguage(lang|null)`. `detectLanguage()` = `forcedLanguage() ?? userPref ?? resolveLanguage(getLocales())`. `syncLanguageWithDevice()`는 userPref 있으면 false(기기 변경 무시). `applyLanguagePref(pref)` = setUserLanguage → `instance.changeLanguage(detectLanguage())`, 바뀌었으면 true.
+3. `src/app/_layout.tsx`: `useDeviceLanguage`를 `useAppLanguage`로 확장 — ① hydrate 후 applyLanguagePref ② store pref 구독 시 applyLanguagePref → `setLang(currentLocale())`(기존 `SafeAreaProvider key={lang}` 리마운트로 전체 재렌더) ③ 포그라운드 sync 유지. 깜빡임 방지: `bootReady`가 언어 hydrate 완료(또는 실패)도 기다리게(최대 대기 없이 AsyncStorage 1회). 리마운트 시 BootSplash 재생 금지(`returning`/완료 플래그 유지), 현재 라우트(설정 탭) 유지 확인. 라우트 가드 분기 불변.
+4. 푸시 언어: 언어 변경(실효 언어가 바뀐 경우만) 후 authed+supabase+token 있으면 `registerPushToken(client, token, platform, currentLocale())` 재호출(`usePush`에 `refreshLocale()` 추가, 실패 무시·다음 sync에서 재시도). 서버 `push_tokens.locale`이 선택 언어를 따름 — SQL·Edge 변경 없음.
+5. 자동 추종 확인(코드 변경 불필요, 테스트로 고정): 서버 오류문(`serverErrors.ts` currentLocale), 날짜/시간 포맷(`format.ts` tag()), 방침·약관 링크(`policyUrl` 기본 인자 currentLocale — 설정·로그인·DueConsentSheet), `babyDays`/`insight` 조사. 시간대는 공간 time_zone 그대로(언어와 무관).
+6. 로그인 수단 순서(`login.tsx:43`): 그대로 `isKoreanAudience(currentLocale(), deviceRegion())` — 선택 언어 ko면 카카오·네이버 우선, 지역 KR이면 언어와 무관하게 국내 우선 유지(설정은 로그인 후라 로그인 전 선택은 기기 언어 또는 직전 저장값 적용).
+7. 로그아웃·탈퇴 시 언어 선택은 기기 설정이라 유지(삭제하지 않음, 테마와 동일).
+8. 테스트(`src/__tests__/languagePref.test.ts(x)` 신규 + i18n.test 보강): parse·저장/삭제·hydrate 복원, userPref가 기기 언어보다 우선, 'system' 복귀 시 기기 언어, userPref 있을 때 syncLanguageWithDevice false, policyUrl·formatDayWithDow·serverErrors가 선택 언어 반영, refreshLocale가 새 locale로 RPC 호출, LanguageCard 선택 시 store·AsyncStorage 반영. afterEach로 pref·언어 원복.
+9. 완료 조건: `npx tsc --noEmit`·`npx expo lint`·`npm test`·`npx expo export --platform web --output-dir /tmp/gdb-lang`(후 삭제) 통과 + `npx expo-updates fingerprint:generate --platform ios`/`android` 최상위 hash가 b326f6b1… / 24346269…와 동일. 다르면 중단·보고(package.json·app.json 수정 금지).
 
-## [DESIGN] Tasks (gatjidolbom-design) — Duo 다국어 스크린샷, 앱 소스 수정 금지
-- 위치: `/projects/store-art-drafts/gatjidolbom/v6/tools/`(앱 저장소 밖 = PNG 미커밋). 참고 `/projects/reset-day-app/scripts/build-store-screenshots.mjs` iphone-duo 타깃(규격·알파 0·금칙어 가드).
-- `capture.mjs` SETS에 `duo-outer`(세로, sim `duo-outer-port`), `duo-inner`(가로, sim `duo-inner-land`, 폭≥900 2열 분할) 추가. 캡처용 export는 `EXPO_PUBLIC_SIM_INSETS=1 EXPO_PUBLIC_FORCE_LOCALE=$L`로 /tmp에만(프로덕션 env 금지), 서버 포트 18431(8081·4173 금지).
-- `compose.mjs`에 `--only duo-outer,duo-inner` 출력 추가: `../<lang>/duo-outer/01~05.png` 1398x2034, `../<lang>/duo-inner/01~05.png` 2853x2007, RGB(알파 채널 없음), 캡션은 기존 v6 5장 카피(langs.json) 재사용.
-- 체크: 레일 탭이 상태 열과 겹치지 않음, 내부 가로 2열 거터 24(힌지) 위에 글자·카드 없음, 배너는 콘텐츠 최하단 1개만(열 안 배너·체크인 버튼 인접 금지), 기여도 순위/승패 표현 없음, 다크·라이트 중 기존 v6 톤 유지. README에 재현 명령 추가, `compose.mjs --check`로 크기·알파 감사.
+## [DESIGN] Tasks (gatjidolbom-design, DEV 후 순차)
+- `src/components/LanguageCard.tsx`(신규, ThemeCard와 같은 Card+Chip 구조, `useThemedStyles`·토큰만): 제목 `settings.languageTitle`, 설명 `settings.languageDesc`, Chip 5개 testID `language-system|ko|en|ja|es`. 언어명은 번역하지 않는 고유 이름 상수(한국어·English·日本語·Español), '기기 설정 따르기'만 번역 키 `settings.language_system`(4개 언어 locales json에 3키 추가: ko '기기 설정 따르기', en 'Use device language', ja '端末の設定に従う', es 'Usar idioma del dispositivo'). system 칩에 현재 기기 언어 보조표기 가능(예: '기기 설정 따르기 (English)').
+- 배치: `src/app/(tabs)/settings.tsx` `<ThemeCard />` 바로 아래. 접근성: Chip `accessibilityState.selected`, 각 언어명에 해당 언어 `accessibilityLanguage`(iOS) 지정.
+- 체크: 배너 위치·높이 불변(카드 추가로 체크인 버튼 인접 없음, 설정 탭 최하단 배너 1개 유지), Duo 분할(`Screen aside`)·레일에서 칩 줄바꿈 정상, 다크 대비 4.5:1, es/ja 긴 문자열 잘림 없음. 공정성 UX 영향 없음(경쟁 표현 없음).
 
-## [DOCS] Tasks (gatjidolbom-docs)
-- `store/android/release-notes-1.0.6.{ko,en,ja,es}.txt`(Play 500자 이내) + `store/ios/whats-new-1.0.6.md`(4개 언어, ASC 4000자 이내). 내용: ① 한국어 외 언어에서 오류 안내가 해당 언어로 표시 ② 안정성 개선(Android 불필요한 저장소 권한 제거) ③ 큰 화면(iPhone 접이식) 스크린샷 갱신은 노트에 쓰지 않음. 1.0.5 노트(`store/android/release-notes-1.0.5.*.txt`) 톤·용어(glossary `store/aso/glossary.md`) 준수, 광고 문구 금지.
-- 개인정보처리방침 갱신 불필요(플래그 off). Play 데이터 보안·ASC 라벨 변경 없음을 노트 파일 상단 주석이 아닌 보고에만 기재.
-
-## 실행 순서
-DEV·DESIGN·DOCS 병렬 가능(파일 겹침 없음: app.json/src ↔ store-art-drafts ↔ store/). 단 DESIGN 캡처 export는 DEV의 locales 변경과 무관. 이후 QA 단독.
+## [DOCS] Tasks
+- 개인정보 변동 없음(언어 선택은 기기 로컬 저장, 서버에 새 항목 없음 — push_tokens.locale은 기존 수집 항목, 값의 출처만 '기기 언어'→'앱 언어 설정'). 방침 갱신 불필요. 1.0.7 스토어 whatsNew 후보 한 줄만 store/ 메모(선택).
 
 ## [QA] Acceptance Criteria
-1. tsc·expo lint·npm test(신규 serverErrors 포함, 실패 0)·web export 통과, SQL 무변경이라 verify:sql 생략 가능. introspect: Android 매니페스트에 READ/WRITE_EXTERNAL_STORAGE 없음(remove), iOS에 NSUserTrackingUsageDescription 없음, version 1.0.6, fingerprint가 1.0.5 런타임과 다름(네이티브 빌드 필요 확인).
-2. 오류 i18n: en/ja/es 로케일에서 서버 한글 원문(예: '초대 코드를 찾을 수 없어요…', '이미 가족 공간에 속해 있어요.')이 해당 언어로, 미등록 한글은 generic+코드로 표시되고 ko는 원문 유지. 세션 판정(signOut/retry/keep) 회귀 없음.
-3. Duo: 4개 언어 × (외부 1398x2034 5장 + 내부 2853x2007 5장) = 40장, 알파 없음, 금칙어·광고 침범 없음, git status에 PNG 미포함. 릴리스 노트 4개 언어 글자 수 한도 충족.
+1. 언어 전환: 설정에서 English→日本語→기기 설정 따르기 선택 시 화면 전체 즉시 전환, 설정 탭 유지·BootSplash 재생 없음, 앱 강제 종료·재실행 후 선택 유지(웹 프리뷰 새로고침으로 확인), '기기 설정 따르기' 저장 시 AsyncStorage 키 삭제.
+2. 연동: 선택 언어로 날짜/요일 포맷·서버 오류문·방침/약관 URL(언어별 페이지)·로그인 수단 순서(ko 선택 시 국내 우선)가 바뀌고, 푸시 토큰 재등록 RPC에 새 locale 전달(테스트). 명시 선택 중 기기 언어 변경 후 포그라운드 복귀해도 선택 언어 유지.
+3. 회귀: 검증 4종 통과(테스트 수 496 이상), fingerprint iOS/Android 1.0.6 런타임과 동일, 라우트 가드 4분기·세션 검증·테마 선택·배너 규칙 불변, 웹 export 정상.

@@ -29,8 +29,15 @@ function forcedLanguage(): Lang | null {
   return v && (SUPPORTED_LANGUAGES as readonly string[]).includes(v) ? (v as Lang) : null;
 }
 
+/** 사용자가 설정에서 고른 언어(null = 기기 설정 따르기). */
+let userPref: Lang | null = null;
+
+export function setUserLanguage(lang: Lang | null): void {
+  userPref = lang;
+}
+
 export function detectLanguage(): Lang {
-  return forcedLanguage() ?? resolveLanguage(getLocales());
+  return forcedLanguage() ?? userPref ?? resolveLanguage(getLocales());
 }
 
 /** 기기 지역(KR 등). 알 수 없으면 null. */
@@ -63,6 +70,16 @@ export function currentLocale(): Lang {
 
 /** 기기 언어가 바뀌었으면(OS 설정 변경 후 포그라운드 복귀) 반영한다. 바뀌었으면 true. */
 export function syncLanguageWithDevice(): boolean {
+  if (userPref) return false; // 명시 선택 중에는 기기 언어 변경을 무시
+  const next = detectLanguage();
+  if (next === currentLocale()) return false;
+  void instance.changeLanguage(next);
+  return true;
+}
+
+/** 설정에서 고른 언어를 적용('system' 이면 기기 언어). 실효 언어가 바뀌었으면 true. */
+export function applyLanguagePref(pref: 'system' | Lang): boolean {
+  setUserLanguage(pref === 'system' ? null : pref);
   const next = detectLanguage();
   if (next === currentLocale()) return false;
   void instance.changeLanguage(next);

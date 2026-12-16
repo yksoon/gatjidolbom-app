@@ -12,6 +12,7 @@ import { accountLabel, displayEmail } from '@/auth/account';
 import { BabyInfoCard } from '@/components/BabyInfoCard';
 import { SpaceTimeZoneCard } from '@/components/SpaceTimeZoneCard';
 import { ThemeCard } from '@/components/ThemeCard';
+import { LanguageCard } from '@/components/LanguageCard';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
 import { DEV_TOOLS_ENABLED, PAID_UPSELL_VISIBLE } from '@/config/features';
 import { PremiumCard } from '@/components/PremiumCard';
@@ -151,6 +152,7 @@ export default function SettingsScreen() {
       {PAID_UPSELL_VISIBLE || plan.tier === 'paid' ? <PremiumCard /> : null}
 
       <ThemeCard />
+      <LanguageCard />
 
       <NotificationSettingsCard />
 

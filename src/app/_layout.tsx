@@ -23,7 +23,8 @@ import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
 import { useToday } from '@/store/useToday';
 import { useTheme, useThemeStore } from '@/theme';
-import { currentLocale, syncLanguageWithDevice } from '@/i18n';
+import { applyLanguagePref, currentLocale, i18n, syncLanguageWithDevice } from '@/i18n';
+import { useLanguageStore } from '@/i18n/languagePref';
 
 /** 세션/데모/공간 유무에 따른 리다이렉트. */
 function useRouteGuard() {
@@ -116,16 +117,40 @@ function usePushSync() {
   }, [status, hasSpace, ready, repoKind, userId]);
 }
 
-/** 포그라운드 복귀 때 기기 언어를 다시 읽어, 바뀌었으면 화면 전체를 새 언어로 다시 그린다. */
-function useDeviceLanguage(): string {
+/** 저장된 언어 선택을 복원·반영하고, 포그라운드 복귀 때 기기 언어 변경도 따라간다. 바뀌면 화면 전체를 새 언어로 다시 그린다. */
+function useAppLanguage(): string {
   const [lang, setLang] = React.useState<string>(currentLocale());
+  const pref = useLanguageStore((s) => s.pref);
+  const hydrated = useLanguageStore((s) => s.hydrated);
+  const hydrate = useLanguageStore((s) => s.hydrate);
+  useEffect(() => {
+    // 실효 언어가 바뀔 때마다(설정 선택·기기 언어 추종 모두) 화면 트리 리마운트 + 푸시 locale 재등록
+    const onChanged = () => {
+      setLang(currentLocale());
+      void refreshPushLocale();
+    };
+    i18n.on('languageChanged', onChanged);
+    return () => i18n.off('languageChanged', onChanged);
+  }, []);
+  useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
+  useEffect(() => {
+    if (hydrated) applyLanguagePref(pref);
+  }, [pref, hydrated]);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => {
-      if (st === 'active' && syncLanguageWithDevice()) setLang(currentLocale());
+      if (st === 'active') syncLanguageWithDevice();
     });
     return () => sub.remove();
   }, []);
   return lang;
+}
+
+/** 로그인 상태에서만 푸시 토큰 locale 을 새 언어로 재등록. */
+async function refreshPushLocale(): Promise<void> {
+  if (useAuth.getState().status !== 'authed') return;
+  await usePush.getState().refreshLocale();
 }
 
 /** 부팅 뒤 비차단으로 UMP 동의 수집(라우트 가드·BootSplash 는 기다리지 않는다). 웹은 스텁이라 아무 일도 없다. */
@@ -156,7 +181,8 @@ export default function RootLayout() {
   const returning = useAuth((s) => s.returning);
   const { statusBarStyle, colors } = useTheme();
   const hydrateTheme = useThemeStore((s) => s.hydrate);
-  const bootReady = status !== 'loading' && !(status === 'authed' && hasSpace === null);
+  const langHydrated = useLanguageStore((s) => s.hydrated);
+  const bootReady = langHydrated && status !== 'loading' && !(status === 'authed' && hasSpace === null);
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
@@ -175,13 +201,14 @@ export default function RootLayout() {
   }, []);
   useSessionRevalidate();
   useAdConsentGather();
-  const lang = useDeviceLanguage();
+  const lang = useAppLanguage();
   return (
-    <SafeAreaProvider key={lang}>
+    <SafeAreaProvider>
       <SimInsetsGate>
       {/* Edge-to-Edge: 배경색은 강제하지 않고 글자색(style)만 테마에 맞춘다 */}
       <StatusBar style={statusBarStyle} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      {/* 언어가 바뀌면 화면 트리만 다시 그린다. BootSplash 는 key 밖이라 재생되지 않는다. */}
+      <Stack key={lang} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       <BootSplash ready={bootReady} returning={returning} />
       </SimInsetsGate>
     </SafeAreaProvider>

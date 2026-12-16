@@ -23,6 +23,8 @@ interface PushState {
   updatePrefs(userId: string, patch: Partial<NotificationPrefs>): Promise<void>;
   /** 로그아웃·탈퇴 전: 서버에서 이 기기 토큰 삭제 (실패해도 진행) */
   unregister(): Promise<void>;
+  /** 앱 언어가 바뀐 뒤: 이미 등록된 토큰을 새 locale 로 다시 등록 (실패 무시, 다음 sync 에서 재시도) */
+  refreshLocale(): Promise<void>;
 }
 
 export const usePush = create<PushState>((set, get) => ({
@@ -65,6 +67,12 @@ export const usePush = create<PushState>((set, get) => ({
     set({ prefs: next });
     const client = getSupabase();
     if (client) await savePrefs(client, userId, next).catch(() => undefined);
+  },
+  refreshLocale: async () => {
+    const { token } = get();
+    const client = getSupabase();
+    if (!client || !token || !pushPlatform) return;
+    try { await registerPushToken(client, token, pushPlatform, currentLocale()); } catch { /* 다음 sync 에서 재시도 */ }
   },
   unregister: async () => {
     const { token } = get();
