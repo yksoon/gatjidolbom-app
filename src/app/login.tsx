@@ -10,6 +10,7 @@ import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
 import { loginBlockReason, msgServerOff, readAuthEnv, splitProvidersForAudience, isKoreanAudience, type ProviderId } from '@/auth/providers';
 import { currentLocale, deviceRegion, t } from '@/i18n';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
+import { policyUrl } from '@/constants';
 import { useAuth } from '@/store/useAuth';
 import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 
@@ -122,7 +123,13 @@ export default function LoginScreen() {
           </View>
         </View>
       ) : null}
-      <Soft style={{ textAlign: 'center' }}>{t('auth.agreeNote')}</Soft>
+      <Soft style={{ textAlign: 'center' }} testID="agree-note">
+        {t('auth.agreeBefore')}
+        <Text accessibilityRole="link" testID="link-terms" style={styles.legalLink} onPress={() => void Linking.openURL(policyUrl('terms'))}>{t('auth.termsLink')}</Text>
+        {t('auth.agreeMid')}
+        <Text accessibilityRole="link" testID="link-privacy" style={styles.legalLink} onPress={() => void Linking.openURL(policyUrl('privacy'))}>{t('auth.privacyLink')}</Text>
+        {t('auth.agreeAfter')}
+      </Soft>
     </Screen>
   );
 }
@@ -130,6 +137,7 @@ export default function LoginScreen() {
 const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   hero: { alignItems: 'center', gap: 8, paddingTop: 16, paddingBottom: 12 },
   logo: { width: 64, height: 64, borderRadius: 16 },
+  legalLink: { textDecorationLine: 'underline', color: colors.primary },
   notice: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.coralSoft, borderRadius: 12, padding: 12 },
   noticeText: { flex: 1, color: colors.coralDark, fontSize: 13, fontWeight: '600' },
   toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: touch.min },

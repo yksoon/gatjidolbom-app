@@ -203,7 +203,11 @@
     "passwordHint": "Contraseña (mín. 6 caracteres)",
     "signIn": "Iniciar sesión",
     "signUp": "Registrarse",
-    "agreeNote": "Al continuar, aceptas los Términos de uso y la Política de privacidad."
+    "agreeBefore": "Al continuar, aceptas los ",
+    "termsLink": "Términos de uso",
+    "agreeMid": " y tus datos personales se tratan según la ",
+    "privacyLink": "Política de privacidad",
+    "agreeAfter": "."
   },
   "seed": {
     "spaceName": "Nuestra familia",
@@ -328,7 +332,8 @@
     "namePlaceholder": "p. ej. Lucía",
     "birthLabel": "Fecha de nacimiento · fecha prevista",
     "birthA11y": "Fecha de nacimiento del bebé",
-    "saved": "Guardado. Míralo en la pestaña Hoy 🌱"
+    "saved": "Guardado. Míralo en la pestaña Hoy 🌱",
+    "healthNote": "En las notas y la medicación, escribe solo los datos de salud del bebé o de la familia que realmente necesites."
   },
   "today": {
     "restDay": "Un día de descanso",
@@ -556,5 +561,22 @@
     "createdTitle": "¡Espacio creado! 🎉",
     "createdDesc": "Envía el código de abajo a tu pareja. Cuando lo introduzca, podremos registrar juntos en el mismo espacio.",
     "start": "Empezar"
+  },
+  "dueConsent": {
+    "title": "Consentimiento para guardar la fecha prevista de parto",
+    "body": "La fecha prevista de parto es información relacionada con la salud que revela un embarazo. Solo la ven los miembros de este espacio familiar, se usa únicamente para la cuenta atrás D-N y nunca para anuncios ni analítica. Puedes retirar tu consentimiento en cualquier momento y, al hacerlo, la fecha guardada se elimina de inmediato. El resto de la app funciona igual sin ella.",
+    "existingBody": "Necesitamos confirmar si quieres conservar la fecha prevista de parto que guardaste. Es información relacionada con la salud que revela un embarazo; solo la ven los miembros de este espacio familiar, se usa únicamente para la cuenta atrás D-N y nunca para anuncios ni analítica. Si no aceptas, la fecha se elimina de inmediato. Puedes retirarlo en cualquier momento.",
+    "policyLink": "Ver la Política de privacidad",
+    "agree": "Aceptar y guardar",
+    "decline": "No guardar",
+    "agreeKeep": "Aceptar y conservar",
+    "declineDelete": "No acepto (eliminar)",
+    "withdraw": "Retirar consentimiento de la fecha",
+    "withdrawConfirm": "Si retiras el consentimiento, la fecha prevista guardada se elimina ahora mismo y desaparece para todos los miembros de la familia.",
+    "errors": {
+      "required": "La fecha prevista de parto solo se puede guardar después de dar tu consentimiento. Actualiza la app a la última versión.",
+      "notMember": "Solo los miembros de este espacio familiar pueden hacerlo.",
+      "generic": "No se pudo completar. Inténtalo de nuevo en un momento."
+    }
   }
 }

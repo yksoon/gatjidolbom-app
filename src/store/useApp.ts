@@ -3,6 +3,7 @@ import { getRepository } from '@/data';
 import { applyRealtimeEvent, type RtEvent } from '@/data/realtime';
 import type { Snapshot, NewSchedule, SchedulePatch } from '@/data/repository';
 import { setSpaceTimeZone } from '@/domain/kst';
+import { DUE_CONSENT_VERSION, mapDueConsentError } from '@/domain/dueConsent';
 import { reportApiError } from '@/lib/sessionCheck';
 import { saveWidgetState } from '@/native/widgetBridge';
 import { clampWeight, resolveWeight } from '@/domain/weights';
@@ -30,6 +31,9 @@ interface AppState extends Partial<Snapshot> {
   updateSpaceName(name: string): Promise<void>;
   updateBaby(p: { name: string | null; birthDate: string | null }): Promise<void>;
   updateSpaceTimeZone(zone: string): Promise<void>;
+  /** 출산 예정일 동의 기록/철회. 성공하면 null, 실패하면 사용자 언어 오류 문구를 돌려준다. */
+  grantDueConsent(): Promise<string | null>;
+  withdrawDueConsent(): Promise<string | null>;
   updateMemberName(userId: string, name: string): Promise<void>;
   adjustCoreWeight(id: CoreWeightId, delta: number): Promise<void>;
   toggleReaction(logId: string, reaction: Reaction): Promise<void>;
@@ -134,6 +138,12 @@ export const useApp = create<AppState>((set, get) => {
     deleteSchedule: (id) => guard(async () => { await repo().deleteSchedule(id); await refresh(); }),
     updateBaby: (p) => guard(async () => { await repo().updateBaby(p); await refresh(); }),
     updateSpaceName: (name) => guard(async () => { await repo().updateSpaceName(name.trim()); await refresh(); }),
+    grantDueConsent: async () => {
+      try { await repo().grantDueConsent(DUE_CONSENT_VERSION); await refresh(); return null; } catch (e) { reportApiError(e); return mapDueConsentError(e); }
+    },
+    withdrawDueConsent: async () => {
+      try { await repo().withdrawDueConsent(); await refresh(); return null; } catch (e) { reportApiError(e); return mapDueConsentError(e); }
+    },
     updateSpaceTimeZone: (zone) => guard(async () => { await repo().updateSpaceTimeZone(zone); await refresh(); }),
     updateMemberName: (userId, name) => guard(async () => { await repo().updateMemberName(userId, name.trim()); await refresh(); }),
     adjustCoreWeight: (id, delta) =>

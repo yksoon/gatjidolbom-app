@@ -203,7 +203,11 @@
     "passwordHint": "Password (6+ characters)",
     "signIn": "Sign in",
     "signUp": "Sign up",
-    "agreeNote": "By continuing, you agree to the Terms of Service and Privacy Policy."
+    "agreeBefore": "By continuing, you agree to the ",
+    "termsLink": "Terms of Service",
+    "agreeMid": ", and your personal data is handled under the ",
+    "privacyLink": "Privacy Policy",
+    "agreeAfter": "."
   },
   "seed": {
     "spaceName": "Our family",
@@ -328,7 +332,8 @@
     "namePlaceholder": "e.g. Mia",
     "birthLabel": "Birth date · due date",
     "birthA11y": "Baby's birth date",
-    "saved": "Saved. See it in the Today tab 🌱"
+    "saved": "Saved. See it in the Today tab 🌱",
+    "healthNote": "In notes and medication entries, please write only the health details you really need."
   },
   "today": {
     "restDay": "A rest day",
@@ -556,5 +561,22 @@
     "createdTitle": "Your space is ready 🎉",
     "createdDesc": "Send the invite code below to your partner. Once they enter it, you can record together in the same space.",
     "start": "Start"
+  },
+  "dueConsent": {
+    "title": "Consent to save the due date",
+    "body": "A due date is health-related information that reveals a pregnancy. It is visible only to members of this family space, used only for the D-N countdown, and never used for ads or analytics. You can withdraw consent at any time, and withdrawing deletes the saved date immediately. The rest of the app works without it.",
+    "existingBody": "We need to confirm whether to keep the due date you saved. It is health-related information that reveals a pregnancy, visible only to members of this family space, used only for the D-N countdown, and never used for ads or analytics. If you do not agree, the date is deleted right away. You can withdraw at any time.",
+    "policyLink": "Read the Privacy Policy",
+    "agree": "Agree and save",
+    "decline": "Do not save",
+    "agreeKeep": "Agree and keep",
+    "declineDelete": "Do not agree (delete)",
+    "withdraw": "Withdraw due date consent",
+    "withdrawConfirm": "If you withdraw consent, the saved due date is deleted right now and disappears for every family member.",
+    "errors": {
+      "required": "A due date can be saved only after you consent. Please update the app to the latest version.",
+      "notMember": "Only members of this family space can do this.",
+      "generic": "Something went wrong. Please try again in a moment."
+    }
   }
 }

@@ -125,6 +125,14 @@ export class SupabaseRepository implements Repository {
   async updateSpaceTimeZone(zone: string) {
     fail((await this.client.rpc('set_space_time_zone', { p_time_zone: zone })).error);
   }
+  async grantDueConsent(version: string) {
+    const sid = await this.space();
+    fail((await this.client.rpc('grant_due_date_consent', { p_space_id: sid, p_version: version })).error);
+  }
+  async withdrawDueConsent() {
+    const sid = await this.space();
+    fail((await this.client.rpc('withdraw_due_date_consent', { p_space_id: sid })).error);
+  }
   async updateMemberName(userId: string, name: string) {
     const sid = await this.space();
     fail((await this.client.from('space_members').update({ display_name: name }).eq('space_id', sid).eq('user_id', userId)).error);

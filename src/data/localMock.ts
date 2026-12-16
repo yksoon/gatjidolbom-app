@@ -2,6 +2,8 @@ import { checkinMeta } from '@/domain/checkin';
 import { PAID_RETENTION_DAYS, FREE_HISTORY_DAYS } from '@/utils/plan';
 import type { CareSpace, CheckinLog, PlanTier, Reaction, Role, ScheduleItem, SpaceMember, WeightSlot, Category } from '@/domain/types';
 import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } from './repository';
+import { isFutureDate } from '@/domain/dueConsent';
+import { dateKey } from '@/domain/kst';
 import { migrateSnapshot, SCHEMA_VERSION } from './migrate';
 import { buildSeed } from './seed';
 
@@ -104,7 +106,21 @@ export class LocalMockRepository implements Repository {
   async updateBaby(p: { name: string | null; birthDate: string | null }) {
     const s = await this.ensure();
     s.space.baby_name = p.name;
+    if (isFutureDate(p.birthDate, dateKey(new Date())) && !s.space.due_consent_at) throw new Error('due_date_consent_required'); // 서버 트리거와 동일
     s.space.baby_birth_date = p.birthDate;
+    await this.persist();
+  }
+  async grantDueConsent(version: string) {
+    const s = await this.ensure();
+    s.space.due_consent_at = new Date().toISOString();
+    s.space.due_consent_version = version;
+    await this.persist();
+  }
+  async withdrawDueConsent() {
+    const s = await this.ensure();
+    if (isFutureDate(s.space.baby_birth_date, dateKey(new Date()))) s.space.baby_birth_date = null;
+    s.space.due_consent_at = null;
+    s.space.due_consent_version = null;
     await this.persist();
   }
   async updateSpaceTimeZone(zone: string) {

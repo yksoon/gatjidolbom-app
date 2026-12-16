@@ -57,7 +57,10 @@ describe('로그인 화면 (Supabase/키 미설정)', () => {
     expect(screen.queryByTestId('email-input')).toBeNull();
     await fireEvent.press(screen.getByTestId('email-toggle'));
     expect(screen.getByTestId('email-input')).toBeTruthy();
-    expect(screen.getByText(/이용약관과 개인정보처리방침/)).toBeTruthy();
+    expect(screen.getByText('이용약관')).toBeTruthy();
+    expect(screen.getByText('개인정보처리방침')).toBeTruthy();
+    expect(screen.getByTestId('link-terms').props.accessibilityRole).toBe('link');
+    expect(screen.getByTestId('link-privacy').props.accessibilityRole).toBe('link');
   });
   it('키보드 관련 props: 이메일/비밀번호 입력', async () => {
     await render(<LoginScreen />);

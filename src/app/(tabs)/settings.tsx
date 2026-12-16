@@ -18,7 +18,7 @@ import { PremiumCard } from '@/components/PremiumCard';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
-import { POLICY_URLS } from '@/constants';
+import { POLICY_URLS, policyUrl } from '@/constants';
 import { CORE_WEIGHT_RULES, coreWeightValue } from '@/domain/coreWeights';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, SLOT_LABEL, TIME_SLOTS } from '@/domain/types';
 import { resolveWeight, WEIGHT_STEP } from '@/domain/weights';
@@ -226,8 +226,8 @@ export default function SettingsScreen() {
 
       <Card>
         <H2>{t('settings.policies')}</H2>
-        <Pressable onPress={() => open(POLICY_URLS.privacy)} testID="link-privacy" style={styles.linkRow}><Text style={styles.link}>{t('settings.privacy')}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
-        <Pressable onPress={() => open(POLICY_URLS.terms)} testID="link-terms" style={styles.linkRow}><Text style={styles.link}>{t('settings.terms')}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
+        <Pressable onPress={() => open(policyUrl('privacy'))} testID="link-privacy" style={styles.linkRow}><Text style={styles.link}>{t('settings.privacy')}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
+        <Pressable onPress={() => open(policyUrl('terms'))} testID="link-terms" style={styles.linkRow}><Text style={styles.link}>{t('settings.terms')}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         {adPrivacyRequired ? (
           <Pressable onPress={() => void useAdConsent.getState().openPrivacyOptions()} testID="ad-privacy-options" accessibilityRole="button" accessibilityHint={t('settings.adPrivacyDesc')} style={styles.linkRow}><Text style={styles.link}>{t('settings.adPrivacy')}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         ) : null}

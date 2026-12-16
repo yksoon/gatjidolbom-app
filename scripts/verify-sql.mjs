@@ -1,4 +1,4 @@
-// 마이그레이션 0001~0012 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
+// 마이그레이션 0001~0013 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
 // 사용: npm run verify:sql
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -32,6 +32,7 @@ await db.exec(sql('0009_iap_transactions.sql'));
 await db.exec(sql('0010_care_space_baby.sql'));
 await db.exec(sql('0011_checkin_with_members.sql'));
 await db.exec(sql('0012_timezone_locale.sql')); // 0012 는 멱등
+await db.exec(sql('0013_due_date_consent.sql')); // 0013 는 멱등
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -113,9 +114,9 @@ await fails(A, `update public.care_spaces set archive_retention_days = 9999`, /p
 await as(A, `update public.care_spaces set name = '우리집'`);
 // 0010: 아기 정보는 구성원이 수정 가능, 범위 검사, plan 컬럼은 여전히 거부
 await as(A, `update public.care_spaces set baby_name = '하린', baby_birth_date = current_date - 10`);
-await as(A, `update public.care_spaces set baby_birth_date = current_date + 30`);
+await fails(A, `update public.care_spaces set baby_birth_date = current_date + 30`, /due_date_consent_required/); // 0013: 동의 없는 미래 날짜 거부
 await fails(A, `update public.care_spaces set baby_birth_date = date '1999-12-31'`, /check constraint/);
-await fails(A, `update public.care_spaces set baby_birth_date = current_date + 400`, /check constraint/);
+await fails(A, `update public.care_spaces set baby_birth_date = current_date + 400`, /check constraint|due_date_consent_required/);
 await fails(A, `update public.care_spaces set baby_name = repeat('가', 21)`, /check constraint/);
 await fails(A, `update public.care_spaces set baby_name = '하린', plan_tier = 'paid'`, /permission denied/);
 assert.equal((await db.query(`select name, plan_tier from public.care_spaces where id = '${created.id}'`)).rows[0].plan_tier, 'free');
@@ -178,6 +179,65 @@ await as(C, `select * from public.join_care_space_by_code($1, '삼촌')`, [code]
   await fails(A, `select public.register_push_token('${T9}', 'ios', 'fr')`, /언어/);
   await as(A, `delete from public.push_tokens where token = '${T9}'`);
   console.log('0012 timezone_locale checks OK');
+}
+// 0013: 출산 예정일 명시적 동의
+{
+  const sp = created.id;
+  const OUT = '00000000-0000-0000-0000-0000000000f9';
+  await db.exec(`insert into auth.users values ('${OUT}','out@x')`);
+  const future = (await db.query(`select (current_date + 30)::text d`)).rows[0].d;
+  const future2 = (await db.query(`select (current_date + 40)::text d`)).rows[0].d;
+  const baby = (d) => `update public.care_spaces set baby_birth_date = ${d ? `'${d}'` : 'null'} where id = '${sp}'`;
+  await fails(A, baby(future), /due_date_consent_required/); // 동의 없이 미래 날짜 거부
+  await as(A, baby('2020-01-01')); // 과거 날짜 허용
+  await fails(OUT, `select public.grant_due_date_consent('${sp}', 'v1')`, /not_member/); // 비구성원 RPC 거부
+  await fails(OUT, `select public.withdraw_due_date_consent('${sp}')`, /not_member/);
+  await fails(A, `update public.care_spaces set due_consent_at = now() where id = '${sp}'`, /permission denied/); // 직접 consent update 거부
+  await as(A, `select public.grant_due_date_consent('${sp}', 'v1')`);
+  await as(A, baby(future)); // 동의 후 허용
+  const row = (await db.query(`select baby_birth_date::text d, due_consent_at is not null c, due_consent_by, due_consent_version v from public.care_spaces where id = '${sp}'`)).rows[0];
+  assert.equal(row.d, future); assert.equal(row.c, true); assert.equal(row.due_consent_by, A); assert.equal(row.v, 'v1');
+  await as(B, `select public.withdraw_due_date_consent('${sp}')`); // 구성원 누구나 철회 -> 즉시 삭제
+  const after = (await db.query(`select baby_birth_date d, due_consent_at c, due_consent_by b, due_consent_version v from public.care_spaces where id = '${sp}'`)).rows[0];
+  assert.deepEqual([after.d, after.c, after.b, after.v], [null, null, null, null]);
+  assert.deepEqual((await as(A, `select action from public.due_date_consent_log where space_id = '${sp}' order by id`)).rows.map((r) => r.action), ['grant', 'withdraw']);
+  assert.equal((await as(OUT, `select count(*)::int n from public.due_date_consent_log`)).rows[0].n, 0); // 비구성원은 못 본다
+  await fails(A, `insert into public.due_date_consent_log (space_id, action) values ('${sp}', 'grant')`, /permission denied/);
+  // 기존 저장값(동의 없는 미래 날짜)은 같은 값 update 를 통과하고, 다른 값으로 바꾸면 막힌다
+  await db.exec(`alter table public.care_spaces disable trigger care_spaces_due_consent_guard`);
+  await db.exec(baby(future));
+  await db.exec(`alter table public.care_spaces enable trigger care_spaces_due_consent_guard`);
+  await as(A, baby(future));
+  await fails(A, baby(future2), /due_date_consent_required/);
+  await as(A, `select public.withdraw_due_date_consent('${sp}')`);
+  console.log('0013 due-date consent checks OK');
+}
+// 0009: 인앱결제 거래 기록
+{
+  const P = '00000000-0000-0000-0000-0000000000b1';
+  const Q = '00000000-0000-0000-0000-0000000000b2';
+  await db.exec(`insert into auth.users values ('${P}','p@x'),('${Q}','q@x')`);
+  await db.exec(`insert into public.iap_transactions (transaction_id, original_transaction_id, product_id, purchased_at, user_id)
+    values ('t1','o1','com.yksoon.gatjidolbom.premium_lifetime', now(), '${P}'), ('t2','o2','com.yksoon.gatjidolbom.premium_lifetime', now(), '${Q}')`);
+  // RLS: 본인 것만 읽기, 쓰기 불가
+  assert.deepEqual((await as(P, `select transaction_id from public.iap_transactions`)).rows.map((r) => r.transaction_id), ['t1']);
+  await fails(P, `insert into public.iap_transactions (transaction_id, original_transaction_id, product_id, purchased_at) values ('t3','o3','x', now())`, /permission denied/);
+  await fails(P, `update public.iap_transactions set user_id = '${P}' where transaction_id = 't2'`, /permission denied/);
+  await db.exec(`set role anon`);
+  await assert.rejects(() => db.query(`select * from public.iap_transactions`), /permission denied/);
+  await db.exec('reset role');
+  // 서비스 역할은 쓸 수 있다
+  await db.exec(`set role service_role`);
+  await db.exec(`update public.iap_transactions set revoked_at = now() where transaction_id = 't2'`);
+  await db.exec('reset role');
+  // 탈퇴 후에도 결제 기록은 개인 식별 없이 남는다 (5년 보관)
+  await db.exec(`delete from auth.users where id = '${P}'`);
+  const kept = (await db.query(`select user_id, original_transaction_id, product_id from public.iap_transactions where transaction_id = 't1'`)).rows[0];
+  assert.equal(kept.user_id, null);
+  assert.equal(kept.original_transaction_id, 'o1');
+  await db.exec(`delete from public.iap_transactions`);
+  await db.exec(`delete from auth.users where id = '${Q}'`);
+  console.log('0009 iap_transactions checks OK');
 }
 // 탈퇴: 공간이 남으면 본인 기록 삭제, 마지막 1명이면 공간 삭제
 await as(B, `select public.delete_my_account()`);
@@ -243,33 +303,6 @@ await fails(A, `update public.user_profiles set auth_provider='apple'`, /permiss
     assert.equal((await db.query(`select count(*)::int n from public.${t}`)).rows[0].n, 0, `${t} should be empty after account deletion`);
   }
   console.log('0007 push notification checks OK');
-}
-// 0009: 인앱결제 거래 기록
-{
-  const P = '00000000-0000-0000-0000-0000000000b1';
-  const Q = '00000000-0000-0000-0000-0000000000b2';
-  await db.exec(`insert into auth.users values ('${P}','p@x'),('${Q}','q@x')`);
-  await db.exec(`insert into public.iap_transactions (transaction_id, original_transaction_id, product_id, purchased_at, user_id)
-    values ('t1','o1','com.yksoon.gatjidolbom.premium_lifetime', now(), '${P}'), ('t2','o2','com.yksoon.gatjidolbom.premium_lifetime', now(), '${Q}')`);
-  // RLS: 본인 것만 읽기, 쓰기 불가
-  assert.deepEqual((await as(P, `select transaction_id from public.iap_transactions`)).rows.map((r) => r.transaction_id), ['t1']);
-  await fails(P, `insert into public.iap_transactions (transaction_id, original_transaction_id, product_id, purchased_at) values ('t3','o3','x', now())`, /permission denied/);
-  await fails(P, `update public.iap_transactions set user_id = '${P}' where transaction_id = 't2'`, /permission denied/);
-  await db.exec(`set role anon`);
-  await assert.rejects(() => db.query(`select * from public.iap_transactions`), /permission denied/);
-  await db.exec('reset role');
-  // 서비스 역할은 쓸 수 있다
-  await db.exec(`set role service_role`);
-  await db.exec(`update public.iap_transactions set revoked_at = now() where transaction_id = 't2'`);
-  await db.exec('reset role');
-  // 탈퇴 후에도 결제 기록은 개인 식별 없이 남는다 (5년 보관)
-  await db.exec(`delete from auth.users where id = '${P}'`);
-  const kept = (await db.query(`select user_id, original_transaction_id, product_id from public.iap_transactions where transaction_id = 't1'`)).rows[0];
-  assert.equal(kept.user_id, null);
-  assert.equal(kept.original_transaction_id, 'o1');
-  await db.exec(`delete from public.iap_transactions`);
-  await db.exec(`delete from auth.users where id = '${Q}'`);
-  console.log('0009 iap_transactions checks OK');
 }
 const pub = (await db.query(`select tablename from pg_publication_tables where pubname='supabase_realtime' order by 1`)).rows.map((r) => r.tablename);
 assert.deepEqual(pub, ['care_spaces', 'checkin_logs', 'schedule_items', 'space_members', 'task_weights']);

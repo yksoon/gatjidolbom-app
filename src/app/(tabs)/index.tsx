@@ -5,6 +5,7 @@ import { Card, H2, Screen, Soft } from '@/components/ui';
 import { CheckinCard } from '@/components/CheckinCard';
 import { memberIndex, memberTone } from '@/components/Bars';
 import { BabyDaysLine } from '@/components/BabyDaysLine';
+import { DueConsentGate } from '@/components/DueConsentGate';
 import { DoneCard } from '@/components/DoneCard';
 import { CategorySummary, type CategoryCount } from '@/components/CategorySummary';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
@@ -97,6 +98,7 @@ export default function TodayScreen() {
       <KstNotice />
 
       <BabyDaysLine space={space} todayKey={key} />
+      <DueConsentGate todayKey={key} />
 
       {error ? <Soft style={{ color: colors.coralDark }}>{error}</Soft> : null}
 

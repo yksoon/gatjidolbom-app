@@ -53,6 +53,10 @@ export interface Repository {
   updateBaby(p: { name: string | null; birthDate: string | null }): Promise<void>;
   /** 공간 시간대 변경(소유자만, 서버 RPC). */
   updateSpaceTimeZone(zone: string): Promise<void>;
+  /** 출산 예정일 명시적 동의 기록(서버 RPC). */
+  grantDueConsent(version: string): Promise<void>;
+  /** 동의 철회: 미래 예정일을 즉시 삭제하고 동의 기록을 지운다(서버 RPC). */
+  withdrawDueConsent(): Promise<void>;
   updateMemberName(userId: string, name: string): Promise<void>;
   setReaction(logId: string, reaction: Reaction | null): Promise<void>;
   setWeight(category: Category, slot: WeightSlot, weight: number, by: string): Promise<void>;

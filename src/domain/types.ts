@@ -22,6 +22,9 @@ export interface CareSpace {
   baby_birth_date?: string | null;
   /** 공간 시간대(IANA). 서버 기본 Asia/Seoul, 옛 서버·데모 데이터에는 없을 수 있다. */
   time_zone?: string | null;
+  /** 출산 예정일(미래 날짜) 명시적 동의 시각·버전. 서버 RPC 로만 바뀐다. 없으면 미동의. */
+  due_consent_at?: string | null;
+  due_consent_version?: string | null;
   created_at: string;
 }
 
