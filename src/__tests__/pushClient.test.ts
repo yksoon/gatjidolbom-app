@@ -11,8 +11,8 @@ describe('광고 설정', () => {
     expect(bannerUnitId('android', { ios: 'x', android: 'ca-app-pub-3/4' }, false)).toBe('ca-app-pub-3/4');
     expect(bannerUnitId('web', { ios: 'x', android: 'y' }, false)).toBe(TEST_BANNER_UNIT_ID);
   });
-  it('비맞춤형 전용', () => {
-    expect(AD_REQUEST_OPTIONS.requestNonPersonalizedAdsOnly).toBe(true);
+  it('맞춤형 허용: 비맞춤 강제 옵션 없음', () => {
+    expect(AD_REQUEST_OPTIONS).not.toHaveProperty('requestNonPersonalizedAdsOnly');
   });
 });
 
