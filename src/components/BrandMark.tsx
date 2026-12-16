@@ -1,6 +1,7 @@
 import React from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { t } from '@/i18n';
 
 export const BRAND = { coral: '#F28C7A', sage: '#4F7A5F', yellow: '#F5B93E', cream: '#FBF6EC' };
 
@@ -26,7 +27,7 @@ export function BrandMark({ size, anim }: { size: number; anim?: BrandMarkAnim }
   const pop = (v: Animated.Value | undefined, from: number, dy: number) =>
     v ? { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [dy, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [from, 1] }) }] } : null;
   return (
-    <View style={{ width: size, height: size }} accessibilityLabel="같이돌봄 로고" accessible>
+    <View style={{ width: size, height: size }} accessibilityLabel={t('common.logoA11y')} accessible>
       <Animated.View style={[StyleSheet.absoluteFill, fade(anim?.hearts), pop(anim?.hearts, 0.7, 6 * k)]} pointerEvents="none">
         <View style={{ position: 'absolute', left: hx, top: hy, width: hs / 2, height: hs, overflow: 'hidden' }}>
           <Ionicons name="heart" size={hs} color={BRAND.coral} style={{ width: hs, height: hs }} />

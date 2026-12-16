@@ -1,4 +1,5 @@
 // 푸시 알림 설정 순수 로직 (UI·저장소 비의존). 서버 기본값(0007 notification_prefs)과 같게 유지한다.
+import { t } from '@/i18n';
 export type LeadMinutes = 0 | 10;
 
 export interface NotificationPrefs {
@@ -14,8 +15,8 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
 };
 
 export const LEAD_OPTIONS: { value: LeadMinutes; label: string }[] = [
-  { value: 0, label: '정시' },
-  { value: 10, label: '10분 전' },
+  { value: 0, get label() { return t('push.leadOnTime'); } },
+  { value: 10, get label() { return t('push.lead10'); } },
 ];
 
 export type PushPermission = 'granted' | 'denied' | 'undetermined' | 'unsupported';
@@ -39,11 +40,11 @@ export function canReceive(permission: PushPermission, hasToken: boolean): boole
 export function permissionHint(permission: PushPermission): string | null {
   switch (permission) {
     case 'denied':
-      return '기기 설정에서 알림이 꺼져 있어요. 설정 앱 > 같이돌봄 > 알림에서 허용하면 다시 받을 수 있어요.';
+      return t('push.hintDenied');
     case 'undetermined':
-      return '알림을 켜면 일정 시간과 상대방의 체크인을 놓치지 않아요.';
+      return t('push.hintUndetermined');
     case 'unsupported':
-      return '알림은 iOS·Android 앱에서만 받을 수 있어요.';
+      return t('push.hintUnsupported');
     default:
       return null;
   }

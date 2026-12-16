@@ -1,10 +1,12 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card, IconButton } from './ui';
-import { dowOfKey, DOW_LABEL, parseDateKey } from '@/domain/kst';
+import { dowOfKey, parseDateKey } from '@/domain/kst';
+import { formatYearMonth, weekdayShortNames } from '@/i18n/format';
 import { itemsForDate } from '@/domain/schedule';
 import type { ScheduleItem } from '@/domain/types';
 import { radius, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -32,12 +34,12 @@ export function MonthGrid({ selected, todayKey, schedule, onSelect, togetherDays
   return (
     <Card>
       <View style={styles.nav}>
-        <IconButton name="chevron-back" label="지난달" onPress={() => onSelect(shiftMonthKey(selected, -1))} testID="month-prev" color={colors.primary} />
-        <Text style={styles.title} testID="month-title">{year}년 {month}월</Text>
-        <IconButton name="chevron-forward" label="다음달" onPress={() => onSelect(shiftMonthKey(selected, 1))} testID="month-next" color={colors.primary} />
+        <IconButton name="chevron-back" label={t('calendar.prevMonth')} onPress={() => onSelect(shiftMonthKey(selected, -1))} testID="month-prev" color={colors.primary} />
+        <Text style={styles.title} testID="month-title">{formatYearMonth(year, month)}</Text>
+        <IconButton name="chevron-forward" label={t('calendar.nextMonth')} onPress={() => onSelect(shiftMonthKey(selected, 1))} testID="month-next" color={colors.primary} />
       </View>
       <View style={styles.row}>
-        {DOW_LABEL.map((d) => <Text key={d} style={styles.dow}>{d}</Text>)}
+        {weekdayShortNames().map((d) => <Text key={d} style={styles.dow}>{d}</Text>)}
       </View>
       {rows.map((r, ri) => (
         <View key={ri} style={styles.row}>
@@ -47,7 +49,7 @@ export function MonthGrid({ selected, todayKey, schedule, onSelect, togetherDays
             const has = itemsForDate(schedule, k).length > 0;
             const together = togetherDays?.has(k) ?? false;
             return (
-              <Pressable key={k} testID={`month-day-${k}`} accessibilityRole="button" accessibilityLabel={`${Number(k.slice(8))}일${together ? ', 함께한 돌봄 있음' : ''}`} accessibilityState={{ selected: on }} onPress={() => onSelect(k)} style={[styles.cell, styles.day, on && styles.dayOn]}>
+              <Pressable key={k} testID={`month-day-${k}`} accessibilityRole="button" accessibilityLabel={`${t('calendar.dayNumber', { day: Number(k.slice(8)) })}${together ? t('calendar.hasTogether') : ''}`} accessibilityState={{ selected: on }} onPress={() => onSelect(k)} style={[styles.cell, styles.day, on && styles.dayOn]}>
                 <Text style={[styles.dayText, k === todayKey && styles.todayText, on && { color: colors.onPrimary }]}>{Number(k.slice(8))}</Text>
                 <View style={styles.dots}>
                   <View style={[styles.dot, has && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />

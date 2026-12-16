@@ -6,6 +6,7 @@ import { WithMemberList } from './WithMemberSheet';
 import { QUICK_LOG_OPTIONS } from '@/domain/checkin';
 import type { SpaceMember } from '@/domain/types';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 const ICONS: Record<string, IconName> = {
   diaper: 'sparkles-outline',
@@ -37,13 +38,13 @@ export function QuickLogSheet({ visible, onClose, onPick, members = [], currentU
     setIds(t && candidates.length === 1 ? [candidates[0].user_id] : []);
   };
   return (
-    <BottomSheet visible={visible} onClose={onClose} testID="quick-log-sheet" title="무엇을 했나요?">
-      <Soft>누르면 바로 지금 시각으로 기록돼요.</Soft>
+    <BottomSheet visible={visible} onClose={onClose} testID="quick-log-sheet" title={t('flow.quickTitle')}>
+      <Soft>{t('flow.quickDesc')}</Soft>
       {candidates.length > 0 ? (
         <View style={styles.segment} accessibilityRole="radiogroup">
-          {([false, true] as const).map((t) => (
-            <Pressable key={String(t)} testID={t ? 'quick-together' : 'quick-solo'} accessibilityRole="radio" accessibilityState={{ selected: together === t }} onPress={() => choose(t)} style={[styles.seg, together === t && styles.segOn]}>
-              <Text style={[styles.segText, together === t && { color: colors.onPrimary }]}>{t ? '함께' : '나 혼자'}</Text>
+          {([false, true] as const).map((tg) => (
+            <Pressable key={String(tg)} testID={tg ? 'quick-together' : 'quick-solo'} accessibilityRole="radio" accessibilityState={{ selected: together === tg }} onPress={() => choose(tg)} style={[styles.seg, together === tg && styles.segOn]}>
+              <Text style={[styles.segText, together === tg && { color: colors.onPrimary }]}>{tg ? t('today.together') : t('flow.solo')}</Text>
             </Pressable>
           ))}
         </View>

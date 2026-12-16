@@ -1,6 +1,7 @@
 // StoreKit 2 (expo-iap). 가격·표시명은 StoreKit 에서 받는다(하드코딩 금지). 서명 트랜잭션(JWS)은 서버(iap-verify)가 검증한다.
 import { ErrorCode, fetchProducts, finishTransaction, getAvailablePurchases, initConnection, purchaseErrorListener, purchaseUpdatedListener, requestPurchase, restorePurchases, type Purchase } from 'expo-iap';
 import { PREMIUM_PRODUCT_ID, type IapProduct, type PurchaseResult } from './iap';
+import { t } from '@/i18n';
 
 export { PREMIUM_PRODUCT_ID };
 export type { IapProduct, PurchaseResult } from './iap';
@@ -29,17 +30,17 @@ export async function buyPremium(): Promise<PurchaseResult> {
     subs.push(
       purchaseUpdatedListener((purchase) => {
         if (purchase.productId !== PREMIUM_PRODUCT_ID) return;
-        if (!purchase.purchaseToken) return done(() => reject(new Error('구매 정보를 받지 못했어요.')));
+        if (!purchase.purchaseToken) return done(() => reject(new Error(t('iap.noPurchaseInfo'))));
         const jws = purchase.purchaseToken;
         done(() => resolve({ status: 'purchased', jws, finish: toFinish(purchase) }));
       }),
       purchaseErrorListener((err) => {
         if (err.code === ErrorCode.UserCancelled) return done(() => resolve({ status: 'cancelled' }));
         if (err.code === ErrorCode.Pending) return done(() => resolve({ status: 'pending' }));
-        done(() => reject(new Error(err.message || '결제하지 못했어요.')));
+        done(() => reject(new Error(err.message || t('iap.payFailed'))));
       }),
     );
-    requestPurchase({ request: { apple: { sku: PREMIUM_PRODUCT_ID } }, type: 'in-app' }).catch((e: unknown) => done(() => reject(e instanceof Error ? e : new Error('결제하지 못했어요.'))));
+    requestPurchase({ request: { apple: { sku: PREMIUM_PRODUCT_ID } }, type: 'in-app' }).catch((e: unknown) => done(() => reject(e instanceof Error ? e : new Error(t('iap.payFailed')))));
   });
 }
 

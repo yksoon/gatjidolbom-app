@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
 
     const [prefs, tokens] = await Promise.all([
       admin.from('notification_prefs').select('user_id,schedule_enabled,schedule_lead_minutes,checkin_enabled').in('user_id', others),
-      admin.from('push_tokens').select('user_id,token').in('user_id', others),
+      admin.from('push_tokens').select('user_id,token,locale').in('user_id', others),
     ]);
     if (prefs.error || tokens.error) throw new Error('prefs/tokens');
 

@@ -1,4 +1,4 @@
-// pg_cron 이 1분마다 호출. 지금(Asia/Seoul) 시각에 해당하는 일정을 같은 공간 멤버 전원에게(사용자별 정시/10분 전 설정 반영) 푸시한다.
+// pg_cron 이 1분마다 호출. 지금 시각이 공간 시간대(care_spaces.time_zone, 기본 Asia/Seoul)로 일정 시각에 해당하면 같은 공간 멤버 전원에게(사용자별 정시/10분 전 설정 반영) 푸시한다.
 // verify_jwt=false (supabase/config.toml) -> x-notify-secret 헤더로 인증.
 import { adminClient, isAuthorized, json, sendPush } from '../_shared/expoPush.ts';
 import {
@@ -18,13 +18,14 @@ Deno.serve(async (req) => {
   try {
     const now = new Date();
     const admin = adminClient();
-    const [items, members, prefs, tokens] = await Promise.all([
+    const [items, members, prefs, tokens, spaces] = await Promise.all([
       admin.from('schedule_items').select('id,space_id,title,schedule_type,scheduled_time,scheduled_date,recurrence_days,is_active').eq('is_active', true),
       admin.from('space_members').select('space_id,user_id,display_name'),
       admin.from('notification_prefs').select('user_id,schedule_enabled,schedule_lead_minutes,checkin_enabled'),
-      admin.from('push_tokens').select('user_id,token'),
+      admin.from('push_tokens').select('user_id,token,locale'),
+      admin.from('care_spaces').select('id,time_zone'),
     ]);
-    for (const r of [items, members, prefs, tokens]) if (r.error) throw new Error(`query ${r.error.code}`);
+    for (const r of [items, members, prefs, tokens, spaces]) if (r.error) throw new Error(`query ${r.error.code}`);
 
     const plan = planScheduleNotifications({
       now,
@@ -32,6 +33,7 @@ Deno.serve(async (req) => {
       members: (members.data ?? []) as NotifyMember[],
       prefs: (prefs.data ?? []) as NotifyPrefs[],
       tokens: (tokens.data ?? []) as PushToken[],
+      timeZones: Object.fromEntries(((spaces.data ?? []) as { id: string; time_zone: string | null }[]).map((r) => [r.id, r.time_zone])),
     });
     if (plan.logs.length === 0) return json(200, { matched: 0, sent: 0 });
 

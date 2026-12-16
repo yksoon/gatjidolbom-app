@@ -1,4 +1,4 @@
-// 마이그레이션 0001~0011 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
+// 마이그레이션 0001~0012 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
 // 사용: npm run verify:sql
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -31,6 +31,7 @@ await db.exec(sql('0008_lock_plan_columns.sql'));
 await db.exec(sql('0009_iap_transactions.sql'));
 await db.exec(sql('0010_care_space_baby.sql'));
 await db.exec(sql('0011_checkin_with_members.sql'));
+await db.exec(sql('0012_timezone_locale.sql')); // 0012 는 멱등
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -152,6 +153,31 @@ await as(C, `select * from public.join_care_space_by_code($1, '삼촌')`, [code]
   await as(B, `select * from public.join_care_space_by_code($1, '아빠')`, [code]);
   await as(B, `insert into public.checkin_logs (space_id, actor_user_id, category, time_slot) values ('${created.id}', '${B}', 'nap', 'night')`);
   console.log('0011 checkin_with_members checks OK');
+}
+// 0012: 공간 시간대 + 푸시 토큰 언어
+{
+  const zone = async (id) => (await db.query(`select time_zone z from public.care_spaces where id = '${id}'`)).rows[0].z;
+  assert.equal(await zone(created.id), 'Asia/Seoul'); // 2인자 호출(옛 클라이언트) -> 기본값
+  await fails(A, `select public.set_space_time_zone('Mars/Olympus')`, /시간대/);
+  await fails(A, `select public.set_space_time_zone('')`, /시간대/);
+  await fails(B, `select public.set_space_time_zone('Europe/Madrid')`, /만든 사람만/); // 소유자(먼저 합류)만
+  await as(A, `select public.set_space_time_zone('Europe/Madrid')`);
+  assert.equal(await zone(created.id), 'Europe/Madrid');
+  await fails(A, `update public.care_spaces set time_zone = 'Asia/Tokyo' where id = '${created.id}'`, /permission denied/); // 직접 UPDATE 불가
+  // 새 공간: 시간대 인자(3인자) 저장, 잘못된 값 거부
+  await fails(D, `select * from public.create_care_space_with_owner('x','y','Nope/Zone')`, /시간대/);
+  const dz = (await as(D, `select * from public.create_care_space_with_owner('x','y','America/New_York')`)).rows[0];
+  assert.equal(dz.time_zone, 'America/New_York');
+  await as(D, `select public.delete_my_account()`);
+  // register_push_token: 옛 2인자 호출 호환, 3인자 locale 저장·검증
+  const T9 = 'ExponentPushToken[locale-test]';
+  await as(A, `select public.register_push_token('${T9}', 'ios')`);
+  assert.equal((await db.query(`select locale l from public.push_tokens where token = '${T9}'`)).rows[0].l, null);
+  await as(A, `select public.register_push_token('${T9}', 'ios', 'ja')`);
+  assert.equal((await db.query(`select locale l from public.push_tokens where token = '${T9}'`)).rows[0].l, 'ja');
+  await fails(A, `select public.register_push_token('${T9}', 'ios', 'fr')`, /언어/);
+  await as(A, `delete from public.push_tokens where token = '${T9}'`);
+  console.log('0012 timezone_locale checks OK');
 }
 // 탈퇴: 공간이 남으면 본인 기록 삭제, 마지막 1명이면 공간 삭제
 await as(B, `select public.delete_my_account()`);

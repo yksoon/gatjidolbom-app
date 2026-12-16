@@ -4,10 +4,12 @@ import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { AD_REQUEST_OPTIONS, bannerUnitId } from '@/config/ads';
 import { useTabFocus } from '@/hooks/useTabFocus';
 import { ensureAdsReady } from '@/lib/adsInit';
+import { useAdConsent } from '@/store/useAdConsent';
 import { useAdStatus } from '@/store/useAdStatus';
 import { usePlan } from '@/store/selectors';
 import { useThemedStyles, type Theme } from '@/theme';
 import { AD_STALE_AFTER_BG_MS, MAX_AD_RETRIES, nextAdRetryDelayMs } from '@/utils/adRetry';
+import { t } from '@/i18n';
 
 const UNIT_ID = bannerUnitId();
 
@@ -38,6 +40,7 @@ const StableBanner = memo(function StableBanner({ onLoaded, onFailed }: StableBa
 function BannerAdSlotImpl() {
   const plan = usePlan();
   const showAds = plan.showAds;
+  const canRequestAds = useAdConsent((s) => s.canRequestAds);
   const styles = useThemedStyles(makeStyles);
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -72,13 +75,13 @@ function BannerAdSlotImpl() {
     return () => sub.remove();
   }, []);
 
-  // SDK 초기화 완료(또는 실패/타임아웃) 뒤에만 첫 요청.
+  // UMP 동의로 canRequestAds 가 true 이고 SDK 초기화 완료(또는 실패/타임아웃)된 뒤에만 첫 요청. false 면 높이 0.
   useEffect(() => {
-    if (!showAds) return;
+    if (!showAds || !canRequestAds) return;
     let cancelled = false;
     void ensureAdsReady().then(() => { if (!cancelled) setReady(true); });
     return () => { cancelled = true; };
-  }, [showAds]);
+  }, [showAds, canRequestAds]);
 
   useEffect(() => {
     if (showAds && ready) useAdStatus.getState().recordRequest();
@@ -136,10 +139,10 @@ function BannerAdSlotImpl() {
   return (
     <View
       testID="banner-ad-slot"
-      accessibilityLabel="광고 영역"
-      style={[styles.slot, (!ready || !loaded || keyboard) && styles.hidden]}
+      accessibilityLabel={t('common.adArea')}
+      style={[styles.slot, (!ready || !canRequestAds || !loaded || keyboard) && styles.hidden]}
     >
-      {ready ? <StableBanner key={reqKey} onLoaded={onLoaded} onFailed={onFailed} /> : null}
+      {ready && canRequestAds ? <StableBanner key={reqKey} onLoaded={onLoaded} onFailed={onFailed} /> : null}
     </View>
   );
 }

@@ -3,9 +3,10 @@ import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 import { Button, Soft } from '@/components/ui';
 import { copyText } from '@/lib/clipboard';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 복사 버튼. 클립보드를 쓸 수 없으면(HTTP 사설 IP 웹 등) 선택 가능한 텍스트 모달로 폴백한다. */
-export function CopyButton({ text, label = '코드 복사', testID }: { text: string; label?: string; testID?: string }) {
+export function CopyButton({ text, label = t('common.copyCode'), testID }: { text: string; label?: string; testID?: string }) {
   const { keyboardAppearance } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const [copied, setCopied] = useState(false);
@@ -21,15 +22,15 @@ export function CopyButton({ text, label = '코드 복사', testID }: { text: st
   };
   return (
     <>
-      <Button label={copied ? '복사했어요' : label} icon={copied ? 'checkmark' : 'copy-outline'} tone="ghost" onPress={onPress} testID={testID} />
+      <Button label={copied ? t('common.copied') : label} icon={copied ? 'checkmark' : 'copy-outline'} tone="ghost" onPress={onPress} testID={testID} />
       <Modal visible={manual} transparent animationType="fade" onRequestClose={() => setManual(false)}>
         <View style={styles.backdrop}>
           <View style={styles.box} testID="manual-copy-modal">
-            <Text style={styles.title}>직접 복사해 주세요</Text>
-            <Soft>이 환경에서는 자동 복사가 막혀 있어요. 아래 글자를 길게 눌러(또는 드래그해서) 복사해 주세요.</Soft>
+            <Text style={styles.title}>{t('common.copyManualTitle')}</Text>
+            <Soft>{t('common.copyManualBody')}</Soft>
             <TextInput testID="manual-copy-text" value={text} editable={false} selectTextOnFocus multiline keyboardAppearance={keyboardAppearance} style={styles.input} />
             <Pressable accessibilityRole="button" onPress={() => setManual(false)} style={styles.close} testID="manual-copy-close">
-              <Text style={styles.closeText}>닫기</Text>
+              <Text style={styles.closeText}>{t('common.close')}</Text>
             </Pressable>
           </View>
         </View>

@@ -2,6 +2,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { mapAuthError } from './errors';
+import { t } from '@/i18n';
 
 /** 사용자가 Apple 시트를 닫은 경우. */
 export function isAppleCancel(e: unknown): boolean {
@@ -24,14 +25,14 @@ export function composeFullName(n?: { familyName?: string | null; givenName?: st
 
 /** iOS 네이티브 Apple 로그인. 성공 true, 취소 false(조용히 종료), 사용 불가/실패는 throw. */
 export async function signInWithAppleNative(client: SupabaseClient): Promise<boolean> {
-  if (!(await AppleAuthentication.isAvailableAsync())) throw new Error('이 기기에서는 Apple 로그인을 사용할 수 없어요.');
+  if (!(await AppleAuthentication.isAvailableAsync())) throw new Error(t('auth.appleUnavailable'));
   const rawNonce = makeRawNonce();
   try {
     const cred = await AppleAuthentication.signInAsync({
       requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
       nonce: await hashNonce(rawNonce),
     });
-    if (!cred.identityToken) throw new Error('Apple 로그인 정보를 받지 못했어요. 다시 시도해 주세요.');
+    if (!cred.identityToken) throw new Error(t('auth.appleNoInfo'));
     const { error } = await client.auth.signInWithIdToken({ provider: 'apple', token: cred.identityToken, nonce: rawNonce });
     if (error) throw new Error(mapAuthError(error));
     const name = composeFullName(cred.fullName); // 최초 로그인에만 내려온다

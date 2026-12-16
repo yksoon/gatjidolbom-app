@@ -1,3 +1,5 @@
+import { lazyLabels } from '@/i18n';
+
 export type Category = 'feeding' | 'nap' | 'medicine' | 'outing' | 'hygiene' | 'other';
 export type TimeSlot = 'weekday_day' | 'weekday_evening' | 'night' | 'weekend';
 export type WeightSlot = TimeSlot | 'all';
@@ -18,6 +20,8 @@ export interface CareSpace {
   /** 아기 이름(선택, 20자) · 생년월일/출산 예정일 'YYYY-MM-DD'. 공간 구성원끼리만 공유. */
   baby_name?: string | null;
   baby_birth_date?: string | null;
+  /** 공간 시간대(IANA). 서버 기본 Asia/Seoul, 옛 서버·데모 데이터에는 없을 수 있다. */
+  time_zone?: string | null;
   created_at: string;
 }
 
@@ -76,14 +80,7 @@ export interface CheckinLog {
 export const CATEGORIES: Category[] = ['feeding', 'nap', 'medicine', 'outing', 'hygiene', 'other'];
 export const TIME_SLOTS: TimeSlot[] = ['weekday_day', 'weekday_evening', 'night', 'weekend'];
 
-export const CATEGORY_LABEL: Record<Category, string> = {
-  feeding: '수유·식사',
-  nap: '낮잠·재우기',
-  medicine: '약·병원',
-  outing: '외출(등·하원)',
-  hygiene: '위생·목욕',
-  other: '기타',
-};
+export const CATEGORY_LABEL: Record<Category, string> = lazyLabels('categories', CATEGORIES);
 export const CATEGORY_EMOJI: Record<Category, string> = {
   feeding: '🍼',
   nap: '🌙',
@@ -93,20 +90,10 @@ export const CATEGORY_EMOJI: Record<Category, string> = {
   other: '🧸',
 };
 // 야간(23:00~07:00)은 요일과 무관하다.
-export const SLOT_LABEL: Record<WeightSlot, string> = {
-  weekday_day: '평일 주간',
-  weekday_evening: '평일 저녁',
-  night: '야간·새벽',
-  weekend: '주말',
-  all: '모든 시간대',
-};
+export const SLOT_LABEL: Record<WeightSlot, string> = lazyLabels('slots', [...TIME_SLOTS, 'all'] as const);
 // DB enum('thanks','heart','night_hug')은 그대로 두고 라벨만 바꿨다: heart=💛 고마워 / thanks=👏 최고 / night_hug=🌙 야간 수고했어
 export const REACTIONS: Reaction[] = ['heart', 'thanks', 'night_hug'];
-export const REACTION_LABEL: Record<Reaction, string> = {
-  heart: '고마워',
-  thanks: '최고',
-  night_hug: '야간 수고했어',
-};
+export const REACTION_LABEL: Record<Reaction, string> = lazyLabels('reactions', REACTIONS);
 export const REACTION_EMOJI: Record<Reaction, string> = {
   heart: '💛',
   thanks: '👏',

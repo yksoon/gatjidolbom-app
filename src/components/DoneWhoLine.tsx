@@ -5,6 +5,7 @@ import { doneWho } from '@/domain/checkin';
 import { timeLabel } from '@/domain/kst';
 import type { CheckinLog, SpaceMember } from '@/domain/types';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** '엄마·아빠 함께 · 07:39 완료' 한 줄. 점은 행위자 tone, 함께면 두 번째 tone 이 겹친다. 오늘 탭 DoneCard·캘린더 공통. */
 export function DoneWhoLine({ log, members, suffix, testID, numberOfLines }: { log: CheckinLog; members: SpaceMember[]; suffix?: string; testID?: string; numberOfLines?: number }) {
@@ -18,7 +19,7 @@ export function DoneWhoLine({ log, members, suffix, testID, numberOfLines }: { l
     <View style={styles.whoRow} testID={testID}>
       <View style={[styles.dot, { backgroundColor: tone.solid }]} />
       {together ? <View style={[styles.dot, { backgroundColor: tone2.solid, marginLeft: -2 }]} /> : null}
-      <Text style={styles.sub} numberOfLines={numberOfLines}>{who} · {time} 완료{suffix ?? ''}</Text>
+      <Text style={styles.sub} numberOfLines={numberOfLines}>{t('today.whoTimeDone', { who, time })}{suffix ?? ''}</Text>
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { resolveTimeSlot } from './timeSlot';
 import { resolveWeight } from './weights';
 import type { Category, CheckinLog, SpaceMember, TaskWeight, TimeSlot } from './types';
@@ -18,13 +19,20 @@ export interface QuickLogOption {
   label: string;
   category: Category;
 }
+const quickOpt = (key: string, category: Category): QuickLogOption => ({
+  key,
+  category,
+  get label() {
+    return t(`quickLog.${key}`);
+  },
+});
 export const QUICK_LOG_OPTIONS: QuickLogOption[] = [
-  { key: 'diaper', label: '기저귀', category: 'hygiene' },
-  { key: 'medicine', label: '투약', category: 'medicine' },
-  { key: 'outing', label: '외출', category: 'outing' },
-  { key: 'feeding', label: '수유·식사', category: 'feeding' },
-  { key: 'nap', label: '재우기', category: 'nap' },
-  { key: 'other', label: '기타', category: 'other' },
+  quickOpt('diaper', 'hygiene'),
+  quickOpt('medicine', 'medicine'),
+  quickOpt('outing', 'outing'),
+  quickOpt('feeding', 'feeding'),
+  quickOpt('nap', 'nap'),
+  quickOpt('other', 'other'),
 ];
 
 /** 빠른 기록 한 건의 저장 필드를 만든다 (schedule_item_id 는 항상 null). */
@@ -48,7 +56,7 @@ export function doneWho(
 ): { actorName: string; withMembers: SpaceMember[]; together: boolean; who: string } {
   const withMembers = (log.with_user_ids ?? []).map((id) => members.find((m) => m.user_id === id)).filter((m): m is SpaceMember => !!m);
   const together = withMembers.length > 0;
-  const actorName = members.find((m) => m.user_id === log.actor_user_id)?.display_name ?? '가족';
-  const who = together ? [actorName, ...withMembers.map((m) => m.display_name)].join('·') + ' 함께' : actorName;
+  const actorName = members.find((m) => m.user_id === log.actor_user_id)?.display_name ?? t('common.family');
+  const who = together ? [actorName, ...withMembers.map((m) => m.display_name)].join('·') + t('common.togetherSuffix') : actorName;
   return { actorName, withMembers, together, who };
 }

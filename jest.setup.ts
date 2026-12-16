@@ -14,6 +14,13 @@ jest.mock('react-native-google-mobile-ads', () => {
       createElement(View, { testID: 'mock-banner-ad', unitId: props.unitId, requestOptions: props.requestOptions }),
     BannerAdSize: { BANNER: 'BANNER' },
     MaxAdContentRating: { G: 'G' },
+    AdsConsent: {
+      gatherConsent: () => Promise.resolve({ status: 'NOT_REQUIRED', canRequestAds: true, privacyOptionsRequirementStatus: 'NOT_REQUIRED' }),
+      getConsentInfo: () => Promise.resolve({ status: 'UNKNOWN', canRequestAds: false, privacyOptionsRequirementStatus: 'UNKNOWN' }),
+      showPrivacyOptionsForm: () => Promise.resolve({ status: 'OBTAINED', canRequestAds: true, privacyOptionsRequirementStatus: 'REQUIRED' }),
+    },
+    AdsConsentDebugGeography: { EEA: 'EEA' },
+    AdsConsentPrivacyOptionsRequirementStatus: { REQUIRED: 'REQUIRED' },
   };
 });
 
@@ -45,3 +52,7 @@ jest.mock('expo-notifications', () => ({
   getExpoPushTokenAsync: jest.fn(() => Promise.resolve({ data: 'ExponentPushToken[test]' })),
   AndroidImportance: { DEFAULT: 3 },
 }));
+
+// 문구 기대값은 한국어 기준이다. 번역 테스트는 i18n 을 직접 바꿔 가며 확인한다.
+import { i18n } from '@/i18n';
+void i18n.changeLanguage('ko');

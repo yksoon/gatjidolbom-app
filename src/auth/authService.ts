@@ -10,6 +10,8 @@ import { getFlowType, readSupabaseEnv } from '@/lib/supabase';
 import { reportApiError, toApiError } from '@/lib/sessionCheck';
 import { normalizeInviteCode } from '@/lib/inviteCode';
 import type { CareSpace } from '@/domain/types';
+import { isValidTimeZone } from '@/domain/kst';
+import { t } from '@/i18n';
 
 const NAVER_STATE_KEY = 'gatjidolbom.naver.state.v1';
 
@@ -28,7 +30,7 @@ export async function consumeAuthUrl(client: SupabaseClient, url: string | null 
   if (p.access_token && p.refresh_token) {
     // 네이버 플로우는 state(nonce)를 echo 한다. 저장한 값과 다르면 거부(CSRF 방지).
     const saved = await AsyncStorage.getItem(NAVER_STATE_KEY);
-    if (p.state && saved && p.state !== saved) throw new Error('로그인 요청이 올바르지 않아요. 다시 시도해 주세요.');
+    if (p.state && saved && p.state !== saved) throw new Error(t('auth.badRequest'));
     if (p.state) await AsyncStorage.removeItem(NAVER_STATE_KEY);
     const { error } = await client.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token });
     fail(error);
@@ -56,7 +58,7 @@ export async function signInWithProvider(client: SupabaseClient, provider: Provi
   if (provider === 'naver') {
     const clientId = readAuthEnv().EXPO_PUBLIC_NAVER_CLIENT_ID;
     const supabaseUrl = readSupabaseEnv().EXPO_PUBLIC_SUPABASE_URL;
-    if (!clientId || !supabaseUrl) throw new Error('아직 네이버 로그인 키가 연결되지 않았어요.');
+    if (!clientId || !supabaseUrl) throw new Error(t('auth.keyMissing', { name: t('auth.provider_naver') }));
     const nonce = makeNonce();
     await AsyncStorage.setItem(NAVER_STATE_KEY, nonce);
     const url = buildNaverAuthorizeUrl({ clientId, supabaseUrl, redirectTo, nonce });
@@ -92,8 +94,10 @@ export async function fetchMySpaceId(client: SupabaseClient, userId: string): Pr
   return data?.length ? (data[0].space_id as string) : null;
 }
 
-export async function createSpace(client: SupabaseClient, name: string, displayName: string): Promise<CareSpace> {
-  const { data, error } = await client.rpc('create_care_space_with_owner', { p_name: name.trim(), p_display_name: displayName.trim() });
+export async function createSpace(client: SupabaseClient, name: string, displayName: string, timeZone?: string): Promise<CareSpace> {
+  // 새 공간의 시간대는 만든 사람 기기의 시간대(잘못되면 서버가 거부하므로 검증된 값만 보낸다).
+  const tz = isValidTimeZone(timeZone) ? timeZone : undefined;
+  const { data, error } = await client.rpc('create_care_space_with_owner', { p_name: name.trim(), p_display_name: displayName.trim(), ...(tz ? { p_time_zone: tz } : {}) });
   fail(error);
   return data as CareSpace;
 }

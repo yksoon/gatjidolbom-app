@@ -4,6 +4,7 @@ import { Screen } from '@/components/ui';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { LocalMockRepository, type KeyValueStore } from '@/data/localMock';
 import { useApp } from '@/store/useApp';
+import { useAdConsent } from '@/store/useAdConsent';
 import { createRepository, setRepositoryForTest } from '@/data';
 import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { dateKey } from '@/domain/kst';
@@ -31,6 +32,7 @@ async function boot() {
 }
 
 beforeEach(async () => {
+  useAdConsent.setState({ canRequestAds: true });
   store = memStore();
   useApp.setState({ ready: false, space: undefined });
   await boot();

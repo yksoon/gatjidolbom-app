@@ -18,10 +18,12 @@ import { logAppDiagnostics } from '@/lib/diagnostics';
 import { configureNotifications } from '@/native/push';
 import '@/native/notificationResponse'; // 알림 응답 리스너(모듈 최상위 1회 등록)
 import { useApp } from '@/store/useApp';
+import { useAdConsent } from '@/store/useAdConsent';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
 import { useToday } from '@/store/useToday';
 import { useTheme, useThemeStore } from '@/theme';
+import { currentLocale, syncLanguageWithDevice } from '@/i18n';
 
 /** 세션/데모/공간 유무에 따른 리다이렉트. */
 function useRouteGuard() {
@@ -114,6 +116,25 @@ function usePushSync() {
   }, [status, hasSpace, ready, repoKind, userId]);
 }
 
+/** 포그라운드 복귀 때 기기 언어를 다시 읽어, 바뀌었으면 화면 전체를 새 언어로 다시 그린다. */
+function useDeviceLanguage(): string {
+  const [lang, setLang] = React.useState<string>(currentLocale());
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active' && syncLanguageWithDevice()) setLang(currentLocale());
+    });
+    return () => sub.remove();
+  }, []);
+  return lang;
+}
+
+/** 부팅 뒤 비차단으로 UMP 동의 수집(라우트 가드·BootSplash 는 기다리지 않는다). 웹은 스텁이라 아무 일도 없다. */
+function useAdConsentGather() {
+  useEffect(() => {
+    void useAdConsent.getState().gather();
+  }, []);
+}
+
 /** 앱이 다시 켜지거나 네트워크가 돌아오면, 오프라인이라 미뤄 둔 세션 검증을 다시 한다. */
 function useSessionRevalidate() {
   useEffect(() => {
@@ -153,8 +174,10 @@ export default function RootLayout() {
     logAppDiagnostics();
   }, []);
   useSessionRevalidate();
+  useAdConsentGather();
+  const lang = useDeviceLanguage();
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider key={lang}>
       <SimInsetsGate>
       {/* Edge-to-Edge: 배경색은 강제하지 않고 글자색(style)만 테마에 맞춘다 */}
       <StatusBar style={statusBarStyle} />

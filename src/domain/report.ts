@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { computeContribution } from './contribution';
 import { dateKey } from './kst';
 import { CATEGORY_LABEL, SLOT_LABEL } from './types';
@@ -26,7 +27,14 @@ export function monthlySummaries(logs: CheckinLog[], members: SpaceMember[], wei
     return {
       month,
       count: ls.length,
-      text: `함께 나눈 돌봄 ${ls.length}건 (${split}). ${SLOT_LABEL[topSlot.key]}에 돌봄이 가장 모였고, ${CATEGORY_LABEL[topCat.key]}이(가) 큰 비중이었어요. 서로 건넨 마음 ${hugs}번.${c.togetherCount > 0 ? ` 함께한 돌봄 ${c.togetherCount}건.` : ''}`,
+      text: t('report.summary', {
+        count: ls.length,
+        split,
+        slot: SLOT_LABEL[topSlot.key],
+        cat: CATEGORY_LABEL[topCat.key],
+        hugs,
+        together: c.togetherCount > 0 ? t('report.together', { count: c.togetherCount }) : '',
+      }),
     };
   });
 }
@@ -42,7 +50,7 @@ export function weeklyTrend(logs: CheckinLog[], members: SpaceMember[], weights:
       return t > start && t <= end;
     });
     const c = computeContribution(ls, members, weights, 'current');
-    out.push({ label: w === 0 ? '이번 주' : `${w}주 전`, split: c.members.map((m) => ({ userId: m.userId, percent: m.percent })), count: ls.length });
+    out.push({ label: w === 0 ? t('report.thisWeek') : t('report.weeksAgo', { n: w }), split: c.members.map((m) => ({ userId: m.userId, percent: m.percent })), count: ls.length });
   }
   return out;
 }

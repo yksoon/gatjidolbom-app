@@ -13,6 +13,7 @@ import { clearAppBadge } from '@/native/badge';
 import { clearWidgetState } from '@/native/widgetBridge';
 import { usePush } from './usePush';
 import { useApp } from './useApp';
+import { t } from '@/i18n';
 
 /** 웰컴(첫 소개)을 한 번 봤다는 플래그 */
 export const WELCOME_KEY = 'gatjidolbom.welcome.v1';
@@ -203,7 +204,7 @@ export const useAuth = create<AuthState>((set, get) => {
     },
     deleteAccount: async () => {
       const client = getSupabase();
-      if (!client) throw new Error('아직 서버가 연결되지 않았어요.');
+      if (!client) throw new Error(t('auth.serverOffShort'));
       // Apple 로그인 사용자는 먼저 Apple 연결을 해제한다(실패·취소면 여기서 중단, 계정은 그대로).
       if (needsAppleRevoke(get().provider, Platform.OS)) await revokeAppleBeforeDelete(client);
       app().stopRealtime();

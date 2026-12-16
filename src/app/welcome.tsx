@@ -7,6 +7,7 @@ import { BalanceIllustration, CheckinIllustration, ReactionIllustration } from '
 import { WELCOME_SLIDES } from '@/lib/welcomeSlides';
 import { useAuth } from '@/store/useAuth';
 import { touch, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 const ART = { checkin: CheckinIllustration, reaction: ReactionIllustration, balance: BalanceIllustration } as const;
 
@@ -43,8 +44,8 @@ export default function WelcomeScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16), paddingLeft: insets.left, paddingRight: insets.right }]} testID="welcome-screen">
       <View style={styles.top}>
-        <Pressable testID="welcome-skip" accessibilityRole="button" accessibilityLabel="건너뛰기" onPress={() => void finish()} style={styles.skip} hitSlop={8}>
-          <Text style={styles.skipText}>건너뛰기</Text>
+        <Pressable testID="welcome-skip" accessibilityRole="button" accessibilityLabel={t('welcome.skip')} onPress={() => void finish()} style={styles.skip} hitSlop={8}>
+          <Text style={styles.skipText}>{t('welcome.skip')}</Text>
         </Pressable>
       </View>
       <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} testID="welcome-pager">
@@ -65,7 +66,7 @@ export default function WelcomeScreen() {
         ))}
       </View>
       <View style={styles.footer}>
-        <Button label={last ? '시작하기' : '다음'} onPress={next} testID={last ? 'welcome-start' : 'welcome-next'} />
+        <Button label={last ? t('onboarding.start') : t('welcome.next')} onPress={next} testID={last ? 'welcome-start' : 'welcome-next'} />
       </View>
     </View>
   );

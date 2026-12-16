@@ -5,6 +5,7 @@ import { BottomSheet, Soft } from './ui';
 import { memberIndex, memberTone } from './Bars';
 import type { SpaceMember } from '@/domain/types';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 함께한 사람 체크박스 목록 (시트·퀵로그에서 공용). 광고 없음. */
 export function WithMemberList({ members, candidates, selected, onChange }: {
@@ -45,11 +46,11 @@ export function WithMemberSheet({ visible, members, currentUserId, selected, onC
   const styles = useThemedStyles(makeStyles);
   const candidates = members.filter((m) => m.user_id !== currentUserId);
   return (
-    <BottomSheet visible={visible} onClose={onClose} testID="with-member-sheet" title="함께한 사람">
-      <Soft>같이 돌본 사람을 골라 주세요. 모두의 돌봄으로 담겨요.</Soft>
+    <BottomSheet visible={visible} onClose={onClose} testID="with-member-sheet" title={t('flow.withTitle')}>
+      <Soft>{t('flow.withDesc')}</Soft>
       <WithMemberList members={members} candidates={candidates} selected={selected} onChange={onChange} />
       <Pressable testID="with-done" accessibilityRole="button" onPress={onClose} style={styles.done}>
-        <Text style={styles.doneText}>확인</Text>
+        <Text style={styles.doneText}>{t('common.ok')}</Text>
       </Pressable>
     </BottomSheet>
   );

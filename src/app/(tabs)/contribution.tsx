@@ -6,7 +6,7 @@ import { BucketCard } from '@/components/BucketCard';
 import { PAID_UPSELL_VISIBLE } from '@/config/features';
 import { PaywallModal } from '@/components/PaywallModal';
 import { Badge, Card, Chip, H1, H2, Screen, Soft } from '@/components/ui';
-import { BANNER_COPY } from '@/constants';
+import { bannerCopy } from '@/constants';
 import { computeContribution } from '@/domain/contribution';
 import { coreWeightValue } from '@/domain/coreWeights';
 import { buildInsight } from '@/domain/insight';
@@ -18,9 +18,10 @@ import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { useToday } from '@/store/useToday';
 import { archivedLogs, FREE_HISTORY_DAYS, visibleLogs } from '@/utils/plan';
 import { radius, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 type Period = 'recent' | 'archive';
-type Locked = null | '30일 이전 장기 기록' | '심층 추세' | '월간 리포트 내보내기';
+type Locked = null | 'archive' | 'trend' | 'report';
 
 export default function ContributionScreen() {
   const styles = useThemedStyles(makeStyles);
@@ -42,8 +43,8 @@ export default function ContributionScreen() {
     // 이번 주(최근 7일) 기록이 충분하면 이번 주 기준, 아니면 선택한 기간 전체 기준
     const week = target.filter((l) => now.getTime() - new Date(l.checked_at).getTime() <= 7 * 86400000);
     return week.length >= 5 && period === 'recent'
-      ? buildInsight(computeContribution(week, members, weights, 'current'), '이번 주')
-      : buildInsight(c, period === 'recent' ? '최근 한 달' : '이 기간');
+      ? buildInsight(computeContribution(week, members, weights, 'current'), t('insight.thisWeek'))
+      : buildInsight(c, period === 'recent' ? t('insight.recentMonth') : t('insight.thisPeriod'));
   }, [target, members, weights, c, now, period]);
 
   const reactionCounts = useMemo(() => {
@@ -60,7 +61,7 @@ export default function ContributionScreen() {
   // 분할(가로)에서는 왼쪽 칸이 비지 않도록 카테고리별 분담을 왼쪽으로 옮긴다. 단일 열 순서는 그대로.
   const categorySection = (
     <>
-      <H2>카테고리별 분담</H2>
+      <H2>{t('contribution.byCategory')}</H2>
       <View style={styles.grid}>
         {c.byCategory.map((b) => (
           <BucketCard key={b.key} testID={`cat-${b.key}`} title={`${CATEGORY_EMOJI[b.key]} ${CATEGORY_LABEL[b.key]}`} bucket={b} members={members} />
@@ -69,27 +70,27 @@ export default function ContributionScreen() {
     </>
   );
 
-  if (!ready) return <Screen onRefresh={pullRefresh} refreshing={refreshing}><Soft>돌봄 흐름을 살펴보는 중이에요…</Soft></Screen>;
+  if (!ready) return <Screen onRefresh={pullRefresh} refreshing={refreshing}><Soft>{t('contribution.loading')}</Soft></Screen>;
 
   return (
     <Screen banner onRefresh={pullRefresh} refreshing={refreshing} aside={<>
-      <H1>우리의 돌봄 흐름</H1>
+      <H1>{t('contribution.title')}</H1>
       <View style={styles.hero} testID="contribution-banner">
-        <Text style={styles.heroCopy}>{BANNER_COPY}</Text>
+        <Text style={styles.heroCopy}>{bannerCopy()}</Text>
         <BalanceGauge parts={c.members.map((m) => ({ id: m.userId, name: m.name, percent: m.percent }))} empty={c.count === 0} />
         <Pressable testID="weights-link" accessibilityRole="link" onPress={() => router.push({ pathname: '/settings', params: { section: 'weights' } })} style={styles.linkRow}>
-          <Soft>합의한 가중치 기준 · 함께 나눈 돌봄 {c.count}건 ›</Soft>
+          <Soft>{t('contribution.heroLine', { count: c.count })}</Soft>
         </Pressable>
         <View testID="insight-badge"><Badge tone="sage" icon="sparkles" label={insight} /></View>
       </View>
 
       <View style={styles.row}>
-        <Chip label={`최근 ${FREE_HISTORY_DAYS}일`} selected={period === 'recent'} onPress={() => setPeriod('recent')} testID="period-recent" />
-        {showPaidUi ? <Chip icon={plan.archiveEnabled ? undefined : 'lock-closed'} label="30일 이전 장기 기록" selected={period === 'archive' && plan.archiveEnabled} onPress={() => gate('30일 이전 장기 기록', () => setPeriod('archive'))} testID="period-archive" /> : null}
+        <Chip label={t('contribution.recentDays', { n: FREE_HISTORY_DAYS })} selected={period === 'recent'} onPress={() => setPeriod('recent')} testID="period-recent" />
+        {showPaidUi ? <Chip icon={plan.archiveEnabled ? undefined : 'lock-closed'} label={t('premium.feature_archive')} selected={period === 'archive' && plan.archiveEnabled} onPress={() => gate('archive', () => setPeriod('archive'))} testID="period-archive" /> : null}
       </View>
       {split ? categorySection : null}
     </>}>
-      <H2>시간대별 분담</H2>
+      <H2>{t('contribution.bySlot')}</H2>
       <View style={styles.grid}>
         {c.bySlot.map((b) => (
           <BucketCard key={b.key} testID={`slot-${b.key}`} title={SLOT_LABEL[b.key]} bucket={b} members={members} badge={b.key === 'night' && nightWeight !== 1 ? `×${nightWeight.toFixed(1)}` : undefined} />
@@ -98,12 +99,12 @@ export default function ContributionScreen() {
 
       {c.togetherCount > 0 ? (
         <Card>
-          <H2>함께한 돌봄</H2>
+          <H2>{t('contribution.together')}</H2>
           <View testID="together-summary" style={{ gap: 6 }}>
-            <Soft>{`이번 기간 함께한 돌봄 ${c.togetherCount}건, 참여한 모두의 돌봄으로 담겼어요.`}</Soft>
+            <Soft>{t('contribution.togetherDesc', { count: c.togetherCount })}</Soft>
             <View style={styles.row}>
               {c.members.filter((m) => m.togetherCount > 0).map((m) => (
-                <Badge key={m.userId} tone="sage" label={`${m.name} · 함께 ${m.togetherCount}건 포함`} />
+                <Badge key={m.userId} tone="sage" label={t('contribution.togetherMember', { name: m.name, count: m.togetherCount })} />
               ))}
             </View>
           </View>
@@ -113,23 +114,23 @@ export default function ContributionScreen() {
       {split ? null : categorySection}
 
       <Card>
-        <H2>서로에게 보낸 마음</H2>
+        <H2>{t('contribution.reactions')}</H2>
         <View style={styles.row}>
           {REACTIONS.map((r) => <Badge key={r} tone="sage" label={`${REACTION_EMOJI[r]} ${REACTION_LABEL[r]} ${reactionCounts[r]}`} />)}
         </View>
       </Card>
 
       {showPaidUi ? <Card>
-        <H2>더 깊이 돌아보기</H2>
+        <H2>{t('contribution.deeper')}</H2>
         <View style={styles.row}>
-          <Chip icon={plan.archiveEnabled ? 'trending-up' : 'lock-closed'} label="심층 추세" onPress={() => gate('심층 추세', () => setPanel(panel === 'trend' ? null : 'trend'))} testID="open-trend" />
-          <Chip icon={plan.archiveEnabled ? 'document-text' : 'lock-closed'} label="월간 리포트 내보내기" onPress={() => gate('월간 리포트 내보내기', () => setPanel(panel === 'report' ? null : 'report'))} testID="open-report" />
+          <Chip icon={plan.archiveEnabled ? 'trending-up' : 'lock-closed'} label={t('premium.feature_trend')} onPress={() => gate('trend', () => setPanel(panel === 'trend' ? null : 'trend'))} testID="open-trend" />
+          <Chip icon={plan.archiveEnabled ? 'document-text' : 'lock-closed'} label={t('premium.feature_report')} onPress={() => gate('report', () => setPanel(panel === 'report' ? null : 'report'))} testID="open-report" />
         </View>
         {plan.archiveEnabled && panel === 'trend' ? (
           <View style={{ gap: 8 }} testID="trend-panel">
             {weeklyTrend(logs, members, weights, now).map((w) => (
               <View key={w.label} style={{ gap: 2 }}>
-                <View style={styles.rowBetween}><Text style={styles.label}>{w.label}</Text><Soft>{w.count}건</Soft></View>
+                <View style={styles.rowBetween}><Text style={styles.label}>{w.label}</Text><Soft>{t('common.countItems', { count: w.count })}</Soft></View>
                 <SplitBar parts={w.split.map((s) => ({ id: s.userId, percent: s.percent }))} height={10} />
               </View>
             ))}
@@ -137,7 +138,7 @@ export default function ContributionScreen() {
         ) : null}
         {plan.archiveEnabled && panel === 'report' ? (
           <View style={{ gap: 10 }} testID="report-panel">
-            <Soft>월간 맥락 요약 미리보기 (내보내기 전 확인용)</Soft>
+            <Soft>{t('contribution.reportPreview')}</Soft>
             {monthlySummaries(logs, members, weights).map((m) => (
               <View key={m.month} style={styles.report}><Text style={styles.label}>{m.month}</Text><Soft>{m.text}</Soft></View>
             ))}
@@ -145,7 +146,7 @@ export default function ContributionScreen() {
         ) : null}
       </Card> : null}
 
-      {showPaidUi ? <PaywallModal visible={!!locked} feature={locked ?? ''} onClose={() => setLocked(null)} onUpgrade={PAID_UPSELL_VISIBLE ? () => { setLocked(null); router.push('/settings'); } : undefined} /> : null}
+      {showPaidUi ? <PaywallModal visible={!!locked} feature={locked ? t(`premium.feature_${locked}`) : ''} onClose={() => setLocked(null)} onUpgrade={PAID_UPSELL_VISIBLE ? () => { setLocked(null); router.push('/settings'); } : undefined} /> : null}
     </Screen>
   );
 }

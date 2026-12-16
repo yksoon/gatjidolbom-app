@@ -7,13 +7,14 @@ import { DoneWhoLine } from './DoneWhoLine';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type CheckinLog, type ScheduleItem, type SpaceMember } from '@/domain/types';
 import { dateKey } from '@/domain/kst';
 import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 const MAX_LINES = 3;
 
 /** 날짜가 오늘이면 '오늘만', 아니면 'MM/DD만'. */
 function oneOffLabel(date: string | null): string {
-  if (!date || date === dateKey(new Date())) return '오늘만';
-  return `${date.slice(5).replace('-', '/')}만`;
+  if (!date || date === dateKey(new Date())) return t('calendar.onlyToday');
+  return t('calendar.onlyDate', { date: date.slice(5).replace('-', '/') });
 }
 
 /**
@@ -35,7 +36,7 @@ export function ScheduleRow({ item: it, onEdit, onToggle, doneLogs, members = []
         <Pressable
           testID={`edit-${it.id}`}
           accessibilityRole="button"
-          accessibilityLabel={`${it.title} 일정 수정`}
+          accessibilityLabel={t('calendar.editA11y', { title: it.title })}
           onPress={onEdit}
           style={({ pressed }) => [styles.body, pressed && styles.pressed]}
         >
@@ -49,11 +50,11 @@ export function ScheduleRow({ item: it, onEdit, onToggle, doneLogs, members = []
                 : <Badge tone="coral" icon="flag" label={oneOffLabel(it.scheduled_date)} />}
             </View>
             {shown.map((l) => <DoneWhoLine key={l.id} log={l} members={members} testID={`done-who-${l.id}`} numberOfLines={2} />)}
-            {more > 0 ? <Text style={styles.more}>외 {more}건</Text> : null}
+            {more > 0 ? <Text style={styles.more}>{t('calendar.moreItems', { count: more })}</Text> : null}
           </View>
           <Ionicons name="create-outline" size={18} color={colors.warmGray} />
         </Pressable>
-        <Switch testID={`active-${it.id}`} accessibilityLabel={`${it.title} 사용`} value={it.is_active} onValueChange={onToggle} trackColor={{ true: colors.primary, false: colors.border }} />
+        <Switch testID={`active-${it.id}`} accessibilityLabel={t('calendar.activeA11y', { title: it.title })} value={it.is_active} onValueChange={onToggle} trackColor={{ true: colors.primary, false: colors.border }} />
       </View>
     </Card>
   );

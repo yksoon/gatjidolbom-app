@@ -1,6 +1,7 @@
 import type { CareSpace, CheckinLog, ScheduleItem, SpaceMember, TaskWeight } from '@/domain/types';
 import { DEFAULT_WEIGHT_ROWS } from './defaults';
 import type { Snapshot } from './repository';
+import { t } from '@/i18n';
 
 /** 로컬 저장 데이터의 스키마 버전. 올릴 때마다 migrateSnapshot 에 단계를 추가한다. */
 export const SCHEMA_VERSION = 2;
@@ -18,7 +19,7 @@ export function migrateSnapshot(raw: unknown, nowIso: string = new Date().toISOS
   const space = s.space as CareSpace;
   const members: SpaceMember[] = s.members.map((m, i) => ({
     ...m,
-    display_name: m.display_name?.trim() ? m.display_name : i === 0 ? '엄마' : i === 1 ? '아빠' : '가족',
+    display_name: m.display_name?.trim() ? m.display_name : i === 0 ? t('common.mom') : i === 1 ? t('common.dad') : t('common.family'),
   }));
   const weights: TaskWeight[] = Array.isArray(s.weights) ? [...s.weights] : [];
   if (version < 2) {

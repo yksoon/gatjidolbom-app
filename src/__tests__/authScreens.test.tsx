@@ -7,6 +7,7 @@ import { useAuth } from '@/store/useAuth';
 import LoginScreen from '@/app/login';
 import SettingsScreen from '@/app/(tabs)/settings';
 import { router } from 'expo-router';
+import { i18n } from '@/i18n';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -18,6 +19,22 @@ function memStore(): KeyValueStore {
   const data = new Map<string, string>();
   return { getItem: async (k) => data.get(k) ?? null, setItem: async (k, v) => void data.set(k, v), removeItem: async (k) => void data.delete(k) };
 }
+
+describe('로그인 화면 노출 분기(해외 언어)', () => {
+  afterEach(() => void i18n.changeLanguage('ko'));
+  it('en 이면 Apple·Google·이메일만 보이고 카카오·네이버는 접힘 링크 안에 있다', async () => {
+    await i18n.changeLanguage('en');
+    await render(<LoginScreen />);
+    expect(screen.getByTestId('login-apple')).toBeTruthy();
+    expect(screen.getByTestId('login-google')).toBeTruthy();
+    expect(screen.queryByTestId('login-kakao')).toBeNull();
+    expect(screen.queryByTestId('login-naver')).toBeNull();
+    expect(screen.getByText('Use email')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('more-providers-toggle'));
+    expect(screen.getByTestId('login-kakao')).toBeTruthy();
+    expect(screen.getByTestId('login-naver')).toBeTruthy();
+  });
+});
 
 describe('로그인 화면 (Supabase/키 미설정)', () => {
   it('버튼 4종이 보이고, 눌러도 크래시 없이 안내가 뜬다', async () => {

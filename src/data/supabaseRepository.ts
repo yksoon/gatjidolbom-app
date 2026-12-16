@@ -5,6 +5,7 @@ import type { CareSpace, CheckinLog, PlanTier, Reaction, ScheduleItem, SpaceMemb
 import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } from './repository';
 import { toApiError } from '@/lib/sessionCheck';
 import { startRealtime, type RealtimeHandlers } from './realtime';
+import { t } from '@/i18n';
 
 function fail(error: { message: string; code?: string | null; status?: number | null } | null) {
   if (error) throw toApiError(error);
@@ -43,7 +44,7 @@ export class SupabaseRepository implements Repository {
   private async session(): Promise<string> {
     const { data } = await this.client.auth.getSession();
     const uid = data.session?.user.id;
-    if (!uid) throw new Error('로그인이 필요해요. 다시 로그인해 주세요.');
+    if (!uid) throw new Error(t('errors.notAuthenticated'));
     if (this.userId !== uid) {
       this.userId = uid; // 계정이 바뀌면 공간 캐시 무효화
       this.spaceId = null;
@@ -56,7 +57,7 @@ export class SupabaseRepository implements Repository {
     if (this.spaceId) return this.spaceId;
     const { data, error } = await this.client.from('space_members').select('space_id').eq('user_id', uid).limit(1);
     fail(error);
-    if (!data?.length) throw new Error('가족 공간이 아직 없어요. 공간을 만들거나 초대 코드로 합류해 주세요.');
+    if (!data?.length) throw new Error(t('errors.noSpace'));
     this.spaceId = data[0].space_id as string;
     return this.spaceId;
   }
@@ -121,6 +122,9 @@ export class SupabaseRepository implements Repository {
     const sid = await this.space();
     fail((await this.client.from('care_spaces').update({ baby_name: p.name, baby_birth_date: p.birthDate }).eq('id', sid)).error);
   }
+  async updateSpaceTimeZone(zone: string) {
+    fail((await this.client.rpc('set_space_time_zone', { p_time_zone: zone })).error);
+  }
   async updateMemberName(userId: string, name: string) {
     const sid = await this.space();
     fail((await this.client.from('space_members').update({ display_name: name }).eq('space_id', sid).eq('user_id', userId)).error);
@@ -159,7 +163,7 @@ export class SupabaseRepository implements Repository {
   }
   async addMember(): Promise<SpaceMember> {
     // 실제 계정은 초대 코드로 본인이 합류한다 (join_care_space_by_code RPC).
-    throw new Error('초대 코드를 공유해 상대방이 직접 합류해 주세요.');
+    throw new Error(t('errors.shareInvite'));
   }
   async resetDemo() {
     /* no-op */

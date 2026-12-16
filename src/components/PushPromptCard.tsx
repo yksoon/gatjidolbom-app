@@ -6,6 +6,7 @@ import { permissionHint } from '@/lib/pushPrefs';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
+import { t } from '@/i18n';
 
 /**
  * 공간을 만들거나 참여한 뒤(오늘 탭 진입 후) 한 번 보여 주는 알림 안내 카드.
@@ -20,14 +21,14 @@ export function PushPromptCard() {
   return (
     <Card warm>
       <View testID="push-prompt" style={styles.box}>
-        <H2>알림을 받아 볼까요?</H2>
+        <H2>{t('push.promptTitle')}</H2>
         <Soft>{permissionHint('undetermined')}</Soft>
-        <Soft>· 일정 시간에 맞춰 알려 드려요 (정시 또는 10분 전)</Soft>
-        <Soft>· 상대방이 돌봄을 완료하면 알려 드려요 (내가 완료한 건 제외)</Soft>
-        <Soft>설정 탭에서 언제든 바꾸거나 끌 수 있어요.</Soft>
+        <Soft>{t('push.promptBullet1')}</Soft>
+        <Soft>{t('push.promptBullet2')}</Soft>
+        <Soft>{t('push.promptFooter')}</Soft>
         <View style={styles.row}>
-          <Button label="알림 켜기" icon="notifications-outline" onPress={() => void enable(userId)} disabled={busy} testID="push-enable" />
-          <Button label="나중에" tone="ghost" onPress={() => void dismiss()} testID="push-dismiss" />
+          <Button label={t('push.enable')} icon="notifications-outline" onPress={() => void enable(userId)} disabled={busy} testID="push-enable" />
+          <Button label={t('push.later')} tone="ghost" onPress={() => void dismiss()} testID="push-dismiss" />
         </View>
       </View>
     </Card>

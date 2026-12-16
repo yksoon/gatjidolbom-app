@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { Platform } from 'react-native';
+import { t } from '@/i18n';
 
 type Input = {
   platform: string;
@@ -13,10 +14,10 @@ const clean = (v: unknown): string | null => (typeof v === 'string' && v.trim() 
 
 export function formatAppVersion({ platform, nativeVersion, nativeBuild, configVersion }: Input): string {
   const version = clean(nativeVersion) ?? clean(configVersion);
-  if (platform === 'web') return version ? `웹 미리보기 · 같이돌봄 v${version}` : '웹 미리보기 · 같이돌봄';
-  if (!version) return '같이돌봄';
+  if (platform === 'web') return version ? t('common.webPreviewVersion', { name: t('common.appName'), version }) : t('common.webPreview', { name: t('common.appName') });
+  if (!version) return t('common.appName');
   const build = clean(nativeBuild);
-  return build ? `같이돌봄 v${version} (빌드 ${build})` : `같이돌봄 v${version}`;
+  return build ? t('common.versionBuild', { name: t('common.appName'), version, build }) : t('common.version', { name: t('common.appName'), version });
 }
 
 export function getAppVersionLabel(): string {
@@ -29,6 +30,6 @@ export function getAppVersionLabel(): string {
       configVersion: Constants.expoConfig?.version ?? null,
     });
   } catch {
-    return '같이돌봄';
+    return t('common.appName');
   }
 }

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { getSupabase } from '@/lib/supabase';
 import { getPermission, getPushToken, pushPlatform, requestPermission } from '@/native/push';
+import { currentLocale } from '@/i18n';
 import { loadPrefs, registerPushToken, removePushToken, savePrefs } from '@/lib/pushRegistry';
 import { DEFAULT_NOTIFICATION_PREFS, type NotificationPrefs, type PushPermission } from '@/lib/pushPrefs';
 
@@ -40,7 +41,7 @@ export const usePush = create<PushState>((set, get) => ({
     if (permission === 'granted' && pushPlatform) {
       const token = await getPushToken();
       if (token) {
-        try { await registerPushToken(client, token, pushPlatform); set({ token }); } catch { /* 다음 실행에 재시도 */ }
+        try { await registerPushToken(client, token, pushPlatform, currentLocale()); set({ token }); } catch { /* 다음 실행에 재시도 */ }
       }
     }
   },

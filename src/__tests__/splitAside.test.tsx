@@ -21,7 +21,7 @@ describe('MonthGrid', () => {
   it('해당 월의 모든 날을 그리고 날짜 탭/월 이동이 선택 콜백을 부른다', async () => {
     const onSelect = jest.fn();
     await render(<MonthGrid selected="2026-12-10" todayKey="2026-12-10" schedule={[item({})]} onSelect={onSelect} />);
-    expect(screen.getByTestId('month-title').props.children).toEqual([2026, '년 ', 12, '월']);
+    expect(screen.getByTestId('month-title').props.children).toBe('2026년 12월');
     expect(screen.getByTestId('month-day-2026-12-31')).toBeTruthy();
     expect(screen.queryByTestId('month-day-2026-12-32')).toBeNull();
     await fireEvent.press(screen.getByTestId('month-day-2026-12-24'));

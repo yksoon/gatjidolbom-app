@@ -6,6 +6,7 @@ import { addDaysKey, dateKey, makeKst, parseDateKey } from '@/domain/kst';
 import { completedItemIds } from '@/domain/today';
 import type { Category } from '@/domain/types';
 import { insertCheckinRow } from '@/data/supabaseRepository';
+import { t } from '@/i18n';
 
 export type QuickDoneStatus = 'ok' | 'already' | 'gone' | 'open';
 export interface QuickDoneResult {
@@ -152,8 +153,8 @@ export function handleResponse(r: unknown, deps: ResponseDeps): Promise<QuickDon
 }
 
 export function feedbackText(r: QuickDoneResult): string {
-  if (r.status === 'ok') return `'${r.title ?? ''}' 완료했어요`;
-  if (r.status === 'already') return '이미 완료된 일정이에요';
-  if (r.status === 'gone') return '지금은 없는 일정이에요';
-  return '완료하지 못했어요. 앱에서 확인해 주세요';
+  if (r.status === 'ok') return t('quickDone.ok', { title: r.title ?? '' });
+  if (r.status === 'already') return t('quickDone.already');
+  if (r.status === 'gone') return t('quickDone.gone');
+  return t('quickDone.failed');
 }

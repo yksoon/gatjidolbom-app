@@ -4,6 +4,7 @@ import { resolveWeight } from '@/domain/weights';
 import type { CareSpace, CheckinLog, Category, Reaction, ScheduleItem, SpaceMember, TaskWeight } from '@/domain/types';
 import type { Snapshot } from './repository';
 import { DEFAULT_WEIGHT_ROWS } from './defaults';
+import { t } from '@/i18n';
 
 export const SPACE_ID = 'space-demo';
 export const MOM_ID = 'user-mom';
@@ -24,7 +25,7 @@ export function buildSeed(now: Date = new Date()): Snapshot {
   const nowIso = now.toISOString();
   const space: CareSpace = {
     id: SPACE_ID,
-    name: '하준이네 가족',
+    name: t('seed.spaceName'),
     plan_tier: 'free',
     ads_removed: false,
     archive_retention_days: 30,
@@ -32,8 +33,8 @@ export function buildSeed(now: Date = new Date()): Snapshot {
     created_at: addIso(now, -60),
   };
   const members: SpaceMember[] = [
-    { id: 'm-mom', space_id: SPACE_ID, user_id: MOM_ID, display_name: '엄마', role: 'parent', push_token: null, joined_at: space.created_at },
-    { id: 'm-dad', space_id: SPACE_ID, user_id: DAD_ID, display_name: '아빠', role: 'parent', push_token: null, joined_at: space.created_at },
+    { id: 'm-mom', space_id: SPACE_ID, user_id: MOM_ID, display_name: t('common.mom'), role: 'parent', push_token: null, joined_at: space.created_at },
+    { id: 'm-dad', space_id: SPACE_ID, user_id: DAD_ID, display_name: t('common.dad'), role: 'parent', push_token: null, joined_at: space.created_at },
   ];
   const weights: TaskWeight[] = DEFAULT_WEIGHT_ROWS.map((r, i) => ({
     id: `w-${i}`, space_id: SPACE_ID, ...r, updated_by: MOM_ID, updated_at: nowIso,
@@ -49,21 +50,21 @@ export function buildSeed(now: Date = new Date()): Snapshot {
     scheduled_date: date, recurrence_days: null, is_active: true, created_at: space.created_at,
   });
   const schedule: ScheduleItem[] = [
-    mk('s-feed-am', '아침 이유식', 'feeding', '07:30', ALL_DAYS),
-    mk('s-med', '비타민D·유산균', 'medicine', '08:00', ALL_DAYS),
-    mk('s-out-am', '어린이집 등원', 'outing', '08:40', WEEKDAYS),
-    mk('s-nap', '낮잠 재우기', 'nap', '13:00', ALL_DAYS),
-    mk('s-feed-pm', '오후 간식·분유', 'feeding', '16:00', ALL_DAYS),
-    mk('s-out-pm', '어린이집 하원', 'outing', '17:30', WEEKDAYS),
-    mk('s-feed-dinner', '저녁 이유식', 'feeding', '18:30', ALL_DAYS),
-    mk('s-bath', '목욕·로션', 'hygiene', '20:00', ALL_DAYS),
-    mk('s-sleep', '밤잠 재우기', 'nap', '21:00', ALL_DAYS),
-    mk('s-feed-night', '밤중 수유', 'feeding', '23:30', ALL_DAYS),
-    mk('s-feed-dawn', '새벽 수유', 'feeding', '03:30', ALL_DAYS),
-    oneOff('s-vac', 'BCG·독감 예방접종', 'medicine', '10:30', addDaysKey(today, 5)),
-    oneOff('s-ped', '소아과 정기 검진', 'medicine', '15:00', today),
-    oneOff('s-ped-prev', '소아과 감기 진료', 'medicine', '09:30', addDaysKey(today, -12)),
-    oneOff('s-park', '주말 키즈카페 나들이', 'outing', '11:00', addDaysKey(today, 3)),
+    mk('s-feed-am', t('seed.feedAm'), 'feeding', '07:30', ALL_DAYS),
+    mk('s-med', t('seed.vitamin'), 'medicine', '08:00', ALL_DAYS),
+    mk('s-out-am', t('seed.dropOff'), 'outing', '08:40', WEEKDAYS),
+    mk('s-nap', t('seed.nap'), 'nap', '13:00', ALL_DAYS),
+    mk('s-feed-pm', t('seed.snack'), 'feeding', '16:00', ALL_DAYS),
+    mk('s-out-pm', t('seed.pickUp'), 'outing', '17:30', WEEKDAYS),
+    mk('s-feed-dinner', t('seed.dinner'), 'feeding', '18:30', ALL_DAYS),
+    mk('s-bath', t('seed.bath'), 'hygiene', '20:00', ALL_DAYS),
+    mk('s-sleep', t('seed.sleep'), 'nap', '21:00', ALL_DAYS),
+    mk('s-feed-night', t('seed.nightFeed'), 'feeding', '23:30', ALL_DAYS),
+    mk('s-feed-dawn', t('seed.dawnFeed'), 'feeding', '03:30', ALL_DAYS),
+    oneOff('s-vac', t('seed.vaccine'), 'medicine', '10:30', addDaysKey(today, 5)),
+    oneOff('s-ped', t('seed.checkup'), 'medicine', '15:00', today),
+    oneOff('s-ped-prev', t('seed.coldVisit'), 'medicine', '09:30', addDaysKey(today, -12)),
+    oneOff('s-park', t('seed.kidsCafe'), 'outing', '11:00', addDaysKey(today, 3)),
   ];
 
   const rand = rng(20260101);
@@ -92,7 +93,7 @@ export function buildSeed(now: Date = new Date()): Snapshot {
       logs.push({
         id: `log-${key}-${it.id}`, space_id: SPACE_ID, schedule_item_id: it.id, actor_user_id: actor, with_user_ids: [],
         category: it.category, time_slot: slot, checked_at: at.toISOString(),
-        note: rand() < 0.08 ? '잘 먹었어요' : null, reaction,
+        note: rand() < 0.08 ? t('seed.ateWell') : null, reaction,
         applied_weight: resolveWeight(weights, it.category, slot),
       });
     }

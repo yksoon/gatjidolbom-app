@@ -51,6 +51,8 @@ export interface Repository {
   deleteCheckin(logId: string): Promise<void>;
   updateSpaceName(name: string): Promise<void>;
   updateBaby(p: { name: string | null; birthDate: string | null }): Promise<void>;
+  /** 공간 시간대 변경(소유자만, 서버 RPC). */
+  updateSpaceTimeZone(zone: string): Promise<void>;
   updateMemberName(userId: string, name: string): Promise<void>;
   setReaction(logId: string, reaction: Reaction | null): Promise<void>;
   setWeight(category: Category, slot: WeightSlot, weight: number, by: string): Promise<void>;

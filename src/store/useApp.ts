@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { getRepository } from '@/data';
 import { applyRealtimeEvent, type RtEvent } from '@/data/realtime';
 import type { Snapshot, NewSchedule, SchedulePatch } from '@/data/repository';
+import { setSpaceTimeZone } from '@/domain/kst';
 import { reportApiError } from '@/lib/sessionCheck';
 import { saveWidgetState } from '@/native/widgetBridge';
 import { clampWeight, resolveWeight } from '@/domain/weights';
@@ -28,6 +29,7 @@ interface AppState extends Partial<Snapshot> {
   deleteSchedule(id: string): Promise<void>;
   updateSpaceName(name: string): Promise<void>;
   updateBaby(p: { name: string | null; birthDate: string | null }): Promise<void>;
+  updateSpaceTimeZone(zone: string): Promise<void>;
   updateMemberName(userId: string, name: string): Promise<void>;
   adjustCoreWeight(id: CoreWeightId, delta: number): Promise<void>;
   toggleReaction(logId: string, reaction: Reaction): Promise<void>;
@@ -132,6 +134,7 @@ export const useApp = create<AppState>((set, get) => {
     deleteSchedule: (id) => guard(async () => { await repo().deleteSchedule(id); await refresh(); }),
     updateBaby: (p) => guard(async () => { await repo().updateBaby(p); await refresh(); }),
     updateSpaceName: (name) => guard(async () => { await repo().updateSpaceName(name.trim()); await refresh(); }),
+    updateSpaceTimeZone: (zone) => guard(async () => { await repo().updateSpaceTimeZone(zone); await refresh(); }),
     updateMemberName: (userId, name) => guard(async () => { await repo().updateMemberName(userId, name.trim()); await refresh(); }),
     adjustCoreWeight: (id, delta) =>
       guard(async () => {
@@ -206,3 +209,6 @@ export const useApp = create<AppState>((set, get) => {
     resetDemo: () => guard(async () => { await repo().resetDemo(); await refresh(); }),
   };
 });
+
+// 공간(시간대)이 로드·변경·초기화될 때마다 날짜 계산 기준 시간대를 맞춘다. 값이 없으면 Asia/Seoul.
+useApp.subscribe((st) => setSpaceTimeZone(st.space?.time_zone));

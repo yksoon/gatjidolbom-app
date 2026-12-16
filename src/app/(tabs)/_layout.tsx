@@ -7,6 +7,7 @@ import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { TabRail } from '@/components/TabRail';
 import { InRailContext } from '@/hooks/railContext';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -22,7 +23,7 @@ function tabIcon(active: IconName, inactive: IconName, label: string) {
       return (
         <View style={[styles.pillWide, focused && styles.pillOn]}>
           <Ionicons name={focused ? active : inactive} size={20} color={color} />
-          <Text style={[styles.pillLabel, { color }]} numberOfLines={1}>{label}</Text>
+          <Text style={[styles.pillLabel, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
         </View>
       );
     }
@@ -30,6 +31,22 @@ function tabIcon(active: IconName, inactive: IconName, label: string) {
       <View style={[styles.pill, focused && styles.pillOn]}>
         <Ionicons name={focused ? active : inactive} size={22} color={color} />
       </View>
+    );
+  };
+}
+
+/** 하단 탭 라벨: 한 줄 고정, 긴 언어(es 'Flujo de cuidados' 등)는 글자를 최대 80%까지 줄여 잘림 방지(탭 라벨만). */
+function tabLabel(label: string) {
+  return function TabLabel({ color }: { color: import("react-native").ColorValue }) {
+    return (
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        style={{ color, fontWeight: '700', fontSize: 11, marginTop: 2, textAlign: 'center', maxWidth: '100%' }}
+      >
+        {label}
+      </Text>
     );
   };
 }
@@ -53,7 +70,7 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
-          height: 58 + bottom,
+          height: 66 + bottom,
           paddingTop: 6,
           paddingBottom: bottom,
         },
@@ -65,10 +82,10 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontWeight: '700', fontSize: 11, marginTop: 2 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: '오늘', tabBarIcon: tabIcon('today', 'today-outline', '오늘') }} />
-      <Tabs.Screen name="calendar" options={{ title: '캘린더', tabBarIcon: tabIcon('calendar', 'calendar-outline', '캘린더') }} />
-      <Tabs.Screen name="contribution" options={{ title: '돌봄 흐름', tabBarIcon: tabIcon('pie-chart', 'pie-chart-outline', '돌봄 흐름') }} />
-      <Tabs.Screen name="settings" options={{ title: '설정', tabBarIcon: tabIcon('settings', 'settings-outline', '설정') }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.today'), tabBarLabel: tabLabel(t('tabs.today')), tabBarIcon: tabIcon('today', 'today-outline', t('tabs.today')) }} />
+      <Tabs.Screen name="calendar" options={{ title: t('tabs.calendar'), tabBarLabel: tabLabel(t('tabs.calendar')), tabBarIcon: tabIcon('calendar', 'calendar-outline', t('tabs.calendar')) }} />
+      <Tabs.Screen name="contribution" options={{ title: t('tabs.flow'), tabBarLabel: tabLabel(t('tabs.flow')), tabBarIcon: tabIcon('pie-chart', 'pie-chart-outline', t('tabs.flow')) }} />
+      <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarLabel: tabLabel(t('tabs.settings')), tabBarIcon: tabIcon('settings', 'settings-outline', t('tabs.settings')) }} />
     </Tabs>
     </InRailContext.Provider>
   );

@@ -7,6 +7,7 @@ import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 설정 탭: 사용자별 알림 설정. 일정 알림과 완료 알림을 따로 켜고 끈다. */
 export function NotificationSettingsCard() {
@@ -21,26 +22,26 @@ export function NotificationSettingsCard() {
   const receiving = canReceive(permission === 'unknown' ? 'undetermined' : permission, !!token);
   return (
     <Card>
-      <H2>알림</H2>
+      <H2>{t('settings.notifTitle')}</H2>
       {!pushSupported ? <Soft>{permissionHint('unsupported')}</Soft> : null}
       {pushSupported && permission === 'undetermined' ? (
         <>
           <Soft>{hint}</Soft>
-          <Button label="알림 켜기" icon="notifications-outline" onPress={() => void enable(uid)} disabled={busy} testID="settings-push-enable" />
+          <Button label={t('push.enable')} icon="notifications-outline" onPress={() => void enable(uid)} disabled={busy} testID="settings-push-enable" />
         </>
       ) : null}
       {pushSupported && permission === 'denied' ? (
         <>
           <Soft>{hint}</Soft>
-          <Button label="기기 설정 열기" icon="settings-outline" tone="ghost" onPress={() => void openSystemSettings()} testID="push-open-settings" />
+          <Button label={t('push.openSettings')} icon="settings-outline" tone="ghost" onPress={() => void openSystemSettings()} testID="push-open-settings" />
         </>
       ) : null}
-      {pushSupported && receiving ? <Soft>이 기기로 알림을 받고 있어요. 내 설정은 나에게만 적용돼요.</Soft> : null}
+      {pushSupported && receiving ? <Soft>{t('push.receiving')}</Soft> : null}
 
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>일정 알림</Text>
-          <Soft>일정 시간이 되면 알려 줘요. 부부 모두 받아요.</Soft>
+          <Text style={styles.label}>{t('push.scheduleTitle')}</Text>
+          <Soft>{t('push.scheduleDesc')}</Soft>
         </View>
         <Switch testID="pref-schedule" value={prefs.schedule_enabled} onValueChange={(v) => void updatePrefs(uid, { schedule_enabled: v })} trackColor={{ true: colors.primary, false: colors.border }} />
       </View>
@@ -52,13 +53,13 @@ export function NotificationSettingsCard() {
         </View>
       ) : null}
       {Platform.OS === 'ios' && pushSupported && prefs.schedule_enabled ? (
-        <Soft>일정 알림을 길게 누르면 바로 완료할 수 있어요</Soft>
+        <Soft>{t('push.longPressHint')}</Soft>
       ) : null}
 
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>완료 알림</Text>
-          <Soft>상대방이 돌봄을 완료하면 알려 줘요. 내가 완료한 건 알리지 않아요.</Soft>
+          <Text style={styles.label}>{t('push.doneTitle')}</Text>
+          <Soft>{t('push.doneDesc')}</Soft>
         </View>
         <Switch testID="pref-checkin" value={prefs.checkin_enabled} onValueChange={(v) => void updatePrefs(uid, { checkin_enabled: v })} trackColor={{ true: colors.primary, false: colors.border }} />
       </View>

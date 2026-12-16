@@ -4,8 +4,9 @@ import { BrandMark, BRAND, type BrandMarkAnim } from '@/components/BrandMark';
 import { planSplash } from '@/lib/bootRoute';
 import { nativeDriver, useReduceMotion } from '@/utils/motion';
 import { useTheme, useThemeStore, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
-export const SPLASH_COPY = '둘이 함께, 하루를 안아요.';
+export const splashCopy = (): string => t('common.splashCopy');
 const HARD_CAP_MS = 12000;
 
 /**
@@ -92,7 +93,7 @@ export function BootSplash({ ready, returning }: { ready: boolean; returning: bo
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint.interpolate({ inputRange: [0, 1], outputRange: [BRAND.cream, colors.bg] }) }]} />
       <Animated.View style={{ alignItems: 'center', gap: 20, transform: [{ scale: v.breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] }}>
         <BrandMark size={176} anim={v} />
-        <Animated.Text style={[styles.copy, { opacity: v.copy }]}>{SPLASH_COPY}</Animated.Text>
+        <Animated.Text style={[styles.copy, { opacity: v.copy }]}>{splashCopy()}</Animated.Text>
       </Animated.View>
     </Animated.View>
   );

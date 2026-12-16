@@ -8,6 +8,7 @@ import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 import { CONTENT_MAX_WIDTH, CORNER_PAD, SPLIT_GAP, SPLIT_MAX_WIDTH } from '@/theme/layout';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { useInRail } from '@/hooks/railContext';
+import { t } from '@/i18n';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -181,7 +182,7 @@ export function BottomSheet({ visible, onClose, children, testID, title, bare }:
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdropFill}>
         {/* 백드롭 탭은 형제 Pressable 로 처리한다. 시트를 Pressable 로 감싸면 스크롤 터치와 responder 가 경쟁한다. */}
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.close')} />
         <KeyboardAvoidingView style={[styles.backdrop, { paddingLeft: insets.left, paddingRight: insets.right }]} behavior="padding" enabled={Platform.OS !== 'web'} pointerEvents="box-none">
           <Animated.View style={[styles.sheetWrap, { maxHeight: maxH, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }]}>
             <View testID={testID} style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
@@ -224,12 +225,13 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   h1: { fontSize: 24, fontWeight: '800', color: colors.text },
   h2: { fontSize: 17, fontWeight: '700', color: colors.text },
   soft: { fontSize: 13, color: colors.textSoft, lineHeight: 19 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start' },
-  badgeText: { fontSize: 12, fontWeight: '700' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: touch.min, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
-  chipText: { fontSize: 14, color: colors.text, fontWeight: '600' },
-  btn: { flexDirection: 'row', gap: 6, minHeight: touch.comfy, paddingHorizontal: 18, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  btnText: { fontSize: 15, fontWeight: '700' },
+  // 긴 번역(es·ja)에서 잘리지 않게: 텍스트는 flexShrink 로 줄바꿈 허용, 컨테이너는 부모 폭을 넘지 않음
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start', maxWidth: '100%' },
+  badgeText: { fontSize: 12, fontWeight: '700', flexShrink: 1 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: touch.min, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center', maxWidth: '100%' },
+  chipText: { fontSize: 14, color: colors.text, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
+  btn: { flexDirection: 'row', gap: 6, minHeight: touch.comfy, paddingHorizontal: 18, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  btnText: { fontSize: 15, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
   iconBtn: { width: touch.min, height: touch.min, borderRadius: touch.min / 2, alignItems: 'center', justifyContent: 'center' },
   backdropFill: { flex: 1, backgroundColor: colors.scrim },
   backdrop: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },

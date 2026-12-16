@@ -1,5 +1,5 @@
 import {
-  chunk, deadTokens, eulReul, hhmm, iGa, isExpoPushToken, kstMinute, logKeyString, matchOccurrence, normalizeLead,
+  chunk, deadTokens, eulReul, hhmm, iGa, isExpoPushToken, kstMinute, logKeyString, matchOccurrence, normalizeLead, zonedMinute,
   planCheckinNotifications, planScheduleNotifications, scheduleBody, secretsEqual,
   type NotifyMember, type NotifyPrefs, type NotifyScheduleItem, type PushToken,
 } from '../../supabase/functions/_shared/notifyLogic';
@@ -158,5 +158,66 @@ describe('발송 유틸', () => {
   it('토큰 형식', () => {
     expect(isExpoPushToken('ExponentPushToken[xxx]')).toBe(true);
     expect(isExpoPushToken('abc')).toBe(false);
+  });
+});
+
+describe('공간 시간대·DST·언어 (0012)', () => {
+  const item = rec({ recurrence_days: [0, 1, 2, 3, 4, 5, 6], scheduled_time: '08:00:00' });
+  const base = { items: [item], members: [{ space_id: 's1', user_id: 'mom', display_name: '엄마' }], prefs: [] as NotifyPrefs[] };
+
+  it('zonedMinute: 기본은 Asia/Seoul, 시간대별 날짜·요일이 달라진다', () => {
+    const d = new Date('2026-12-07T23:30:00Z');
+    expect(zonedMinute(d)).toEqual({ dateKey: '2026-12-08', hhmm: '08:30', dow: 2 });
+    expect(zonedMinute(d, 'America/New_York')).toEqual({ dateKey: '2026-12-07', hhmm: '18:30', dow: 1 });
+    expect(zonedMinute(d, 'Not/AZone')).toEqual(zonedMinute(d)); // 잘못된 값은 기본값
+  });
+  it('DST: 뉴욕 08:00 일정은 겨울 13:00Z, 여름 12:00Z 에 도래', () => {
+    expect(matchOccurrence(item, new Date('2026-12-07T13:00:00Z'), 0, 'America/New_York')).toBe('2026-12-07');
+    expect(matchOccurrence(item, new Date('2026-12-07T12:00:00Z'), 0, 'America/New_York')).toBeNull();
+    expect(matchOccurrence(item, new Date('2026-07-07T12:00:00Z'), 0, 'America/New_York')).toBe('2026-07-07');
+    expect(matchOccurrence(item, new Date('2026-07-07T13:00:00Z'), 0, 'America/New_York')).toBeNull();
+  });
+  it('DST 전환일(마드리드 2026-03-29, 02:00→03:00) 전후 오프셋', () => {
+    expect(matchOccurrence(item, new Date('2026-03-28T07:00:00Z'), 0, 'Europe/Madrid')).toBe('2026-03-28'); // CET +1
+    expect(matchOccurrence(item, new Date('2026-03-29T06:00:00Z'), 0, 'Europe/Madrid')).toBe('2026-03-29'); // CEST +2
+    expect(matchOccurrence(item, new Date('2026-03-29T07:00:00Z'), 0, 'Europe/Madrid')).toBeNull();
+  });
+  it('공간별 시간대: 같은 순간에 서울 공간만 울린다', () => {
+    const tk = [{ user_id: 'mom', token: 'ExponentPushToken[m]' }];
+    const mk = (zone: string) => planScheduleNotifications({ ...base, now: new Date('2026-12-07T23:00:00Z'), tokens: tk, timeZones: { s1: zone } }).messages.length;
+    expect(mk('Asia/Seoul')).toBe(1); // 08:00 KST
+    expect(mk('America/New_York')).toBe(0);
+    expect(planScheduleNotifications({ ...base, now: new Date('2026-12-07T23:00:00Z'), tokens: tk }).messages.length).toBe(1); // 시간대 정보 없음 -> 서울
+  });
+  it('locale 별 title·본문, null·알 수 없는 값은 ko', () => {
+    const now = new Date('2026-12-07T23:00:00Z');
+    const tokens: PushToken[] = [
+      { user_id: 'mom', token: 'ExponentPushToken[ko]', locale: null },
+      { user_id: 'mom', token: 'ExponentPushToken[en]', locale: 'en' },
+      { user_id: 'mom', token: 'ExponentPushToken[ja]', locale: 'ja' },
+      { user_id: 'mom', token: 'ExponentPushToken[es]', locale: 'es' },
+      { user_id: 'mom', token: 'ExponentPushToken[fr]', locale: 'fr' },
+    ];
+    const { messages } = planScheduleNotifications({ ...base, now, tokens });
+    const by = Object.fromEntries(messages.map((m) => [m.to.slice(18, -1), m]));
+    expect(by.ko.title).toBe('같이돌봄');
+    expect(by.ko.body).toBe("'목욕' 시간이에요");
+    expect(by.fr.title).toBe('같이돌봄');
+    expect(by.en.title).toBe('GatjiCare');
+    expect(by.en.body).toBe("It's time for '목욕'");
+    expect(by.ja.title).toBe('いっしょ育児');
+    expect(by.ja.body).toBe('「목욕」の時間です');
+    expect(by.es.title).toBe('Crianza Juntos');
+    expect(by.es.body).toBe('Es hora de «목욕»');
+    expect(scheduleBody('x', 10, 'en')).toBe("'x' is in 10 minutes");
+  });
+  it('체크인 알림도 토큰 locale 별', () => {
+    const msgs = planCheckinNotifications({
+      spaceId: 's1', actorUserId: 'dad', taskTitle: 'Bath', actorName: 'Dad', checkinId: 'c1',
+      members: [{ space_id: 's1', user_id: 'dad', display_name: 'Dad' }, { space_id: 's1', user_id: 'mom', display_name: 'Mom' }],
+      prefs: [], tokens: [{ user_id: 'mom', token: 'ExponentPushToken[a]', locale: 'en' }, { user_id: 'mom', token: 'ExponentPushToken[b]', locale: 'es' }],
+    });
+    expect(msgs.map((m) => m.body)).toEqual(["Dad completed 'Bath'", 'Dad completó «Bath»']);
+    expect(msgs.map((m) => m.title)).toEqual(['GatjiCare', 'Crianza Juntos']);
   });
 });

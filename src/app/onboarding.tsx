@@ -7,8 +7,10 @@ import { createSpace, joinSpace } from '@/auth/authService';
 import { mapAuthError } from '@/auth/errors';
 import { formatInviteCode, isPlausibleInviteCode, normalizeInviteCode } from '@/lib/inviteCode';
 import { getSupabase } from '@/lib/supabase';
+import { deviceTimeZone } from '@/domain/kst';
 import { useAuth } from '@/store/useAuth';
 import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 type Mode = 'choose' | 'create' | 'join' | 'created';
 
@@ -18,7 +20,7 @@ export default function OnboardingScreen() {
   const onSpaceReady = useAuth((s) => s.onSpaceReady);
   const signOut = useAuth((s) => s.signOut);
   const [mode, setMode] = useState<Mode>('choose');
-  const [spaceName, setSpaceName] = useState('우리 가족');
+  const [spaceName, setSpaceName] = useState(t('onboarding.defaultSpace'));
   const [myName, setMyName] = useState('');
   const [code, setCode] = useState('');
   const [issued, setIssued] = useState('');
@@ -43,9 +45,9 @@ export default function OnboardingScreen() {
   const create = () =>
     run(async () => {
       const client = getSupabase();
-      if (!client) throw new Error('아직 서버가 연결되지 않았어요.');
-      if (!myName.trim()) throw new Error('내 호칭을 적어 주세요. (예: 엄마, 아빠)');
-      const space = await createSpace(client, spaceName, myName);
+      if (!client) throw new Error(t('auth.serverOffShort'));
+      if (!myName.trim()) throw new Error(t('onboarding.needName'));
+      const space = await createSpace(client, spaceName, myName, deviceTimeZone());
       setIssued(space.invite_code ?? '');
       setMode('created');
     });
@@ -53,9 +55,9 @@ export default function OnboardingScreen() {
   const join = () =>
     run(async () => {
       const client = getSupabase();
-      if (!client) throw new Error('아직 서버가 연결되지 않았어요.');
-      if (!isPlausibleInviteCode(code)) throw new Error('초대 코드를 다시 확인해 주세요. (영문 대문자·숫자 8자)');
-      if (!myName.trim()) throw new Error('내 호칭을 적어 주세요. (예: 엄마, 아빠)');
+      if (!client) throw new Error(t('auth.serverOffShort'));
+      if (!isPlausibleInviteCode(code)) throw new Error(t('onboarding.badCode'));
+      if (!myName.trim()) throw new Error(t('onboarding.needName'));
       await joinSpace(client, code, myName);
       await onSpaceReady();
       router.replace('/');
@@ -68,45 +70,45 @@ export default function OnboardingScreen() {
 
   return (
     <Screen>
-      <H1>환영해요 👋</H1>
+      <H1>{t('onboarding.welcome')}</H1>
       {mode === 'choose' ? (
         <>
-          <Soft>함께 돌볼 가족 공간이 아직 없어요. 새로 만들거나, 배우자가 보내 준 초대 코드로 합류해 주세요.</Soft>
-          <Button label="우리 가족 공간 새로 만들기" icon="home-outline" onPress={() => setMode('create')} testID="onb-create" />
-          <Button label="초대 코드로 배우자 공간 합류하기" icon="key-outline" tone="ghost" onPress={() => setMode('join')} testID="onb-join" />
-          <Button label="로그아웃" tone="ghost" onPress={() => void signOut()} testID="onb-signout" />
+          <Soft>{t('onboarding.noSpace')}</Soft>
+          <Button label={t('onboarding.createNew')} icon="home-outline" onPress={() => setMode('create')} testID="onb-create" />
+          <Button label={t('onboarding.joinWithCode')} icon="key-outline" tone="ghost" onPress={() => setMode('join')} testID="onb-join" />
+          <Button label={t('settings.logout')} tone="ghost" onPress={() => void signOut()} testID="onb-signout" />
         </>
       ) : null}
 
       {mode === 'create' ? (
         <Card>
-          <H2>우리 가족 공간 만들기</H2>
-          <Soft>공간 이름과, 이 공간에서 나를 부를 호칭을 정해 주세요. 나중에 설정에서 바꿀 수 있어요.</Soft>
-          <TextInput testID="space-name-input" value={spaceName} onChangeText={setSpaceName} keyboardAppearance={keyboardAppearance} placeholder="공간 이름 (예: 우리 가족)" maxLength={20} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => nameRef.current?.focus()} style={styles.input} />
-          <TextInput ref={nameRef} keyboardAppearance={keyboardAppearance} testID="my-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 엄마)" maxLength={12} returnKeyType="done" onSubmitEditing={() => void create()} style={styles.input} />
-          <Button label={busy ? '만드는 중…' : '공간 만들기'} onPress={create} disabled={busy} testID="onb-create-submit" />
-          <Button label="뒤로" tone="ghost" onPress={() => { setMode('choose'); setErr(null); }} />
+          <H2>{t('onboarding.createTitle')}</H2>
+          <Soft>{t('onboarding.createDesc')}</Soft>
+          <TextInput testID="space-name-input" value={spaceName} onChangeText={setSpaceName} keyboardAppearance={keyboardAppearance} placeholder={t('onboarding.spaceNamePlaceholder')} maxLength={20} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => nameRef.current?.focus()} style={styles.input} />
+          <TextInput ref={nameRef} keyboardAppearance={keyboardAppearance} testID="my-name-input" value={myName} onChangeText={setMyName} placeholder={t('onboarding.myNamePlaceholderMom')} maxLength={12} returnKeyType="done" onSubmitEditing={() => void create()} style={styles.input} />
+          <Button label={busy ? t('onboarding.creating') : t('onboarding.create')} onPress={create} disabled={busy} testID="onb-create-submit" />
+          <Button label={t('common.back')} tone="ghost" onPress={() => { setMode('choose'); setErr(null); }} />
         </Card>
       ) : null}
 
       {mode === 'join' ? (
         <Card>
-          <H2>초대 코드로 합류하기</H2>
-          <Soft>배우자의 설정 화면에 있는 초대 코드를 입력해 주세요. 대소문자·하이픈은 상관없어요.</Soft>
+          <H2>{t('onboarding.joinTitle')}</H2>
+          <Soft>{t('onboarding.joinDesc')}</Soft>
           <TextInput testID="join-code-input" value={code} onChangeText={(t) => setCode(formatInviteCode(normalizeInviteCode(t).slice(0, 8)))} keyboardAppearance={keyboardAppearance} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => joinNameRef.current?.focus()} style={[styles.input, styles.codeInput]} />
-          <TextInput ref={joinNameRef} keyboardAppearance={keyboardAppearance} testID="join-name-input" value={myName} onChangeText={setMyName} placeholder="내 호칭 (예: 아빠)" maxLength={12} returnKeyType="done" onSubmitEditing={() => void join()} style={styles.input} />
-          <Button label={busy ? '합류하는 중…' : '합류하기'} onPress={join} disabled={busy} testID="onb-join-submit" />
-          <Button label="뒤로" tone="ghost" onPress={() => { setMode('choose'); setErr(null); }} />
+          <TextInput ref={joinNameRef} keyboardAppearance={keyboardAppearance} testID="join-name-input" value={myName} onChangeText={setMyName} placeholder={t('onboarding.myNamePlaceholderDad')} maxLength={12} returnKeyType="done" onSubmitEditing={() => void join()} style={styles.input} />
+          <Button label={busy ? t('onboarding.joining') : t('onboarding.join')} onPress={join} disabled={busy} testID="onb-join-submit" />
+          <Button label={t('common.back')} tone="ghost" onPress={() => { setMode('choose'); setErr(null); }} />
         </Card>
       ) : null}
 
       {mode === 'created' ? (
         <Card warm>
-          <H2>공간이 만들어졌어요 🎉</H2>
-          <Soft>아래 초대 코드를 배우자에게 보내 주세요. 코드를 입력하면 같은 공간에서 함께 기록할 수 있어요.</Soft>
+          <H2>{t('onboarding.createdTitle')}</H2>
+          <Soft>{t('onboarding.createdDesc')}</Soft>
           <Text style={styles.code} testID="issued-code" selectable>{formatInviteCode(issued)}</Text>
           <CopyButton text={issued} testID="onb-copy" />
-          <Button label="시작하기" onPress={start} testID="onb-start" />
+          <Button label={t('onboarding.start')} onPress={start} testID="onb-start" />
         </Card>
       ) : null}
 

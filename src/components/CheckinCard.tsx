@@ -6,6 +6,7 @@ import { memberIndex, memberTone } from './Bars';
 import { WithMemberSheet } from './WithMemberSheet';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem, type SpaceMember } from '@/domain/types';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 미완료 체크인 카드. 이 카드 주변에는 광고를 두지 않는다. */
 export function CheckinCard({ item, isNext, onCheck, members = [], currentUserId = '' }: {
@@ -34,13 +35,13 @@ export function CheckinCard({ item, isNext, onCheck, members = [], currentUserId
           <View style={{ flex: 1, gap: 4 }}>
             <View style={styles.meta}>
               <Text style={[styles.time, isNext && { color: colors.primary }]}>{item.scheduled_time}</Text>
-              {isNext ? <Badge tone="accent" label="다음 순서" icon="flag" /> : null}
+              {isNext ? <Badge tone="accent" label={t('today.nextUp')} icon="flag" /> : null}
               <Badge label={`${CATEGORY_EMOJI[item.category]} ${CATEGORY_LABEL[item.category]}`} tone="honey" />
             </View>
             <Text style={styles.title}>{item.title}</Text>
             <Pressable testID={`memo-toggle-${item.id}`} accessibilityRole="button" onPress={() => setOpen((o) => !o)} style={styles.memoLink} hitSlop={6}>
               <Ionicons name={open ? 'close-circle-outline' : 'create-outline'} size={16} color={colors.textSoft} />
-              <Text style={styles.memoText}>{open ? '메모 닫기' : '메모 추가'}</Text>
+              <Text style={styles.memoText}>{open ? t('today.memoClose') : t('today.memoAdd')}</Text>
             </Pressable>
           </View>
           {candidates.length > 0 ? (
@@ -48,7 +49,7 @@ export function CheckinCard({ item, isNext, onCheck, members = [], currentUserId
               testID={`with-toggle-${item.id}`}
               accessibilityRole="button"
               accessibilityState={{ selected: withIds.length > 0 }}
-              accessibilityLabel="함께 완료"
+              accessibilityLabel={t('today.doneTogether')}
               onPress={toggleWith}
               style={[styles.withChip, withIds.length > 0 && styles.withChipOn]}
             >
@@ -59,14 +60,14 @@ export function CheckinCard({ item, isNext, onCheck, members = [], currentUserId
                   ))}
                 </View>
               ) : <Ionicons name="people-outline" size={16} color={colors.textSoft} />}
-              <Text style={styles.withText}>함께</Text>
+              <Text style={styles.withText}>{t('today.together')}</Text>
             </Pressable>
           ) : null}
           <Animated.View style={{ transform: [{ scale }] }}>
             <Pressable
               testID={`checkin-${item.id}`}
               accessibilityRole="button"
-              accessibilityLabel={`${item.title} 완료`}
+              accessibilityLabel={t('today.doneA11y', { title: item.title })}
               onPressIn={() => press(0.95)}
               onPressOut={() => press(1)}
               onPress={() => { Keyboard.dismiss(); onCheck(note, withIds.length > 0 ? withIds : undefined); setNote(''); setOpen(false); setWithIds([]); }}
@@ -76,11 +77,11 @@ export function CheckinCard({ item, isNext, onCheck, members = [], currentUserId
               <View style={styles.checkCircle}>
                 <Ionicons name="checkmark-outline" size={20} color={colors.primary} />
               </View>
-              <Text style={styles.checkText}>완료</Text>
+              <Text style={styles.checkText}>{t('common.done')}</Text>
             </Pressable>
           </Animated.View>
         </View>
-        {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder="한 줄 메모 (선택)" placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} keyboardAppearance={keyboardAppearance} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} /> : null}
+        {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder={t('today.memoPlaceholder')} placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} keyboardAppearance={keyboardAppearance} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} /> : null}
         <WithMemberSheet visible={picking} members={members} currentUserId={currentUserId} selected={withIds} onChange={setWithIds} onClose={() => setPicking(false)} />
       </View>
     </FadeIn>

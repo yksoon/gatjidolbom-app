@@ -2,7 +2,7 @@ import { buildRedirectTo, NATIVE_REDIRECT, parseAuthParams, pickFlowType } from 
 import { resolveRoute } from '@/lib/routeGuard';
 import { execCommandCopy, copyText, type ClipboardEnv } from '@/lib/clipboard';
 import { formatInviteCode, isPlausibleInviteCode, normalizeInviteCode } from '@/lib/inviteCode';
-import { loginBlockReason, isProviderEnabled, MSG_SERVER_OFF } from '@/auth/providers';
+import { loginBlockReason, isProviderEnabled, msgServerOff } from '@/auth/providers';
 import { mapAuthError, previewOrigin } from '@/auth/errors';
 import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
 import { buildNaverAuthorizeUrl, encodeNaverState, naverFunctionUrl } from '@/auth/naver';
@@ -104,7 +104,7 @@ describe('초대 코드 유틸', () => {
 });
 
 describe('로그인 공급자 미설정 안내', () => {
-  it('서버 미연결이면 서버 안내', () => expect(loginBlockReason('apple', { serverConfigured: false, env: {} })).toBe(MSG_SERVER_OFF));
+  it('서버 미연결이면 서버 안내', () => expect(loginBlockReason('apple', { serverConfigured: false, env: {} })).toBe(msgServerOff()));
   it('공급자 키 미설정이면 해당 이름으로 안내', () => {
     expect(loginBlockReason('kakao', { serverConfigured: true, env: {} })).toBe('아직 카카오 로그인 키가 연결되지 않았어요.');
     expect(loginBlockReason('naver', { serverConfigured: true, env: { EXPO_PUBLIC_AUTH_NAVER_ENABLED: 'true' } })).toBe('아직 네이버 로그인 키가 연결되지 않았어요.');

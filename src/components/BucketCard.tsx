@@ -5,6 +5,7 @@ import { SplitBar } from './Bars';
 import type { BucketShare } from '@/domain/contribution';
 import type { SpaceMember } from '@/domain/types';
 import { radius, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 구간(시간대/카테고리) 1개: 양육자별 분담 스택 바 + 건수. 점수·순위 없이 분담만 보여 준다. */
 export function BucketCard({ title, bucket, members, badge, testID }: { title: string; bucket: BucketShare<string>; members: SpaceMember[]; badge?: string; testID?: string }) {
@@ -17,11 +18,11 @@ export function BucketCard({ title, bucket, members, badge, testID }: { title: s
         <Text style={styles.title} numberOfLines={1}>{title}</Text>
         {badge ? <Badge tone="coral" label={badge} /> : null}
       </View>
-      <Text style={styles.share}>전체의 {bucket.percent}%</Text>
+      <Text style={styles.share}>{t('contribution.shareOfAll', { percent: bucket.percent })}</Text>
       <SplitBar parts={bucket.byMember.map((m) => ({ id: m.userId, percent: m.percent }))} height={12} />
-      {none ? <Soft>아직 기록이 없어요</Soft> : (
+      {none ? <Soft>{t('contribution.noRecords')}</Soft> : (
         <View style={{ gap: 2 }}>
-          {bucket.byMember.map((m) => <Soft key={m.userId}>{nameOf(m.userId)} {m.percent}% · {m.count}건</Soft>)}
+          {bucket.byMember.map((m) => <Soft key={m.userId}>{nameOf(m.userId)} {m.percent}% · {t('common.countItems', { count: m.count })}</Soft>)}
         </View>
       )}
     </View>

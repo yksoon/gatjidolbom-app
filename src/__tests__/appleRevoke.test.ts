@@ -7,7 +7,7 @@ import {
   formBody,
   pemToDer,
 } from '../../supabase/functions/apple-revoke/helpers';
-import { MSG_APPLE_REVOKE_CANCELED, needsAppleRevoke, revokeAppleBeforeDelete } from '@/auth/appleRevoke';
+import { msgAppleRevokeCanceled, needsAppleRevoke, revokeAppleBeforeDelete } from '@/auth/appleRevoke';
 
 jest.mock('expo-apple-authentication', () => ({ signInAsync: jest.fn() }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -74,7 +74,7 @@ describe('앱 쪽 Apple 연결 해제', () => {
   it('재인증을 취소하면 탈퇴를 중단(함수 미호출)', async () => {
     apple.signInAsync.mockRejectedValue({ code: 'ERR_REQUEST_CANCELED' });
     const invoke = jest.fn();
-    await expect(revokeAppleBeforeDelete({ functions: { invoke } } as never)).rejects.toThrow(MSG_APPLE_REVOKE_CANCELED);
+    await expect(revokeAppleBeforeDelete({ functions: { invoke } } as never)).rejects.toThrow(msgAppleRevokeCanceled());
     expect(invoke).not.toHaveBeenCalled();
   });
 

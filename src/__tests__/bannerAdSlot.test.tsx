@@ -32,6 +32,7 @@ jest.mock('expo-router', () => {
 jest.mock('@/store/selectors', () => ({ usePlan: () => ({ showAds: mockShowAds }) }));
 
 import { BannerAdSlot } from '@/components/BannerAdSlot.native';
+import { useAdConsent } from '@/store/useAdConsent';
 import { useAdStatus } from '@/store/useAdStatus';
 
 let appStateCb: ((s: string) => void) | null = null;
@@ -43,6 +44,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   mockBanners.mounts = 0; mockBanners.renders = 0; mockBanners.props = null;
+  useAdConsent.setState({ canRequestAds: true });
   mockGate = null; mockFocused = true; mockShowAds = true; appStateCb = null;
   jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, cb: (s: string) => void) => {
     appStateCb = cb; return { remove: jest.fn() };
@@ -58,6 +60,19 @@ describe('BannerAdSlot (native)', () => {
     await flush();
     expect(mockBanners.mounts).toBe(0);
     open();
+    await flush();
+    expect(mockBanners.mounts).toBe(1);
+  });
+
+  it('canRequestAds=false 면 광고 요청 0(BannerAd 미마운트·슬롯 높이 0), true 가 되면 마운트', async () => {
+    useAdConsent.setState({ canRequestAds: false });
+    const before = useAdStatus.getState().requests;
+    const r = await render(<BannerAdSlot />);
+    await flush();
+    expect(mockBanners.mounts).toBe(0);
+    expect(useAdStatus.getState().requests).toBe(before);
+    expect(r.getByTestId('banner-ad-slot').props.style).toBeTruthy();
+    await act(async () => { useAdConsent.setState({ canRequestAds: true }); });
     await flush();
     expect(mockBanners.mounts).toBe(1);
   });

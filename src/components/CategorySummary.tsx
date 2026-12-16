@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card, H2 } from './ui';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, type Category } from '@/domain/types';
 import { useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 export interface CategoryCount { category: Category; done: number; total: number }
 
@@ -13,12 +14,12 @@ export function CategorySummary({ title, rows, showDone, testID }: { title: stri
   return (
     <View testID={testID}><Card>
       <H2>{title}</H2>
-      {shown.length === 0 ? <Text style={styles.empty}>쉬어가는 날이에요</Text> : null}
+      {shown.length === 0 ? <Text style={styles.empty}>{t('today.restDay')}</Text> : null}
       {shown.map((r) => (
         <View key={r.category} style={styles.item}>
           <View style={styles.head}>
             <Text style={styles.label}>{CATEGORY_EMOJI[r.category]} {CATEGORY_LABEL[r.category]}</Text>
-            <Text style={styles.count}>{showDone ? `${r.done}/${r.total}` : `${r.total}건`}</Text>
+            <Text style={styles.count}>{showDone ? `${r.done}/${r.total}` : t('common.countItems', { count: r.total })}</Text>
           </View>
           <View style={styles.track}><View style={[styles.fill, { width: `${showDone ? Math.round((r.done / r.total) * 100) : 100}%` }]} /></View>
         </View>

@@ -10,6 +10,7 @@ import { doneWho } from '@/domain/checkin';
 import { timeLabel } from '@/domain/kst';
 import { REACTIONS, REACTION_EMOJI, REACTION_LABEL, type CheckinLog, type Reaction, type SpaceMember } from '@/domain/types';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 완료한 돌봄 카드: '엄마 · 07:39 완료' + 공감 리액션 미니 칩 + 되돌리기. */
 export function DoneCard({ log, title, members, currentUserId, onReact, onUndo, onLeave, onChangeWith }: {
@@ -42,7 +43,7 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo, 
       style={[styles.card, together ? { backgroundColor: colors.sageSoft, borderColor: colors.sageLine } : { backgroundColor: tone.soft, borderColor: tone.line }]}
       testID={`log-${log.id}`}
       accessible={false}
-      accessibilityLabel={together ? `${who}가 ${time}에 완료한 ${title}` : `${who}님이 ${time}에 완료한 ${title}`}
+      accessibilityLabel={t(together ? 'today.doneByTogetherA11y' : 'today.doneByA11y', { who, time, title })}
     >
       {together ? (
         <View style={styles.barSplit}>
@@ -58,8 +59,8 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo, 
         </View>
         {log.applied_weight > 1 ? <Badge tone="coral" label={`×${log.applied_weight.toFixed(1)}`} /> : null}
         {mine ? (
-          <Pressable testID={`undo-${log.id}`} accessibilityRole="button" accessibilityLabel="미완료로 되돌리기" onPress={() => setConfirming(true)} style={styles.undoBtn}>
-            <Text style={styles.undoText}>미완료</Text>
+          <Pressable testID={`undo-${log.id}`} accessibilityRole="button" accessibilityLabel={t('today.undoA11y')} onPress={() => setConfirming(true)} style={styles.undoBtn}>
+            <Text style={styles.undoText}>{t('today.undo')}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -67,24 +68,24 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo, 
         <View style={styles.togetherRow}>
           {mine && onChangeWith && members.length > 1 ? (
             <Pressable testID={`edit-with-${log.id}`} accessibilityRole="link" onPress={() => setEditing(true)} style={styles.linkBtn}>
-              <Text style={styles.linkText}>함께한 사람 수정</Text>
+              <Text style={styles.linkText}>{t('today.editWith')}</Text>
             </Pressable>
           ) : null}
           {isWith && onLeave ? (
             <Pressable testID={`leave-${log.id}`} accessibilityRole="button" onPress={() => setLeaving(true)} style={styles.linkBtn}>
-              <Text style={styles.linkText}>나는 빠질게요</Text>
+              <Text style={styles.linkText}>{t('today.leaveWith')}</Text>
             </Pressable>
           ) : null}
         </View>
       ) : mine && !together && onChangeWith && members.length > 1 ? (
         <View style={styles.togetherRow}>
           <Pressable testID={`edit-with-${log.id}`} accessibilityRole="link" onPress={() => setEditing(true)} style={styles.linkBtn}>
-            <Text style={styles.linkText}>함께한 사람 추가</Text>
+            <Text style={styles.linkText}>{t('today.addWith')}</Text>
           </Pressable>
         </View>
       ) : null}
       {participant ? (
-        log.reaction ? <Text style={styles.sub}>{REACTION_EMOJI[log.reaction]} 상대가 “{REACTION_LABEL[log.reaction]}”라고 마음을 전했어요</Text> : null
+        log.reaction ? <Text style={styles.sub}>{t('today.reactionReceived', { emoji: REACTION_EMOJI[log.reaction], label: REACTION_LABEL[log.reaction] })}</Text> : null
       ) : (
         <View style={styles.chips}>
           {REACTIONS.map((r) => (
@@ -104,18 +105,18 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo, 
       )}
       <ConfirmDialog
         visible={confirming}
-        title={`'${title}'을(를) 미완료로 되돌릴까요?`}
-        message="완료 기록과 받은 마음이 함께 지워져요."
-        confirmLabel="미완료로 되돌리기"
+        title={t('today.undoConfirmTitle', { title })}
+        message={t('today.undoConfirmMsg')}
+        confirmLabel={t('today.undoConfirmOk')}
         tone="destructive"
         onConfirm={confirmUndo}
         onCancel={() => setConfirming(false)}
       />
       <ConfirmDialog
         visible={leaving}
-        title="이 기록에서 빠질까요?"
-        message="기록에서 내 이름만 빠져요. 돌봄 기록은 그대로 남아요."
-        confirmLabel="빠질게요"
+        title={t('today.leaveTitle')}
+        message={t('today.leaveMsg')}
+        confirmLabel={t('today.leaveOk')}
         onConfirm={() => { setLeaving(false); onLeave?.(log.id); }}
         onCancel={() => setLeaving(false)}
       />

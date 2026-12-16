@@ -1,3 +1,4 @@
+import { currentLocale, t } from '@/i18n';
 import { dateKey, makeKst, parseDateKey } from './kst';
 import type { CareSpace } from './types';
 
@@ -5,16 +6,16 @@ export type BabyDays = { kind: 'after'; day: number } | { kind: 'before'; daysLe
 
 /** 'YYYY-MM-DD' / 'YYYYMMDD' / 'YYYY.MM.DD' -> 'YYYY-MM-DD'. 빈 문자열은 value:null(지우기). */
 export function parseBirthInput(input: string, todayKey: string = dateKey(new Date())): { value: string | null; error?: string } {
-  const t = input.trim();
-  if (!t) return { value: null };
-  const m = /^(\d{4})[-.]?(\d{2})[-.]?(\d{2})$/.exec(t);
-  if (!m) return { value: null, error: '날짜는 2025-03-14 처럼 적어 주세요' };
+  const trimmed = input.trim();
+  if (!trimmed) return { value: null };
+  const m = /^(\d{4})[-.]?(\d{2})[-.]?(\d{2})$/.exec(trimmed);
+  if (!m) return { value: null, error: t('babyDays.errFormat') };
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const dt = new Date(Date.UTC(y, mo - 1, d));
-  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return { value: null, error: '없는 날짜예요' };
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return { value: null, error: t('babyDays.errInvalid') };
   const key = `${m[1]}-${m[2]}-${m[3]}`;
-  if (y < 2000) return { value: null, error: '2000년 이후 날짜를 적어 주세요' };
-  if (dayDiff(todayKey, key) > 300) return { value: null, error: '너무 먼 미래 날짜예요' };
+  if (y < 2000) return { value: null, error: t('babyDays.errOld') };
+  if (dayDiff(todayKey, key) > 300) return { value: null, error: t('babyDays.errFuture') };
   return { value: key };
 }
 
@@ -68,23 +69,25 @@ export function babyAge(birthKey: string, todayKey: string): { day: number; mont
 }
 
 export interface BabyMessage { text: string; sub: string | null; highlight: boolean }
-const SUBS = ['오늘도 둘이 함께라 든든해요', '작은 하루가 차곡차곡 쌓이고 있어요', '함께 돌보는 시간이 아기에게 큰 힘이에요', '오늘도 수고 많았어요, 우리 가족'];
+const SUB_COUNT = 4;
 
 /** 오늘 탭 만난 날 문구. 생일 미입력이면 null. 부부 공동 주어, 비교·순위 표현 없음. */
 export function babyMessage(space: Pick<CareSpace, 'baby_name' | 'baby_birth_date'>, todayKey: string): BabyMessage | null {
   if (!space.baby_birth_date) return null;
-  const name = space.baby_name?.trim() || '우리 아기';
+  const rawName = space.baby_name?.trim();
+  const name = rawName || t('babyDays.defaultName');
+  const ko = currentLocale() === 'ko';
   const r = babyDays(space.baby_birth_date, todayKey);
-  if (r.kind === 'before') return { text: `${withEul(name)} 만나기까지 D-${r.daysLeft}`, sub: null, highlight: false };
+  if (r.kind === 'before') return { text: t('babyDays.before', { who: ko ? withEul(name) : name, n: r.daysLeft }), sub: null, highlight: false };
   const { day, months, rest } = babyAge(space.baby_birth_date, todayKey);
   const anniversary = months >= 12 && months % 12 === 0 && rest === 0;
   if (day % 100 === 0 || anniversary) {
-    const label = day % 100 === 0 ? `${day}일` : `${months / 12}년`;
-    return { text: `오늘은 만난 지 ${label}, 함께 축하해요 🎉`, sub: null, highlight: true };
+    const text = day % 100 === 0 ? t('babyDays.celebrateDays', { day }) : t('babyDays.celebrateYears', { count: months / 12 });
+    return { text, sub: null, highlight: true };
   }
-  const sub = SUBS[day % SUBS.length];
-  const who = withJosa(name);
-  if (months === 0) return { text: `🌱 ${who} 만난 지 ${day}일째`, sub, highlight: false };
-  if (rest === 0) return { text: `🌱 ${who} 만난 지 꼭 ${months}개월 (${day}일)`, sub, highlight: false };
-  return { text: `🌱 ${who} 만난 지 ${months}개월 ${rest + 1}일째 (${day}일)`, sub, highlight: false };
+  const sub = t(`babyDays.sub_${day % SUB_COUNT}`);
+  const who = ko ? withJosa(name) : name;
+  if (months === 0) return { text: t('babyDays.daysOnly', { who, day }), sub, highlight: false };
+  if (rest === 0) return { text: t('babyDays.exactMonths', { who, count: months, day }), sub, highlight: false };
+  return { text: t('babyDays.monthsRest', { who, count: months, rest: rest + 1, day }), sub, highlight: false };
 }

@@ -6,6 +6,7 @@ import { feedbackText, handleResponse, type QuickDoneResult } from '@/lib/quickD
 import { setAppBadge } from '@/native/badge';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
+import { t } from '@/i18n';
 
 async function onResult(r: QuickDoneResult): Promise<void> {
   if (r.status === 'ok') {
@@ -19,7 +20,7 @@ async function onResult(r: QuickDoneResult): Promise<void> {
     if (app.ready) void app.resync();
   }
   try {
-    await Notifications.scheduleNotificationAsync({ content: { title: '같이돌봄', body: feedbackText(r) }, trigger: null });
+    await Notifications.scheduleNotificationAsync({ content: { title: t('common.appName'), body: feedbackText(r) }, trigger: null });
   } catch {
     // 피드백 실패 무시
   }

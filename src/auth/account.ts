@@ -1,4 +1,5 @@
 /** 계정 카드용 순수 함수: 로그인 공급자 판별 + 이메일 표시 규칙. */
+import { t } from '@/i18n';
 export type AuthProviderKind = 'apple' | 'google' | 'kakao' | 'naver' | 'email' | 'unknown';
 
 interface UserLike {
@@ -36,12 +37,11 @@ export function detectAuthProvider(user: UserLike | null | undefined): AuthProvi
   return 'unknown';
 }
 
-const NAME: Record<AuthProviderKind, string> = { apple: 'Apple', google: 'Google', kakao: '카카오', naver: '네이버', email: '이메일', unknown: '' };
+const providerName = (p: Exclude<AuthProviderKind, 'unknown'>): string => t(`auth.provider_${p}`);
 
 export function providerPhrase(p: AuthProviderKind): string {
-  if (p === 'unknown') return '로그인 중';
-  // 받침 유무: Apple/카카오/네이버/Google/이메일 모두 '로'
-  return `${NAME[p]}로 로그인 중`;
+  if (p === 'unknown') return t('auth.signedIn');
+  return t('auth.signedInWith', { name: providerName(p) });
 }
 
 /** "엄마 · Apple로 로그인 중" */
@@ -63,10 +63,10 @@ export function accountEmail(user: UserLike | null | undefined): string | null {
 /** 릴레이/가상 이메일은 숨기고 보조 문구, 실제 이메일은 그대로. */
 export function displayEmail(email: string | null | undefined, p: AuthProviderKind): string {
   if (!email || isNaverSyntheticEmail(email) || isKakaoSyntheticEmail(email)) {
-    if (p === 'naver') return '이메일 정보 없음(네이버 로그인)';
-    if (p === 'kakao') return '이메일 정보 없음(카카오 로그인)';
-    return '이메일 정보 없음';
+    if (p === 'naver') return t('auth.noEmailVia', { name: providerName('naver') });
+    if (p === 'kakao') return t('auth.noEmailVia', { name: providerName('kakao') });
+    return t('auth.noEmail');
   }
-  if (isApplePrivateRelay(email)) return '이메일 비공개(Apple 이메일 가리기)';
+  if (isApplePrivateRelay(email)) return t('auth.emailPrivate');
   return email;
 }

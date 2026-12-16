@@ -2,7 +2,7 @@
   "expo": {
     "name": "같이돌봄",
     "slug": "gatjidolbom",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "gatjidolbom",
@@ -20,9 +20,12 @@
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleDevelopmentRegion": "ko",
+        "CFBundleDevelopmentRegion": "en",
         "CFBundleLocalizations": [
-          "ko"
+          "en",
+          "ko",
+          "ja",
+          "es"
         ]
       }
     },
@@ -42,7 +45,21 @@
     },
     "plugins": [
       "expo-router",
-      ["expo-screen-orientation", { "initialOrientation": "PORTRAIT_UP" }],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["en", "ko", "ja", "es"],
+            "android": ["en", "ko", "ja", "es"]
+          }
+        }
+      ],
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "PORTRAIT_UP"
+        }
+      ],
       "expo-apple-authentication",
       [
         "expo-splash-screen",
@@ -157,7 +174,10 @@
       "checkAutomatically": "ON_LOAD"
     },
     "locales": {
-      "ko": "./locales/ko.json"
+      "ko": "./locales/ko.json",
+      "en": "./locales/en.json",
+      "ja": "./locales/ja.json",
+      "es": "./locales/es.json"
     }
   }
 }

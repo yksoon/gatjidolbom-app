@@ -3,6 +3,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { nativeDriver, useReduceMotion } from '@/utils/motion';
 import { radius, useTheme, useThemedStyles, type Palette, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 0 -> 1 로 반복 재생되는 값. 동작 줄이기면 완성 상태(1)로 고정. 위젯 해제 시 정지. */
 function useLoop(total: number, reduce: boolean | null, useNative: boolean): Animated.Value {
@@ -38,7 +39,7 @@ export function CheckinIllustration() {
       <View style={[styles.card, shadow.card]}>
         <Ionicons name="moon-outline" size={26} color={colors.sageDark} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.cardTitle}>새벽 수유</Text>
+          <Text style={styles.cardTitle}>{t('welcome.illDawnFeed')}</Text>
           <Text style={styles.cardSub}>03:00</Text>
         </View>
         <View style={styles.checkWrap}>
@@ -53,9 +54,9 @@ export function CheckinIllustration() {
 }
 
 const chipsFor = (colors: Palette) => [
-  { emoji: '💛', label: '고마워', bg: colors.coralSoft },
-  { emoji: '👏', label: '최고', bg: colors.sageSoft },
-  { emoji: '🌙', label: '야간 수고했어', bg: colors.sand },
+  { emoji: '💛', get label() { return t('reactions.heart'); }, bg: colors.coralSoft },
+  { emoji: '👏', get label() { return t('reactions.thanks'); }, bg: colors.sageSoft },
+  { emoji: '🌙', get label() { return t('reactions.night_hug'); }, bg: colors.sand },
 ];
 
 /** 2) 리액션 칩이 톡톡 떠오름 */
@@ -96,14 +97,14 @@ export function BalanceIllustration() {
     <View style={styles.stage} testID="welcome-art-3">
       <View style={[styles.gaugeCard, shadow.card]}>
         <View style={styles.gaugeLabels}>
-          <Text style={[styles.who, { color: colors.coralDark }]}>엄마</Text>
-          <Text style={[styles.who, { color: colors.sageDark }]}>아빠</Text>
+          <Text style={[styles.who, { color: colors.coralDark }]}>{t('common.mom')}</Text>
+          <Text style={[styles.who, { color: colors.sageDark }]}>{t('common.dad')}</Text>
         </View>
         <View style={styles.track}>
           <Animated.View style={{ width: left, height: '100%', backgroundColor: colors.pastelA }} />
           <View style={{ flex: 1, backgroundColor: colors.sage, opacity: 0.55 }} />
         </View>
-        <Text style={styles.gaugeNote}>평일 저녁 · 함께 정한 가중치 반영</Text>
+        <Text style={styles.gaugeNote}>{t('welcome.illGaugeNote')}</Text>
       </View>
     </View>
   );

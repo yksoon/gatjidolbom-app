@@ -5,9 +5,10 @@ import { router } from 'expo-router';
 import { Button, Screen, Soft, H1 } from '@/components/ui';
 import { consumeAuthUrl } from '@/auth/authService';
 import { mapAuthError } from '@/auth/errors';
-import { MSG_SERVER_OFF } from '@/auth/providers';
+import { msgServerOff } from '@/auth/providers';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/store/useAuth';
+import { t } from '@/i18n';
 
 /**
  * 로그인 복귀 화면. pkce 면 ?code 교환, implicit/네이버면 #access_token 해시로 세션을 만든 뒤
@@ -17,7 +18,7 @@ export default function AuthCallback() {
   const nativeUrl = Linking.useURL();
   const done = useRef(false);
   const [asyncError, setError] = useState<string | null>(null);
-  const error = asyncError ?? (isSupabaseConfigured() ? null : MSG_SERVER_OFF);
+  const error = asyncError ?? (isSupabaseConfigured() ? null : msgServerOff());
 
   useEffect(() => {
     if (done.current) return;
@@ -34,7 +35,7 @@ export default function AuthCallback() {
         if (!existing.data.session) await consumeAuthUrl(client, url);
         await useAuth.getState().refreshFromSession();
         const { status, hasSpace } = useAuth.getState();
-        if (status !== 'authed') return setError('로그인을 확인하지 못했어요. 다시 시도해 주세요.');
+        if (status !== 'authed') return setError(t('auth.callbackFailed'));
         router.replace(hasSpace ? '/' : '/onboarding');
       } catch (e) {
         setError(mapAuthError(e instanceof Error ? e : String(e)));
@@ -58,9 +59,9 @@ export default function AuthCallback() {
   return (
     <Screen>
       <View style={{ gap: 12, paddingTop: 48 }}>
-        <H1>{error ? '로그인에 실패했어요' : '로그인 중이에요…'}</H1>
-        <View testID="callback-message"><Soft>{error ?? '잠시만 기다려 주세요.'}</Soft></View>
-        {error ? <Button label="로그인 화면으로" onPress={() => router.replace('/login')} testID="callback-back" /> : null}
+        <H1>{error ? t('auth.callbackFailTitle') : t('auth.callbackLoading')}</H1>
+        <View testID="callback-message"><Soft>{error ?? t('auth.callbackWait')}</Soft></View>
+        {error ? <Button label={t('auth.toLogin')} onPress={() => router.replace('/login')} testID="callback-back" /> : null}
       </View>
     </Screen>
   );

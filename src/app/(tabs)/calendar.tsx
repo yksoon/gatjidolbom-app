@@ -7,7 +7,8 @@ import { CategorySummary, type CategoryCount } from '@/components/CategorySummar
 import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { ScheduleSheet } from '@/components/ScheduleSheet';
 import { ScheduleRow } from '@/components/ScheduleRow';
-import { addDaysKey, dateKey, dowOfKey, DOW_LABEL } from '@/domain/kst';
+import { addDaysKey, dateKey, dowOfKey } from '@/domain/kst';
+import { formatMonthDay, weekdayShortNames } from '@/i18n/format';
 import { itemsForDate, logsForItemOnDate } from '@/domain/schedule';
 import { participantsOf } from '@/domain/checkin';
 import { DoneWhoLine } from '@/components/DoneWhoLine';
@@ -15,6 +16,8 @@ import { CATEGORIES, CATEGORY_LABEL, type CheckinLog, type ScheduleItem } from '
 import { useApp } from '@/store/useApp';
 import { useToday } from '@/store/useToday';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
+import { KstNotice } from '@/components/KstNotice';
 
 export default function CalendarScreen() {
   const { schedule = [], logs = [], members = [], addSchedule, setScheduleActive, updateSchedule, deleteSchedule, pullRefresh, refreshing } = useApp();
@@ -70,32 +73,33 @@ export default function CalendarScreen() {
   return (
     <Screen banner onRefresh={pullRefresh} refreshing={refreshing} aside={<>
       <View style={styles.rowBetween}>
-        <H1>우리 가족 캘린더</H1>
+        <H1>{t('calendar.title')}</H1>
         {selected !== todayKey ? (
           <Pressable testID="go-today" accessibilityRole="button" onPress={() => setSelected(todayKey)} style={styles.todayBtn}>
             <Ionicons name="today-outline" size={16} color={colors.primary} />
-            <Text style={styles.todayText}>오늘로</Text>
+            <Text style={styles.todayText}>{t('calendar.toToday')}</Text>
           </Pressable>
         ) : null}
       </View>
+      <KstNotice />
       {split ? (
         <>
           <MonthGrid selected={selected} todayKey={todayKey} schedule={schedule} onSelect={setSelected} togetherDays={togetherDays} />
-          <CategorySummary title="이번 주 일정 한눈에" rows={weekCounts} testID="week-summary" />
+          <CategorySummary title={t('calendar.weekSummary')} rows={weekCounts} testID="week-summary" />
         </>
       ) : (
         <Card>
           <View style={styles.weekNav}>
-            <IconButton name="chevron-back" label="지난주" onPress={() => setSelected(addDaysKey(selected, -7))} testID="week-prev" color={colors.primary} />
+            <IconButton name="chevron-back" label={t('calendar.prevWeek')} onPress={() => setSelected(addDaysKey(selected, -7))} testID="week-prev" color={colors.primary} />
             <Soft>{weekStart.slice(5).replace('-', '/')} ~ {week[6].slice(5).replace('-', '/')}</Soft>
-            <IconButton name="chevron-forward" label="다음주" onPress={() => setSelected(addDaysKey(selected, 7))} testID="week-next" color={colors.primary} />
+            <IconButton name="chevron-forward" label={t('calendar.nextWeek')} onPress={() => setSelected(addDaysKey(selected, 7))} testID="week-next" color={colors.primary} />
           </View>
           <View style={styles.week}>
             {week.map((k, i) => {
               const on = k === selected;
               return (
-                <Pressable key={k} testID={`day-${k}`} accessibilityLabel={`${Number(k.slice(8))}일${togetherDays.has(k) ? ', 함께한 돌봄 있음' : ''}`} accessibilityState={{ selected: on }} onPress={() => setSelected(k)} style={[styles.cell, on && styles.cellOn]}>
-                  <Text style={[styles.dow, on && { color: colors.onPrimary }]}>{DOW_LABEL[i]}</Text>
+                <Pressable key={k} testID={`day-${k}`} accessibilityLabel={`${t('calendar.dayNumber', { day: Number(k.slice(8)) })}${togetherDays.has(k) ? t('calendar.hasTogether') : ''}`} accessibilityState={{ selected: on }} onPress={() => setSelected(k)} style={[styles.cell, on && styles.cellOn]}>
+                  <Text style={[styles.dow, on && { color: colors.onPrimary }]}>{weekdayShortNames()[i]}</Text>
                   <Text style={[styles.day, on && { color: colors.onPrimary }]}>{Number(k.slice(8))}</Text>
                   <View style={styles.dots}>
                     <View style={[styles.dot, k === todayKey && { backgroundColor: on ? colors.onPrimary : colors.primary }]} />
@@ -109,16 +113,16 @@ export default function CalendarScreen() {
       )}
     </>}>
       <View style={styles.rowBetween}>
-        <H2>{selected.slice(5).replace('-', '월 ')}일 일정</H2>
-        <Button label="새 일정" icon="add" onPress={() => { setEditing(null); setOpen(true); }} testID="add-schedule" />
+        <H2>{t('calendar.dayTitle', { date: formatMonthDay(selected) })}</H2>
+        <Button label={t('calendar.newSchedule')} icon="add" onPress={() => { setEditing(null); setOpen(true); }} testID="add-schedule" />
       </View>
-      {items.length === 0 ? <Card><Soft>이 날은 비어 있어요. 여유로운 하루도 좋아요.</Soft></Card> : null}
+      {items.length === 0 ? <Card><Soft>{t('calendar.emptyDay')}</Soft></Card> : null}
       {items.map((it) => (
         <ScheduleRow key={it.id} item={it} onEdit={() => { setEditing(it); setOpen(true); }} onToggle={(v) => setScheduleActive(it.id, v)} doneLogs={doneByItem.get(it.id)} members={members} />
       ))}
       {quickLogs.length > 0 ? (
         <Card>
-          <H2>따로 기록한 돌봄</H2>
+          <H2>{t('calendar.separateLogs')}</H2>
           {quickLogs.map((l) => (
             <View key={l.id} style={{ gap: 2 }}>
               <Text style={styles.quickTitle} numberOfLines={2}>{l.note ?? CATEGORY_LABEL[l.category]}</Text>

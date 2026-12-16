@@ -5,6 +5,7 @@ import { Soft } from './ui';
 import { babyMessage } from '@/domain/babyDays';
 import type { CareSpace } from '@/domain/types';
 import { radius, touch, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 오늘 탭 헤더 아래 '만난 날' 감성 문구. 부부 공동 주어, 비교·순위 표현 없음. 광고와 무관한 스크롤 콘텐츠. */
 export function BabyDaysLine({ space, todayKey }: { space: Pick<CareSpace, 'baby_name' | 'baby_birth_date'>; todayKey: string }) {
@@ -13,8 +14,8 @@ export function BabyDaysLine({ space, todayKey }: { space: Pick<CareSpace, 'baby
   const paren = msg ? / \([^)]*\)$/.exec(msg.text) : null;
   if (!msg) {
     return (
-      <Pressable testID="baby-days-empty" accessibilityRole="link" accessibilityLabel="아기 생일 입력하러 설정으로 이동" onPress={() => router.push('/settings')} style={styles.link}>
-        <Soft>🌱 아기 생일을 적어 두면 만난 날을 함께 세어 드려요</Soft>
+      <Pressable testID="baby-days-empty" accessibilityRole="link" accessibilityLabel={t('baby.goSettingsA11y')} onPress={() => router.push('/settings')} style={styles.link}>
+        <Soft>{t('baby.emptyPrompt')}</Soft>
       </Pressable>
     );
   }

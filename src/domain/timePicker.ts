@@ -1,4 +1,5 @@
 /** 시간 선택 UI 용 순수 계산. 저장 형식은 기존과 같은 'HH:mm'(24시간)·'YYYY-MM-DD'(KST) 이다. */
+import { lazyLabels, t } from '@/i18n';
 import { addDaysKey } from './kst';
 
 export type Period = 'AM' | 'PM';
@@ -27,10 +28,10 @@ export function from12h(period: Period, hour12: number, minute: number): string 
   return `${pad(hour)}:${pad(minute)}`;
 }
 
-/** '오후 3:30' */
+/** 12시간 표기(시간 선택 UI 와 동일): ko '오후 3:30' / en '3:30 PM' */
 export function formatTimeKo(hhmm: string): string {
   const c = to12h(hhmm);
-  return `${c.period === 'AM' ? '오전' : '오후'} ${c.hour12}:${pad(c.minute)}`;
+  return t('timePicker.clockFmt', { period: t(c.period === 'AM' ? 'timePicker.am' : 'timePicker.pm'), h: c.hour12, m: pad(c.minute) });
 }
 
 /** 분 칩(00..50) 중 가장 가까운 값. 55 이상은 50. */
@@ -54,8 +55,8 @@ export function addMinutes(date: string, hhmm: string, delta: number): DateTime 
 
 export type QuickKind = 'now' | 'plus30' | 'plus60' | 'evening';
 
-export const QUICK_LABEL: Record<QuickKind, string> = { now: '지금', plus30: '30분 후', plus60: '1시간 후', evening: '저녁' };
 export const QUICK_KINDS: QuickKind[] = ['now', 'plus30', 'plus60', 'evening'];
+export const QUICK_LABEL: Record<QuickKind, string> = lazyLabels('timePicker', QUICK_KINDS);
 export const EVENING_HHMM = '19:00';
 
 /** 빠른 선택. now 는 오늘 날짜와 현재 시각(KST). 지금·N분 후는 10분 단위로 올림, 저녁은 오늘 19:00(지났으면 내일). */
@@ -76,10 +77,10 @@ export const DURATION_MAIN = [30, 60, 120] as const;
 export const DURATION_MORE = [15, 45, 90, 180] as const;
 
 export function formatDuration(min: number): string {
-  if (min < 60) return `${min}분`;
+  if (min < 60) return t('timePicker.min', { n: min });
   const h = Math.floor(min / 60);
   const r = min % 60;
-  return r === 0 ? `${h}시간` : h === 0 ? `${r}분` : `${h}시간 ${r}분`;
+  return r === 0 ? t('timePicker.hour', { n: h }) : t('timePicker.hourMin', { h, m: r });
 }
 
 /** 종료 = 시작 + 길이. 자정을 넘으면 nextDay. */

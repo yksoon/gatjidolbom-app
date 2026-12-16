@@ -29,7 +29,7 @@ beforeEach(() => {
 describe('usePush', () => {
   it('sync: 권한이 허용이면 토큰을 RPC 로 등록하고 서버 설정을 불러온다', async () => {
     await usePush.getState().sync('u1');
-    expect(rpc).toHaveBeenCalledWith('register_push_token', { p_token: 'ExponentPushToken[abc]', p_platform: 'ios' });
+    expect(rpc).toHaveBeenCalledWith('register_push_token', { p_token: 'ExponentPushToken[abc]', p_platform: 'ios', p_locale: 'ko' });
     expect(usePush.getState().token).toBe('ExponentPushToken[abc]');
     expect(usePush.getState().prefs).toEqual({ schedule_enabled: true, schedule_lead_minutes: 10, checkin_enabled: false });
   });

@@ -16,6 +16,8 @@ import { CATEGORIES, CATEGORY_LABEL } from '@/domain/types';
 import { useApp } from '@/store/useApp';
 import { useToday } from '@/store/useToday';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
+import { KstNotice } from '@/components/KstNotice';
 
 const PREVIEW_COUNT = 2;
 
@@ -53,7 +55,7 @@ export default function TodayScreen() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  if (!ready || !space) return <Screen onRefresh={pullRefresh} refreshing={refreshing}><Soft>우리 가족 공간을 불러오고 있어요…</Soft></Screen>;
+  if (!ready || !space) return <Screen onRefresh={pullRefresh} refreshing={refreshing}><Soft>{t('today.loading')}</Soft></Screen>;
 
   const shown = expanded ? view.doneLogs : view.doneLogs.slice(0, PREVIEW_COUNT);
   const hidden = view.doneLogs.length - shown.length;
@@ -65,7 +67,7 @@ export default function TodayScreen() {
     setSheet(false);
     smooth();
     await quickLog(k, withIds);
-    setToast('빠른 기록을 남겼어요. 잘못 눌렀다면 완료 목록에서 되돌릴 수 있어요.');
+    setToast(t('today.quickToast'));
   };
 
   return (
@@ -77,7 +79,7 @@ export default function TodayScreen() {
           <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: rate.percent }}>
             <View style={[styles.fill, { width: `${rate.percent}%` }]} />
           </View>
-          <Text style={styles.progress} testID="progress-label">오늘 {rate.done}/{rate.total} · {rate.percent}%</Text>
+          <Text style={styles.progress} testID="progress-label">{t('today.progress', { done: rate.done, total: rate.total, percent: rate.percent })}</Text>
         </View>
         <View style={styles.segment} accessibilityRole="radiogroup">
           {members.filter((m) => m.role === 'parent').map((m) => {
@@ -92,15 +94,17 @@ export default function TodayScreen() {
         </View>
       </View>
 
+      <KstNotice />
+
       <BabyDaysLine space={space} todayKey={key} />
 
       {error ? <Soft style={{ color: colors.coralDark }}>{error}</Soft> : null}
 
-      {split ? <CategorySummary title="오늘의 돌봄 현황" rows={catRows} showDone testID="today-summary" /> : null}
+      {split ? <CategorySummary title={t('today.summaryTitle')} rows={catRows} showDone testID="today-summary" /> : null}
       {split ? (
         <Card>
-          <H2>오늘의 하루 흐름</H2>
-          {todayItems.length === 0 ? <Soft>오늘은 쉬어가는 날이에요</Soft> : null}
+          <H2>{t('today.flowTitle')}</H2>
+          {todayItems.length === 0 ? <Soft>{t('today.restDayToday')}</Soft> : null}
           {todayItems.map((it) => {
             const done = logsForItemOnDate(logs, it.id, key).length > 0;
             return (
@@ -115,16 +119,16 @@ export default function TodayScreen() {
       ) : null}
     </>}>
       <View style={styles.sectionHead}>
-        <H2>지금 챙길 돌봄{view.pending.length ? ` (${view.pending.length})` : ''}</H2>
+        <H2>{t('today.pendingTitle')}{view.pending.length ? ` (${view.pending.length})` : ''}</H2>
         <Pressable testID="quick-log-open" accessibilityRole="button" onPress={() => setSheet(true)} style={styles.quickBtn}>
           <Ionicons name="add" size={20} color={colors.primary} />
-          <Text style={styles.quickText}>빠른 기록</Text>
+          <Text style={styles.quickText}>{t('today.quickLog')}</Text>
         </Pressable>
       </View>
       {view.pending.length === 0 ? (
         <View style={styles.celebrate} testID="celebrate-banner">
           <Ionicons name={rate.total === 0 ? 'leaf' : 'sparkles'} size={22} color={colors.accent} />
-          <Text style={styles.emptyText}>{rate.total === 0 ? '오늘은 쉬어가는 날이에요' : '오늘 챙길 돌봄을 모두 함께 해냈어요'}</Text>
+          <Text style={styles.emptyText}>{rate.total === 0 ? t('today.restDayToday') : t('today.allDone')}</Text>
         </View>
       ) : null}
       {view.pending.map((it) => (
@@ -133,13 +137,13 @@ export default function TodayScreen() {
 
       {view.doneLogs.length > 0 ? (
         <View style={{ gap: 8, marginTop: 8 }}>
-          <H2>{`완료한 돌봄 (${view.doneLogs.length})`}</H2>
+          <H2>{`${t('today.doneTitle')} (${view.doneLogs.length})`}</H2>
           {shown.map((l) => (
             <DoneCard key={l.id} log={l} title={titleOf(l)} members={members} currentUserId={currentUserId ?? ''} onReact={toggleReaction} onUndo={(id) => { smooth(); void undoCheckin(id); }} onLeave={(id) => { smooth(); void leaveCheckin(id); }} onChangeWith={(id, ids) => { void setCheckinWith(id, ids); }} />
           ))}
           {view.doneLogs.length > PREVIEW_COUNT ? (
             <Pressable testID="done-toggle" accessibilityRole="button" onPress={() => { smooth(); setExpanded((e) => !e); }} style={styles.moreBtn}>
-              <Text style={styles.moreText}>{expanded ? '접기' : `이전 완료 기록 더보기 (${hidden})`}</Text>
+              <Text style={styles.moreText}>{expanded ? t('today.collapse') : t('today.showMore', { hidden })}</Text>
               <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
             </Pressable>
           ) : null}

@@ -107,6 +107,11 @@ export class LocalMockRepository implements Repository {
     s.space.baby_birth_date = p.birthDate;
     await this.persist();
   }
+  async updateSpaceTimeZone(zone: string) {
+    const s = await this.ensure();
+    s.space.time_zone = zone;
+    await this.persist();
+  }
   async updateMemberName(userId: string, name: string) {
     const s = await this.ensure();
     const m = s.members.find((x) => x.user_id === userId);

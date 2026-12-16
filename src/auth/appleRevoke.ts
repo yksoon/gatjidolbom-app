@@ -1,9 +1,10 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { t } from '@/i18n';
 import { isAppleCancel } from './appleNative';
 import { mapAuthError } from './errors';
 
-export const MSG_APPLE_REVOKE_CANCELED = 'Apple 확인을 취소해서 탈퇴를 진행하지 않았어요. 탈퇴하려면 Apple 확인이 필요해요.';
+export const msgAppleRevokeCanceled = (): string => t('auth.appleRevokeCanceled');
 
 /** Edge Function 오류 응답({message})이 있으면 그 한국어 메시지를 쓴다. */
 async function functionErrorMessage(error: unknown): Promise<string> {
@@ -32,10 +33,10 @@ export async function revokeAppleBeforeDelete(client: SupabaseClient): Promise<v
     const cred = await AppleAuthentication.signInAsync({ requestedScopes: [] });
     code = cred.authorizationCode;
   } catch (e) {
-    if (isAppleCancel(e)) throw new Error(MSG_APPLE_REVOKE_CANCELED);
-    throw new Error('Apple 확인에 실패했어요. 잠시 후 다시 시도해 주세요.');
+    if (isAppleCancel(e)) throw new Error(msgAppleRevokeCanceled());
+    throw new Error(t('auth.appleRevokeFailed'));
   }
-  if (!code) throw new Error('Apple 확인 정보를 받지 못했어요. 다시 시도해 주세요.');
+  if (!code) throw new Error(t('auth.appleRevokeNoInfo'));
   const { error } = await client.functions.invoke('apple-revoke', { body: { authorization_code: code } });
   if (error) throw new Error(await functionErrorMessage(error));
 }

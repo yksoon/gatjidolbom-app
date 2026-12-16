@@ -2,9 +2,10 @@ import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius, touch, useThemedStyles, type Theme } from '@/theme';
+import { t } from '@/i18n';
 
 /** 웹/iOS/Android 공통 확인 대화상자(Alert.alert 는 웹에서 동작하지 않는다). 광고는 넣지 않는다. */
-export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel = '취소', tone = 'default', onConfirm, onCancel }: {
+export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel = t('common.cancel'), tone = 'default', onConfirm, onCancel }: {
   visible: boolean; title: string; message?: string; confirmLabel: string; cancelLabel?: string;
   tone?: 'default' | 'destructive'; onConfirm: () => void; onCancel: () => void;
 }) {

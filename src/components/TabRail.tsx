@@ -54,7 +54,7 @@ export function TabRail({ state, descriptors, emitter, navigateToTab }: RailTabP
             style={[styles.item, focused && styles.itemOn]}
           >
             <Ionicons name={focused ? icons[0] : icons[1]} size={22} color={color} />
-            <Text style={[styles.label, { color }]} numberOfLines={1}>{label}</Text>
+            <Text style={[styles.label, { color }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
           </Pressable>
         );
       })}
@@ -66,5 +66,5 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   rail: { backgroundColor: colors.bg, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.border, alignItems: 'stretch' },
   item: { height: 56, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 2 },
   itemOn: { backgroundColor: colors.sageSoft },
-  label: { fontWeight: '700', fontSize: 10 },
+  label: { fontWeight: '700', fontSize: 10, lineHeight: 12, textAlign: 'center', maxWidth: '100%', paddingHorizontal: 2 },
 });

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { CATEGORIES, type Category, type WeightSlot } from './types';
 import { clampWeight, resolveWeight } from './weights';
 
@@ -17,27 +18,27 @@ export interface CoreWeightRule {
 export const CORE_WEIGHT_RULES: CoreWeightRule[] = [
   {
     id: 'night',
-    title: '야간·새벽 돌봄',
-    range: '23:00 ~ 07:00',
+    get title() { return t('coreWeights.night_title'); },
+    get range() { return t('coreWeights.night_range'); },
     defaultWeight: 1.5,
     targets: CATEGORIES.map((category) => ({ category, time_slot: 'night' as const })),
-    hint: '모든 돌봄에 적용돼요. 밤에 한 약·외출도 이 값을 먼저 따라요.',
+    get hint() { return t('coreWeights.night_hint'); },
   },
   {
     id: 'outing',
-    title: '등·하원 및 병원 외출',
-    range: '야간 외 시간',
+    get title() { return t('coreWeights.outing_title'); },
+    get range() { return t('coreWeights.outing_range'); },
     defaultWeight: 1.3,
     targets: [{ category: 'outing', time_slot: 'all' }],
-    hint: '야간(23:00~07:00)에는 야간 값이 먼저 적용돼요.',
+    get hint() { return t('coreWeights.outing_hint'); },
   },
   {
     id: 'medicine',
-    title: '투약·아플 때 집중 케어',
-    range: '야간 외 시간',
+    get title() { return t('coreWeights.medicine_title'); },
+    get range() { return t('coreWeights.medicine_range'); },
     defaultWeight: 1.2,
     targets: [{ category: 'medicine', time_slot: 'all' }],
-    hint: '야간(23:00~07:00)에는 야간 값이 먼저 적용돼요.',
+    get hint() { return t('coreWeights.medicine_hint'); },
   },
 ];
 
