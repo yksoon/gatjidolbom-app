@@ -50,8 +50,9 @@
         "metadataPath": "./store/ios/store.config.json"
       },
       "android": {
-        "track": "internal",
-        "releaseStatus": "draft"
+        "serviceAccountKeyPath": "/root/.persist/secrets/.secrets-play-key.json",
+        "track": "alpha",
+        "releaseStatus": "completed"
       }
     }
   }

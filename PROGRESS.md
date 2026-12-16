@@ -1,5 +1,6 @@
 # 같이돌봄 (gatjidolbom-app) Progress Tracker
 
+- **제출 (2026-12-16 #3, Android 1.0.5 vc7 Alpha):** Play Publisher API(서비스 계정 키 /root/.persist/secrets/.secrets-play-key.json) 연동, eas.json submit.production.android = alpha/completed/serviceAccountKeyPath. `eas submit` 후 API edits로 릴리즈 노트·ko/en/ja/es-ES/es-419 listing·이미지 교체 commit 완료. 국가 목록(countryavailability)·데이터 보안(CSV)은 API로 처리 불가/위험 → 사용자 수동(Play 콘솔).
 - **완료 (2026-12-16 #2, 해외 법규 보완, QA PASS 488):** 점검 문서 docs/compliance/2026-12-16-global-legal-review.md. ASC 배포 국가에서 EEA·UK·CH 31개국 제외(store/ios/territories.md, 남은 144개국). 출산 예정일 = 민감/건강정보 → 미래 날짜 입력 시 명시적 동의·동의 기록·철회 시 삭제·서버 트리거 차단(0013 원격 적용, 미동의 미래 예정일 0건), 로그인·설정에 기기 언어별 방침·약관 링크. 커밋 bec5b9e·23e7c4f push, OTA 1.0.5 런타임만 iOS 63c087cd-06f0-4aa7-abd1-f0c9d9c4a088 / Android 03efa580-48a1-42e8-b870-cdaa2b68f4b2(1.0.3·1.0.4 백포트 없음 — 미래 예정일 신규 저장은 서버가 거부). 방침·약관 4개 언어 개정(EEA 고지·국외 이전(서울, 적정성 결정)·18세·준거법 단서·APPI 28·32조·이동권) yksoon.github.io 608daea, 시행 2026-12-16. 개인정보처리방침 갱신 완료.
   - 사용자 할 일: Play 테스트 국가에서 EEA·UK·CH 제외, ASC 라벨(아기 정보·건강)·Play 데이터 보안(건강 '예') — store/compliance-checklist-2026-12.md, AdMob 방침 URL 오타 수정.
   - 다음: EU 재개 시 DSA 트레이더 신고·EU/UK 대리인 지정(docs/policy-drafts/OPEN-QUESTIONS.md R1~R4), 법률 검토 권장 L1~L10, 앱 내 데이터 내보내기(이동권), IAP 활성화 전 EU 철회권·特商法 표기.
