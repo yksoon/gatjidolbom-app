@@ -426,7 +426,7 @@
     "dateA11y": "Date {{date}}",
     "start": "From",
     "startA11y": "Start time {{time}}, tap to change",
-    "length": "Flexible window",
+    "length": "Time range",
     "repeatDays": "Repeat on",
     "exact": "Exact time",
     "windowNone": "We'll remind you at the start time",

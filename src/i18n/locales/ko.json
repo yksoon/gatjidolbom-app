@@ -426,7 +426,7 @@
     "dateA11y": "날짜 {{date}}",
     "start": "언제부터",
     "startA11y": "시작 시간 {{time}}, 눌러서 바꾸기",
-    "length": "여유 시간",
+    "length": "시간 범위",
     "repeatDays": "반복 요일",
     "exact": "정시",
     "windowNone": "정시에 알려 드려요",

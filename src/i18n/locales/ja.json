@@ -426,7 +426,7 @@
     "dateA11y": "日付 {{date}}",
     "start": "いつから",
     "startA11y": "開始時刻 {{time}}、タップして変更",
-    "length": "余裕の時間",
+    "length": "時間の幅",
     "repeatDays": "繰り返す曜日",
     "exact": "時間ちょうど",
     "windowNone": "開始時刻にお知らせします",

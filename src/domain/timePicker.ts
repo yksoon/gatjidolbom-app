@@ -72,9 +72,8 @@ export function quickPick(kind: QuickKind, now: DateTime): DateTime {
   return { date: r.date, time: r.time };
 }
 
-/** 길이 선택지(분). 칩 3개 + 확장 시트. */
-export const DURATION_MAIN = [30, 60, 120] as const;
-export const DURATION_MORE = [15, 45, 90, 180] as const;
+/** 시간 범위 선택지(분). 30분부터 1시간 간격. */
+export const DURATION_OPTIONS = [30, 60, 120, 180, 240, 300, 360] as const;
 
 export function formatDuration(min: number): string {
   if (min < 60) return t('timePicker.min', { n: min });

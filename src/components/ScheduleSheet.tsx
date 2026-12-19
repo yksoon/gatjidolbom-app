@@ -4,7 +4,7 @@ import { BottomSheet, Button, Chip, SheetBody, Soft } from './ui';
 import { TimePickerSheet } from './TimePickerSheet';
 import { addDaysKey, dateKey, timeLabel } from '@/domain/kst';
 import { formatDayWithDow, weekdayShortNames } from '@/i18n/format';
-import { DURATION_MAIN, DURATION_MORE, QUICK_KINDS, QUICK_LABEL, endOf, formatDuration, formatTimeKo, quickPick } from '@/domain/timePicker';
+import { DURATION_OPTIONS, QUICK_KINDS, QUICK_LABEL, endOf, formatDuration, formatTimeKo, quickPick } from '@/domain/timePicker';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, type Category, type ScheduleItem, type ScheduleType } from '@/domain/types';
 import type { NewSchedule } from '@/data/repository';
 import { radius, space, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
@@ -44,7 +44,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   const [pickerOpen, setPickerOpen] = useState(false);
   // 시간대 창(분). null = 정시(창 없음). 알림은 시작 시각에만 간다.
   const [windowMin, setWindowMin] = useState<number | null>(item?.window_minutes ?? null);
-  const [moreDur, setMoreDur] = useState(false);
+  const durationOptions = windowMin !== null && !(DURATION_OPTIONS as readonly number[]).includes(windowMin) ? [...DURATION_OPTIONS, windowMin].sort((x, y) => x - y) : DURATION_OPTIONS;
 
   const applyQuick = (k: (typeof QUICK_KINDS)[number]) => {
     const now = new Date();
@@ -122,17 +122,13 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
             <Text style={styles.timeText}>{TIME_RE.test(time) ? formatTimeKo(time) : time}</Text>
           </Pressable>
         </View>
-        <View style={styles.line}>
+        <View style={styles.rangeBlock}>
           <Text style={styles.lineLabel}>{t('calendar.length')}</Text>
-          <View style={[styles.lineRight, { flexWrap: 'wrap' }]}>
+          <View style={styles.wrap}>
             <Chip testID="dur-exact" label={t('calendar.exact')} selected={windowMin === null} onPress={() => setWindowMin(null)} />
-            {DURATION_MAIN.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={windowMin === d} onPress={() => setWindowMin(d)} />)}
-            <Chip testID="dur-more" label="…" selected={moreDur || (windowMin !== null && !(DURATION_MAIN as readonly number[]).includes(windowMin))} onPress={() => setMoreDur((v) => !v)} />
+            {durationOptions.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={windowMin === d} onPress={() => setWindowMin(d)} />)}
           </View>
         </View>
-        {moreDur ? (
-          <View style={styles.wrap}>{DURATION_MORE.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={windowMin === d} onPress={() => setWindowMin(d)} />)}</View>
-        ) : null}
         <Text style={styles.endText} testID="schedule-window-hint">
           {end
             ? t(end.nextDay ? 'calendar.windowHintNextDay' : 'calendar.windowHint', { start: formatTimeKo(TIME_RE.test(time) ? time : '09:00'), end: formatTimeKo(end.time) })
@@ -158,6 +154,7 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   panel: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xs },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch.min, gap: space.sm },
+  rangeBlock: { gap: space.xs },
   lineLabel: { fontSize: 15, fontWeight: '700', color: colors.text },
   lineRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, justifyContent: 'flex-end' },
   step: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },

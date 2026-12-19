@@ -68,4 +68,13 @@ describe('일정 시간 선택 UI', () => {
     await render(<ScheduleSheet visible item={item} defaultDate="2026-12-07" onClose={() => {}} onSave={() => {}} onDelete={() => {}} />);
     expect(within(screen.getByTestId('sheet-footer')).getByTestId('schedule-delete')).toBeTruthy();
   });
+  it('목록에 없는 저장값(45)은 추가 칩으로 선택 상태 유지', async () => {
+    const onSave = jest.fn();
+    const w = { ...item, window_minutes: 45 } as ScheduleItem;
+    await render(<ScheduleSheet visible item={w} defaultDate="2026-12-07" onClose={() => {}} onSave={onSave} />);
+    expect(screen.getByTestId('dur-45')).toBeTruthy();
+    expect(screen.queryByTestId('dur-15')).toBeNull();
+    await fireEvent.press(screen.getByTestId('schedule-save'));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ window_minutes: 45 }));
+  });
 });
