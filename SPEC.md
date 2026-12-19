@@ -1,29 +1,39 @@
-# SPEC — 설정 '언어' 메뉴 (2026-12-17)
+# SPEC — 설정 초대 코드 [공유] 버튼 (2026-12-19)
 
 ## Goal & Release Type
-설정 탭에서 앱 언어를 '기기 설정 따르기'(기본)/한국어/English/日本語/Español 중 직접 고르고, 즉시 반영·재시작 후에도 유지한다.
-기존 i18next·expo-localization·AsyncStorage만 사용(새 네이티브 모듈·app.json 변경 없음). [배포 유형: JS-OTA] — 대상 런타임은 main HEAD = 1.0.6(iOS b326f6b1 / Android 24346269)만, 1.0.5 백포트 없음(신기능). 빌드 지시 없음.
+설정 탭 초대 코드 행에 [공유] 버튼을 추가해 상대방에게 앱 소개·코드·다운로드 링크를 한 번에 보낸다(복사 버튼 유지).
+네이티브는 RN 내장 `Share`, 웹은 `navigator.share` → 미지원·실패 시 `copyText` 폴백. 새 패키지·app.json 변경 없음. 딥링크 범위 제외.
+[배포 유형: JS-OTA] — 1.0.6 런타임(iOS b326f6b1 / Android 24346269) fingerprint 불변 필수. N-1(1.0.5) 백포트 없음(신기능). 빌드 지시 없음.
 
-## [DEV] Tasks (gatjidolbom-dev) — graphify query "detectLanguage syncLanguageWithDevice" 먼저
-1. `src/i18n/languagePref.ts`(신규, themeStore 패턴): `LANGUAGE_KEY='gatjidolbom.language.v1'`, `LanguagePref = 'system' | Lang`, `parseLanguagePref(raw)`(미지원 값→null), zustand `useLanguageStore {pref, hydrated, hydrate(), setPref(p)}`. 'system'은 저장하지 않고 `removeItem`(테마와 동일: 명시 선택만 저장). 저장 실패는 삼키고 이번 실행엔 반영.
-2. `src/i18n/index.ts`: 모듈 변수 `userPref: Lang|null` + `setUserLanguage(lang|null)`. `detectLanguage()` = `forcedLanguage() ?? userPref ?? resolveLanguage(getLocales())`. `syncLanguageWithDevice()`는 userPref 있으면 false(기기 변경 무시). `applyLanguagePref(pref)` = setUserLanguage → `instance.changeLanguage(detectLanguage())`, 바뀌었으면 true.
-3. `src/app/_layout.tsx`: `useDeviceLanguage`를 `useAppLanguage`로 확장 — ① hydrate 후 applyLanguagePref ② store pref 구독 시 applyLanguagePref → `setLang(currentLocale())`(기존 `SafeAreaProvider key={lang}` 리마운트로 전체 재렌더) ③ 포그라운드 sync 유지. 깜빡임 방지: `bootReady`가 언어 hydrate 완료(또는 실패)도 기다리게(최대 대기 없이 AsyncStorage 1회). 리마운트 시 BootSplash 재생 금지(`returning`/완료 플래그 유지), 현재 라우트(설정 탭) 유지 확인. 라우트 가드 분기 불변.
-4. 푸시 언어: 언어 변경(실효 언어가 바뀐 경우만) 후 authed+supabase+token 있으면 `registerPushToken(client, token, platform, currentLocale())` 재호출(`usePush`에 `refreshLocale()` 추가, 실패 무시·다음 sync에서 재시도). 서버 `push_tokens.locale`이 선택 언어를 따름 — SQL·Edge 변경 없음.
-5. 자동 추종 확인(코드 변경 불필요, 테스트로 고정): 서버 오류문(`serverErrors.ts` currentLocale), 날짜/시간 포맷(`format.ts` tag()), 방침·약관 링크(`policyUrl` 기본 인자 currentLocale — 설정·로그인·DueConsentSheet), `babyDays`/`insight` 조사. 시간대는 공간 time_zone 그대로(언어와 무관).
-6. 로그인 수단 순서(`login.tsx:43`): 그대로 `isKoreanAudience(currentLocale(), deviceRegion())` — 선택 언어 ko면 카카오·네이버 우선, 지역 KR이면 언어와 무관하게 국내 우선 유지(설정은 로그인 후라 로그인 전 선택은 기기 언어 또는 직전 저장값 적용).
-7. 로그아웃·탈퇴 시 언어 선택은 기기 설정이라 유지(삭제하지 않음, 테마와 동일).
-8. 테스트(`src/__tests__/languagePref.test.ts(x)` 신규 + i18n.test 보강): parse·저장/삭제·hydrate 복원, userPref가 기기 언어보다 우선, 'system' 복귀 시 기기 언어, userPref 있을 때 syncLanguageWithDevice false, policyUrl·formatDayWithDow·serverErrors가 선택 언어 반영, refreshLocale가 새 locale로 RPC 호출, LanguageCard 선택 시 store·AsyncStorage 반영. afterEach로 pref·언어 원복.
-9. 완료 조건: `npx tsc --noEmit`·`npx expo lint`·`npm test`·`npx expo export --platform web --output-dir /tmp/gdb-lang`(후 삭제) 통과 + `npx expo-updates fingerprint:generate --platform ios`/`android` 최상위 hash가 b326f6b1… / 24346269…와 동일. 다르면 중단·보고(package.json·app.json 수정 금지).
+## [DEV] Tasks
+- 작업 전 `graphify query "CopyButton inviteCode copyText"`로 위치 확인 후 해당 파일만 연다. 수정 후 `graphify update .`.
+1. `src/lib/inviteShare.ts`(신규, 순수 로직 + 주입형 env — `clipboard.ts`의 `ClipboardEnv` 패턴 그대로)
+   - `INVITE_SHARE_URL = POLICY_URLS.home` (`@/constants`, 실제 존재 확인: https://yksoon.github.io/gatjidolbom/). 하드코딩 중복 금지.
+   - `buildInviteShareMessage(rawCode: string, url = INVITE_SHARE_URL): string` → `t('settings.shareMessage', { code: formatInviteCode(rawCode), url })`. 결과 trim, 빈 code면 throw 대신 rawCode 그대로.
+   - `type ShareResult = 'shared' | 'dismissed' | 'copied' | 'manual'`
+   - `interface ShareEnv { isWeb: boolean; nativeShare?: (msg: string) => Promise<{ action: string }>; webShare?: (data: { text: string }) => Promise<void>; copy: (text: string) => Promise<CopyResult> }`
+   - `shareInvite(rawCode, env = defaultShareEnv()): Promise<ShareResult>` 분기:
+     - 네이티브: `nativeShare(msg)` → action === `Share.dismissedAction` → 'dismissed', 그 외 'shared'. 예외 시 `copy(msg)` 결과 반환.
+     - 웹: `webShare` 있으면 호출 → 성공 'shared'; `AbortError`(사용자 취소) → 'dismissed'; 그 외 오류 → `copy(msg)`. `webShare` 없으면 바로 `copy(msg)`.
+   - `defaultShareEnv()`: `Platform.OS==='web'`, `nativeShare: (m) => Share.share({ message: m })`(iOS는 message만 — url 필드 별도 금지, 링크 중복 방지), `webShare: navigator.share ? (d) => navigator.share(d) : undefined`, `copy: copyText`.
+2. `src/components/ShareButton.tsx`(신규): `Button tone="ghost" icon="share-outline"` label `t('settings.shareInvite')`, testID prop.
+   - 결과 'copied' → 2초간 라벨 `t('settings.shareCopied')` + icon checkmark. 'manual' → `CopyButton`과 동일한 수동 복사 모달 재사용(모달 부분을 `CopyButton`에서 `ManualCopyModal`로 추출해 공유, 동작·testID `manual-copy-*` 불변). 'dismissed'/'shared' → 아무 표시 없음. 연타 방지(busy 중 무시).
+3. `src/app/(tabs)/settings.tsx` 139-142행: 코드 텍스트 아래(또는 같은 행) `CopyButton` 옆에 `<ShareButton rawCode={rawCode} testID="share-invite" />`. `copy-invite`·`invite-code` testID 유지. 로컬 안내 코드(`LOCAL…`)일 때도 동작(테스트 데이터).
+4. i18n `src/i18n/locales/{ko,en,ja,es}.json` `settings`에 3키 추가: `shareInvite`(공유/Share/共有/Compartir), `shareCopied`(공유 문구를 복사했어요 / Message copied / メッセージをコピーしました / Mensaje copiado), `shareMessage`:
+   - ko: "같이돌봄에서 함께 육아 기록해요! 초대 코드: {{code}}\n앱 받기: {{url}}"
+   - en/ja/es는 같은 구조로 자연스럽게 번역(앱 이름은 각 언어 표기 GatjiCare/いっしょ育児/Crianza Juntos — 기존 locale의 앱 이름 키 값과 일치시킬 것). 보간 문법은 기존 locale 파일 방식 확인 후 동일하게.
+5. 테스트 `src/__tests__/inviteShare.test.ts`(신규): ① 메시지에 포맷된 코드·URL 포함(ko/en 1개씩) ② 네이티브 shared/dismissed ③ 네이티브 예외 → copy 폴백 ④ 웹 webShare 성공 / AbortError → dismissed / 기타 오류 → copy ⑤ 웹 webShare 없음 → copy('copied'·'manual' 전달). 기존 clipboard·CopyButton 테스트 회귀 없음.
+6. 검증: tsc / expo lint / npm test / web export / `fingerprint:generate --platform ios`·`android` 최상위 hash = b326f6b1… / 24346269… 확인(다르면 중단·보고). package.json·app.json·.gitignore 수정 금지.
 
-## [DESIGN] Tasks (gatjidolbom-design, DEV 후 순차)
-- `src/components/LanguageCard.tsx`(신규, ThemeCard와 같은 Card+Chip 구조, `useThemedStyles`·토큰만): 제목 `settings.languageTitle`, 설명 `settings.languageDesc`, Chip 5개 testID `language-system|ko|en|ja|es`. 언어명은 번역하지 않는 고유 이름 상수(한국어·English·日本語·Español), '기기 설정 따르기'만 번역 키 `settings.language_system`(4개 언어 locales json에 3키 추가: ko '기기 설정 따르기', en 'Use device language', ja '端末の設定に従う', es 'Usar idioma del dispositivo'). system 칩에 현재 기기 언어 보조표기 가능(예: '기기 설정 따르기 (English)').
-- 배치: `src/app/(tabs)/settings.tsx` `<ThemeCard />` 바로 아래. 접근성: Chip `accessibilityState.selected`, 각 언어명에 해당 언어 `accessibilityLanguage`(iOS) 지정.
-- 체크: 배너 위치·높이 불변(카드 추가로 체크인 버튼 인접 없음, 설정 탭 최하단 배너 1개 유지), Duo 분할(`Screen aside`)·레일에서 칩 줄바꿈 정상, 다크 대비 4.5:1, es/ja 긴 문자열 잘림 없음. 공정성 UX 영향 없음(경쟁 표현 없음).
+## [DESIGN] Tasks
+- 호출 불필요(기존 `Button` ghost 재사용). 단, DEV가 버튼 2개로 행이 좁은 폭(375pt)·aside 열에서 줄바꿈 깨지면 코드 텍스트 한 줄 + 아래 버튼 2개 행(`gap 8`, 각 touch.min 이상)으로 배치.
+- 공정성/광고 체크: 설정 카드 안 버튼이라 배너(Screen banner, 스크롤 밖)와 무관. 색은 theme 토큰만.
 
 ## [DOCS] Tasks
-- 개인정보 변동 없음(언어 선택은 기기 로컬 저장, 서버에 새 항목 없음 — push_tokens.locale은 기존 수집 항목, 값의 출처만 '기기 언어'→'앱 언어 설정'). 방침 갱신 불필요. 1.0.7 스토어 whatsNew 후보 한 줄만 store/ 메모(선택).
+- 개인정보 수집 항목 변동 없음(초대 코드는 기존 데이터, 공유는 OS 시트로 사용자가 직접 전송, 서버 전송·로그 없음) → 방침 갱신 불필요.
+- 후속(선택, 이번 범위 밖): 랜딩 https://yksoon.github.io/gatjidolbom/ 에 App Store(https://apps.apple.com/app/id6843891942) 버튼 추가, Play는 프로덕션 출시 후. 다국어 랜딩 없음 → web-docs-ops 별도 작업.
 
 ## [QA] Acceptance Criteria
-1. 언어 전환: 설정에서 English→日本語→기기 설정 따르기 선택 시 화면 전체 즉시 전환, 설정 탭 유지·BootSplash 재생 없음, 앱 강제 종료·재실행 후 선택 유지(웹 프리뷰 새로고침으로 확인), '기기 설정 따르기' 저장 시 AsyncStorage 키 삭제.
-2. 연동: 선택 언어로 날짜/요일 포맷·서버 오류문·방침/약관 URL(언어별 페이지)·로그인 수단 순서(ko 선택 시 국내 우선)가 바뀌고, 푸시 토큰 재등록 RPC에 새 locale 전달(테스트). 명시 선택 중 기기 언어 변경 후 포그라운드 복귀해도 선택 언어 유지.
-3. 회귀: 검증 4종 통과(테스트 수 496 이상), fingerprint iOS/Android 1.0.6 런타임과 동일, 라우트 가드 4분기·세션 검증·테마 선택·배너 규칙 불변, 웹 export 정상.
+1. 웹 프리뷰(`navigator.share` 없는 데스크톱 HTTP): [공유] 클릭 시 메시지(소개+`XXXX-XXXX`+URL)가 복사되고 '복사했어요' 안내, 클립보드 불가 시 수동 복사 모달.
+2. 단위 테스트 전 분기 통과, 기존 [코드 복사] 버튼·`manual-copy-*` 모달 회귀 없음, 4개 locale 키 누락 없음(locale 키 일치 테스트 통과).
+3. fingerprint iOS b326f6b1 / Android 24346269 불변, package.json·app.json 무변경 → OTA 가능 확인. UX 금지사항(하드코딩 색, 배너 인접) 스캔 통과.

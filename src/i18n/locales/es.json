@@ -478,6 +478,9 @@
     "perk3": "Añadir cuidadores (abuelos, niñera)"
   },
   "settings": {
+    "shareInvite": "Compartir",
+    "shareCopied": "Mensaje copiado",
+    "shareMessage": "¡Registremos juntos el cuidado del bebé en Crianza Juntos! Código de invitación: {{code}}\nDescarga la app: {{url}}",
     "title": "Ajustes",
     "family": "Nuestra familia",
     "familyDesc": "Si cambias el nombre de la familia o el apelativo de cada uno, se refleja enseguida en Hoy y Flujo de cuidados.",

@@ -478,6 +478,9 @@
     "perk3": "Add caregivers (grandparents, babysitters)"
   },
   "settings": {
+    "shareInvite": "Share",
+    "shareCopied": "Message copied",
+    "shareMessage": "Let's track baby care together in GatjiCare! Invite code: {{code}}\nGet the app: {{url}}",
     "title": "Settings",
     "family": "Our family",
     "familyDesc": "Changing the family name or how you're called updates the Today and Care flow screens right away.",

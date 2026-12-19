@@ -478,6 +478,9 @@
     "perk3": "돌봄 도우미(조부모·베이비시터) 추가"
   },
   "settings": {
+    "shareInvite": "공유",
+    "shareCopied": "공유 문구를 복사했어요",
+    "shareMessage": "같이돌봄에서 함께 육아 기록해요! 초대 코드: {{code}}\n앱 받기: {{url}}",
     "title": "설정",
     "family": "우리 가족",
     "familyDesc": "가족 이름과 부르는 호칭을 바꾸면 오늘·돌봄 흐름 화면에 바로 반영돼요.",

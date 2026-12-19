@@ -19,6 +19,7 @@ import { PremiumCard } from '@/components/PremiumCard';
 import { PaywallModal } from '@/components/PaywallModal';
 import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
+import { ShareButton } from '@/components/ShareButton';
 import { POLICY_URLS, policyUrl } from '@/constants';
 import { CORE_WEIGHT_RULES, coreWeightValue } from '@/domain/coreWeights';
 import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, SLOT_LABEL, TIME_SLOTS } from '@/domain/types';
@@ -138,7 +139,10 @@ export default function SettingsScreen() {
         <Soft>{t('settings.inviteDesc')}</Soft>
         <View style={styles.rowBetween}>
           <Text style={styles.code} testID="invite-code" selectable>{code}</Text>
+        </View>
+        <View style={styles.rowBetween}>
           <CopyButton text={rawCode} testID="copy-invite" />
+          <ShareButton rawCode={rawCode} testID="share-invite" />
         </View>
         {plan.tier === 'paid' || PAID_UPSELL_VISIBLE ? <Button label={t('settings.addCaregiver')} icon="person-add-outline" tone="ghost" onPress={addCaregiver} testID="add-caregiver" /> : null}
         {plan.tier === 'free' && PAID_UPSELL_VISIBLE ? <Soft>{t('settings.caregiverPremium')}</Soft> : null}
