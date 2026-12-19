@@ -1,3 +1,5 @@
+import { usePendingInvite } from '@/lib/pendingInvite';
+
 /**
  * 시스템(딥링크)으로 들어온 경로를 앱 라우트로 바꾸는 순수 함수.
  * 카카오 로그인 취소 시 `gatjidolbom:///oauth?error=access_denied` 처럼 앱 라우트가 아닌 인증 잔여 URL 이 들어와도
@@ -22,6 +24,18 @@ const isOauthResidue = (p: string) => /^\/(oauth|kakaolink|kakao[0-9a-z]*)(\/|$)
 export function mapNativePath(raw: string, status: NativeIntentAuth): string {
   const path = pathOf(raw);
   if (path === '/auth/callback' || path.startsWith('/auth/callback/')) return raw; // 기존 로그인 복귀 흐름
+  if (path === '/invite' || path === '/invite/') {
+    // 초대 링크: 코드를 보관하고 홈으로 보낸다(이후 기존 가드가 로그인/온보딩/홈으로 분기)
+    const q = /[?&]code=([^&#]*)/.exec(raw);
+    let code = '';
+    try {
+      code = q ? decodeURIComponent(q[1]) : '';
+    } catch {
+      code = '';
+    }
+    usePendingInvite.getState().capture(code);
+    return '/';
+  }
   if (isOauthResidue(path)) return status === 'authed' ? '/' : '/login';
   return raw;
 }

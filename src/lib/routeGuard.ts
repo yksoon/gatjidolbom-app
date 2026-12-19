@@ -14,9 +14,12 @@ export interface GuardInput {
 
 const isCallback = (p: string) => p === '/auth/callback' || p.startsWith('/auth/callback/');
 
+const isInvite = (p: string) => p === '/invite' || p.startsWith('/invite/');
+
 /** 이동해야 할 경로를 반환한다. null 이면 현재 화면 유지. */
 export function resolveRoute({ status, hasSpace, pathname, welcomeSeen = true }: GuardInput): string | null {
   if (status === 'loading') return null;
+  if (isInvite(pathname)) return null; // 초대 라우트가 코드를 보관하고 직접 이동한다
   if (isCallback(pathname)) return null; // 콜백 화면이 직접 세션을 처리하고 이동한다
   const onLogin = pathname === '/login' || pathname === '/welcome';
   const onOnboarding = pathname === '/onboarding';

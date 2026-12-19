@@ -603,5 +603,10 @@
     "withMembersOnly": "Only members of the same care space can be recorded as having helped.",
     "withMembersEdit": "Only the person who logged it can change who took part, or you can remove only yourself.",
     "notMember": "Only members of this family space can do this."
+  },
+  "invite": {
+    "alreadyInSpace": "You're already in a family space, so the invite link was not used.",
+    "prefilledHint": "Code received from an invite link",
+    "loginHint": "Sign in to join right away with code {code}"
   }
 }

@@ -1,39 +1,35 @@
-# SPEC — 설정 초대 코드 [공유] 버튼 (2026-12-19)
+# SPEC — 초대 링크로 앱 열고 가족 공간 합류 (2026-12-19)
 
 ## Goal & Release Type
-설정 탭 초대 코드 행에 [공유] 버튼을 추가해 상대방에게 앱 소개·코드·다운로드 링크를 한 번에 보낸다(복사 버튼 유지).
-네이티브는 RN 내장 `Share`, 웹은 `navigator.share` → 미지원·실패 시 `copyText` 폴백. 새 패키지·app.json 변경 없음. 딥링크 범위 제외.
-[배포 유형: JS-OTA] — 1.0.6 런타임(iOS b326f6b1 / Android 24346269) fingerprint 불변 필수. N-1(1.0.5) 백포트 없음(신기능). 빌드 지시 없음.
+공유 링크 한 번으로 설치된 앱이 열리고 초대 코드가 합류 화면에 자동 입력되게 한다(미설치면 웹 초대 페이지에서 코드 복사 + 스토어 안내).
+[배포 유형: JS-OTA(앱) + 웹사이트 정적 페이지] — app.json scheme `gatjidolbom`은 1.0.6 네이티브에 이미 포함(iOS CFBundleURLSchemes, Android scheme intent-filter는 prebuild가 자동 생성) → app.json·plugins·package.json 수정 금지, fingerprint iOS b326f6b1 / Android 24346269 불변 필수. 빌드 지시 없음. 2단계(Universal/App Links)는 아래 설계만, 원격 빌드 없음.
 
-## [DEV] Tasks
-- 작업 전 `graphify query "CopyButton inviteCode copyText"`로 위치 확인 후 해당 파일만 연다. 수정 후 `graphify update .`.
-1. `src/lib/inviteShare.ts`(신규, 순수 로직 + 주입형 env — `clipboard.ts`의 `ClipboardEnv` 패턴 그대로)
-   - `INVITE_SHARE_URL = POLICY_URLS.home` (`@/constants`, 실제 존재 확인: https://yksoon.github.io/gatjidolbom/). 하드코딩 중복 금지.
-   - `buildInviteShareMessage(rawCode: string, url = INVITE_SHARE_URL): string` → `t('settings.shareMessage', { code: formatInviteCode(rawCode), url })`. 결과 trim, 빈 code면 throw 대신 rawCode 그대로.
-   - `type ShareResult = 'shared' | 'dismissed' | 'copied' | 'manual'`
-   - `interface ShareEnv { isWeb: boolean; nativeShare?: (msg: string) => Promise<{ action: string }>; webShare?: (data: { text: string }) => Promise<void>; copy: (text: string) => Promise<CopyResult> }`
-   - `shareInvite(rawCode, env = defaultShareEnv()): Promise<ShareResult>` 분기:
-     - 네이티브: `nativeShare(msg)` → action === `Share.dismissedAction` → 'dismissed', 그 외 'shared'. 예외 시 `copy(msg)` 결과 반환.
-     - 웹: `webShare` 있으면 호출 → 성공 'shared'; `AbortError`(사용자 취소) → 'dismissed'; 그 외 오류 → `copy(msg)`. `webShare` 없으면 바로 `copy(msg)`.
-   - `defaultShareEnv()`: `Platform.OS==='web'`, `nativeShare: (m) => Share.share({ message: m })`(iOS는 message만 — url 필드 별도 금지, 링크 중복 방지), `webShare: navigator.share ? (d) => navigator.share(d) : undefined`, `copy: copyText`.
-2. `src/components/ShareButton.tsx`(신규): `Button tone="ghost" icon="share-outline"` label `t('settings.shareInvite')`, testID prop.
-   - 결과 'copied' → 2초간 라벨 `t('settings.shareCopied')` + icon checkmark. 'manual' → `CopyButton`과 동일한 수동 복사 모달 재사용(모달 부분을 `CopyButton`에서 `ManualCopyModal`로 추출해 공유, 동작·testID `manual-copy-*` 불변). 'dismissed'/'shared' → 아무 표시 없음. 연타 방지(busy 중 무시).
-3. `src/app/(tabs)/settings.tsx` 139-142행: 코드 텍스트 아래(또는 같은 행) `CopyButton` 옆에 `<ShareButton rawCode={rawCode} testID="share-invite" />`. `copy-invite`·`invite-code` testID 유지. 로컬 안내 코드(`LOCAL…`)일 때도 동작(테스트 데이터).
-4. i18n `src/i18n/locales/{ko,en,ja,es}.json` `settings`에 3키 추가: `shareInvite`(공유/Share/共有/Compartir), `shareCopied`(공유 문구를 복사했어요 / Message copied / メッセージをコピーしました / Mensaje copiado), `shareMessage`:
-   - ko: "같이돌봄에서 함께 육아 기록해요! 초대 코드: {{code}}\n앱 받기: {{url}}"
-   - en/ja/es는 같은 구조로 자연스럽게 번역(앱 이름은 각 언어 표기 GatjiCare/いっしょ育児/Crianza Juntos — 기존 locale의 앱 이름 키 값과 일치시킬 것). 보간 문법은 기존 locale 파일 방식 확인 후 동일하게.
-5. 테스트 `src/__tests__/inviteShare.test.ts`(신규): ① 메시지에 포맷된 코드·URL 포함(ko/en 1개씩) ② 네이티브 shared/dismissed ③ 네이티브 예외 → copy 폴백 ④ 웹 webShare 성공 / AbortError → dismissed / 기타 오류 → copy ⑤ 웹 webShare 없음 → copy('copied'·'manual' 전달). 기존 clipboard·CopyButton 테스트 회귀 없음.
-6. 검증: tsc / expo lint / npm test / web export / `fingerprint:generate --platform ios`·`android` 최상위 hash = b326f6b1… / 24346269… 확인(다르면 중단·보고). package.json·app.json·.gitignore 수정 금지.
+## [DEV] Tasks — gatjidolbom-dev (graphify query로 nativeIntent·routeGuard·onboarding·inviteShare 먼저 확인)
+1. `src/lib/pendingInvite.ts`(신규): Zustand `usePendingInvite {code|null, savedAt}` + AsyncStorage `gatjidolbom.pendingInvite.v1` 영속(웹 OAuth 리다이렉트 대비). `capture(raw)`: `normalizeInviteCode`→`isPlausibleInviteCode` 실패면 무시, 성공 시 메모리 즉시 set + 저장(fire-and-forget, 실패 무시). `hydrate()`(bootstrap 때 1회, 24시간 TTL 지나면 삭제), `consume()`/`clear()`. **signOut 세션 정리에서 지우지 않는다**(부팅 잔여세션 정리 중에 받은 코드 유실 방지, TTL로만 만료).
+2. `src/lib/nativeIntent.ts` `mapNativePath`: 경로가 `/invite`면 쿼리 `code` 추출→`capture`, 반환 `'/'`(이후 기존 가드가 상태별 분기). `/auth/callback`·카카오 OAuth 잔여 처리 순서·동작 불변. 잘못된/없는 code도 `'/'`.
+3. `src/app/invite.tsx`(신규 라우트, 웹·폴백용, UI 없음): `useLocalSearchParams().code`→`capture`→`router.replace('/')`. `src/lib/routeGuard.ts`: `/invite`는 `/auth/callback`처럼 가드 통과(null) — invite 화면이 직접 이동.
+4. `src/app/onboarding.tsx`: 마운트 시(및 pending 변경 시) pending code 있으면 `mode='join'`, 코드 칸 `formatInviteCode`로 채움, 이름 칸 포커스. 자동 합류 금지(사용자가 '참여하기' 눌러야 기존 `joinSpace` 실행). 합류 성공 또는 사용자가 '새로 만들기' 선택 시 `clear()`. 합류 실패(만료·없는 코드)는 기존 오류 표시 그대로, pending은 clear.
+5. 이미 공간 소속(authed+hasSpace)으로 pending 존재: `src/hooks/useInviteLinkNotice.ts`(신규)를 `(tabs)/index.tsx`에서 1회 호출 → pending 코드가 내 공간 코드와 같으면 조용히 clear, 다르면 기존 Alert/ConfirmDialog로 `invite.alreadyInSpace` 안내 후 clear(공간 이동 기능 없음).
+6. `src/lib/inviteShare.ts`: `buildInviteUrl(rawCode)` = `https://yksoon.github.io/gatjidolbom/invite.html?code=${formatInviteCode(code)}`(encodeURIComponent), 메시지 url에 사용. 메시지 본문 코드 줄 유지(locale `settings.shareMessage` 그대로).
+7. locales ko/en/ja/es: `invite.alreadyInSpace`, `invite.prefilledHint`("초대 링크로 받은 코드예요"), `invite.loginHint`("로그인하면 코드 {code}로 바로 참여할 수 있어요") 추가. 4종 키 일치 테스트 통과.
+8. 테스트: pendingInvite(정규화·무효 무시·TTL), mapNativePath(`gatjidolbom://invite?code=c6xl-eflb`→'/' + capture, 콜백·카카오 회귀), routeGuard(`/invite` 통과), inviteShare(URL 포함). 
+완료 조건: tsc·expo lint·npm test·expo export web 전부 통과 + `fingerprint:generate --platform ios/android` hash가 b326f6b1/24346269와 동일. 로컬 커밋(한글)까지, push·OTA는 사용자 승인 후. 개인정보: 신규 수집 없음(코드는 기기에만 임시 저장).
 
-## [DESIGN] Tasks
-- 호출 불필요(기존 `Button` ghost 재사용). 단, DEV가 버튼 2개로 행이 좁은 폭(375pt)·aside 열에서 줄바꿈 깨지면 코드 텍스트 한 줄 + 아래 버튼 2개 행(`gap 8`, 각 touch.min 이상)으로 배치.
-- 공정성/광고 체크: 설정 카드 안 버튼이라 배너(Screen banner, 스크롤 밖)와 무관. 색은 theme 토큰만.
+## [DEV-WEB] Tasks — web-docs-ops (`/projects/yksoon.github.io/gatjidolbom/invite.html` 신규, 1파일 자체 완결)
+- 코드 처리: `URLSearchParams.get('code')`→영숫자만 남기고 대문자→`/^[A-HJ-NP-Z2-9]{6,8}$/` 검증 실패면 "코드가 올바르지 않아요"+랜딩 링크. 표시는 `textContent`만(innerHTML·document.write 금지), 스킴 URL에는 정규화 코드만 넣음. 외부 스크립트·추적·쿠키 없음(개인정보 변동 없음).
+- UI: 큰 코드 표시 + '코드 복사'(navigator.clipboard, 실패 시 선택 상태), 주 버튼 '앱에서 열기', 보조 App Store(`https://apps.apple.com/app/id6843891942`)·Google Play(`https://play.google.com/store/apps/details?id=com.yksoon.gatjidolbom`) 버튼, 안내 "앱 설치 후 '코드로 참여하기'에 붙여넣기".
+- 앱 열기 URL: Android = `intent://invite?code=<C>#Intent;scheme=gatjidolbom;package=com.yksoon.gatjidolbom;S.browser_fallback_url=<encoded Play URL>;end`, iOS·기타 = `gatjidolbom://invite?code=<C>`.
+- 자동 시도: Android(카카오 인앱 포함)만 로드 시 1회 intent 이동. iOS는 미설치 시 Safari "주소 유효하지 않음" 경고가 뜨므로 자동 시도 없이 버튼만. 카카오 인앱(UA `KAKAOTALK`)에서 iOS 버튼이 안 먹을 때 대비 '다른 브라우저로 열기' 링크 = `kakaotalk://web/openExternal?url=<현재URL 인코딩>`.
+- 언어: 공유 URL이 하나라 파일 분리 대신 `navigator.language` 기준 ko/en/ja/es 문자열 내장(미지원 en), `<html lang>` 갱신. 스타일은 index.html과 같은 톤(인라인 style), `<meta name="robots" content="noindex">`, viewport 모바일.
+- 완료 조건: 로컬 정적 확인(유효/무효/XSS `?code=<script>` 무해), 로컬 커밋(한글)까지. push는 사용자 승인 후이며 **앱 OTA보다 먼저** 배포(404 링크 방지).
+
+## [DESIGN] Tasks — gatjidolbom-design (DEV 이후 순차, `onboarding.tsx`·`login.tsx`)
+- 합류 화면 코드 칸 아래 `invite.prefilledHint` 작은 Soft 문구+key 아이콘, useTheme 토큰만. login.tsx 상단(로고 아래)에 pending 있을 때만 `invite.loginHint` 한 줄 칩(로그인 버튼과 겹치지 않게). 로그인·웰컴·온보딩 광고 금지 유지, 공정성 문구(경쟁·순위) 없음 확인. 검증 4종 통과.
 
 ## [DOCS] Tasks
-- 개인정보 수집 항목 변동 없음(초대 코드는 기존 데이터, 공유는 OS 시트로 사용자가 직접 전송, 서버 전송·로그 없음) → 방침 갱신 불필요.
-- 후속(선택, 이번 범위 밖): 랜딩 https://yksoon.github.io/gatjidolbom/ 에 App Store(https://apps.apple.com/app/id6843891942) 버튼 추가, Play는 프로덕션 출시 후. 다국어 랜딩 없음 → web-docs-ops 별도 작업.
+- 개인정보처리방침 갱신 불필요(수집 항목 변동 없음). 2단계 메모만 PROGRESS에: 다음 네이티브 버전에서 app.json `ios.associatedDomains: ["applinks:yksoon.github.io"]`(프로비저닝 프로필 capability 재생성 필요), `android.intentFilters`(autoVerify, https, host yksoon.github.io, pathPrefix /gatjidolbom/invite), 사이트 루트 `/.well-known/apple-app-site-association`(JJ2PDB3Q6S.com.yksoon.gatjidolbom, paths `/gatjidolbom/invite*`, 확장자 없음·application/json) + `assetlinks.json`(Play 앱 서명 SHA-256 + 업로드 키). `.nojekyll` 이미 있어 dot 폴더 서빙됨. nativeIntent가 `/gatjidolbom/invite.html`도 `/invite`로 매핑하도록 그때 확장. 빌드는 Native-Build(둘 다).
 
 ## [QA] Acceptance Criteria
-1. 웹 프리뷰(`navigator.share` 없는 데스크톱 HTTP): [공유] 클릭 시 메시지(소개+`XXXX-XXXX`+URL)가 복사되고 '복사했어요' 안내, 클립보드 불가 시 수동 복사 모달.
-2. 단위 테스트 전 분기 통과, 기존 [코드 복사] 버튼·`manual-copy-*` 모달 회귀 없음, 4개 locale 키 누락 없음(locale 키 일치 테스트 통과).
-3. fingerprint iOS b326f6b1 / Android 24346269 불변, package.json·app.json 무변경 → OTA 가능 확인. UX 금지사항(하드코딩 색, 배너 인접) 스캔 통과.
+1. 딥링크: `gatjidolbom://invite?code=c6xl-eflb` — 무세션→웰컴/로그인(로그인 힌트)→로그인 후 onboarding 합류 모드에 `C6XL-EFLB` 자동 입력, 누르기 전 합류 안 됨; 공간 소속 시 안내 1회; 무효 코드는 무시. 웹 `/invite?code=` 동일.
+2. 회귀: `/auth/callback`(네이버)·카카오 `kakao…://oauth` 매핑, 부팅 가드 4분기, signOut 정리 동작 불변. 공유 메시지에 코드 줄 + `invite.html?code=` URL.
+3. 플랫폼: fingerprint iOS b326f6b1 / Android 24346269 동일(OTA 가능), app.json·plugins·package.json diff 없음, invite.html XSS·외부 스크립트 없음, tsc·lint·test·export 통과.

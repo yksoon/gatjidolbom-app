@@ -603,5 +603,10 @@
     "withMembersOnly": "Solo los miembros del mismo espacio pueden registrarse como participantes.",
     "withMembersEdit": "Solo quien lo registró puede cambiar la lista de participantes, o tú puedes quitarte a ti mismo.",
     "notMember": "Solo los miembros de este espacio familiar pueden hacerlo."
+  },
+  "invite": {
+    "alreadyInSpace": "Ya estás en un espacio familiar, así que no se usó el enlace de invitación.",
+    "prefilledHint": "Código recibido por enlace de invitación",
+    "loginHint": "Inicia sesión para unirte enseguida con el código {code}"
   }
 }

@@ -8,6 +8,7 @@ import { BabyDaysLine } from '@/components/BabyDaysLine';
 import { DueConsentGate } from '@/components/DueConsentGate';
 import { DoneCard } from '@/components/DoneCard';
 import { CategorySummary, type CategoryCount } from '@/components/CategorySummary';
+import { useInviteLinkNotice } from '@/hooks/useInviteLinkNotice';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { completionRate, itemsForDate, logsForItemOnDate } from '@/domain/schedule';
 import { PushPromptCard } from '@/components/PushPromptCard';
@@ -49,6 +50,7 @@ export default function TodayScreen() {
   const [expanded, setExpanded] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  useInviteLinkNotice(space?.invite_code, setToast, t('invite.alreadyInSpace'));
 
   useEffect(() => {
     if (!toast) return;

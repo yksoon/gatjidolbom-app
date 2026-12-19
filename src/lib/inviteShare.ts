@@ -15,7 +15,12 @@ export interface ShareEnv {
   copy: (text: string) => Promise<CopyResult>;
 }
 
-export function buildInviteShareMessage(rawCode: string, url: string = INVITE_SHARE_URL): string {
+/** 코드가 담긴 초대 웹 링크. 설치된 앱은 이 페이지에서 gatjidolbom://invite 로 열린다. */
+export function buildInviteUrl(rawCode: string): string {
+  return `${INVITE_SHARE_URL.replace(/\/+$/, '')}/invite.html?code=${encodeURIComponent(formatInviteCode(rawCode))}`;
+}
+
+export function buildInviteShareMessage(rawCode: string, url: string = buildInviteUrl(rawCode)): string {
   if (!rawCode) return rawCode;
   return t('settings.shareMessage', { code: formatInviteCode(rawCode), url }).trim();
 }

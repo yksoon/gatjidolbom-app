@@ -4,12 +4,30 @@ import { router } from 'expo-router';
 import { mapNativePath } from '@/lib/nativeIntent';
 import NotFound from '@/app/+not-found';
 import { useAuth } from '@/store/useAuth';
+import { usePendingInvite } from '@/lib/pendingInvite';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
+
+describe('mapNativePath 초대 링크', () => {
+  beforeEach(() => usePendingInvite.getState().clear());
+  it('gatjidolbom://invite?code= 는 코드 보관 후 / 로', () => {
+    expect(mapNativePath('gatjidolbom://invite?code=c6xl-eflb', 'signedOut')).toBe('/');
+    expect(usePendingInvite.getState().code).toBe('C6XLEFLB');
+    expect(mapNativePath('gatjidolbom://invite?code=abcd2345', 'authed')).toBe('/');
+    expect(usePendingInvite.getState().code).toBe('ABCD2345');
+  });
+  it('잘못된/없는 코드도 / 로, 보관하지 않음', () => {
+    usePendingInvite.getState().clear();
+    expect(mapNativePath('gatjidolbom://invite?code=%E0%A4%A', 'signedOut')).toBe('/');
+    expect(mapNativePath('gatjidolbom://invite', 'signedOut')).toBe('/');
+    expect(mapNativePath('gatjidolbom://invite?code=I0O1', 'signedOut')).toBe('/');
+    expect(usePendingInvite.getState().code).toBeNull();
+  });
+});
 
 describe('mapNativePath', () => {
   const cancel = 'gatjidolbom:///oauth?error_description=User%20denied%20access&error=access_denied';

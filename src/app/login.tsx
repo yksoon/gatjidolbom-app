@@ -9,6 +9,8 @@ import { mapAuthError, readPreviewHost } from '@/auth/errors';
 import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
 import { loginBlockReason, msgServerOff, readAuthEnv, splitProvidersForAudience, isKoreanAudience, type ProviderId } from '@/auth/providers';
 import { currentLocale, deviceRegion, t } from '@/i18n';
+import { formatInviteCode } from '@/lib/inviteCode';
+import { usePendingInvite } from '@/lib/pendingInvite';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { policyUrl } from '@/constants';
 import { useAuth } from '@/store/useAuth';
@@ -36,6 +38,7 @@ export default function LoginScreen() {
   const { colors, keyboardAppearance } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const refresh = useAuth((s) => s.refreshFromSession);
+  const pendingCode = usePendingInvite((s) => s.code);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<ProviderId | null>(null);
   const [emailOpen, setEmailOpen] = useState(false);
@@ -91,6 +94,13 @@ export default function LoginScreen() {
         <Soft style={{ textAlign: 'center' }}>{t('auth.heroDesc')}</Soft>
       </View>
 
+      {pendingCode ? (
+        <View style={styles.inviteChip} testID="login-invite-hint" accessibilityRole="text">
+          <Ionicons name="key-outline" size={16} color={colors.primary} />
+          <Text style={styles.inviteChipText}>{t('invite.loginHint', { code: formatInviteCode(pendingCode) })}</Text>
+        </View>
+      ) : null}
+
       <AuthButtons onPress={onProvider} busy={busy} providers={primary} testID="auth-primary" />
       {more.length > 0 ? (
         <>
@@ -139,6 +149,8 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   logo: { width: 64, height: 64, borderRadius: 16 },
   legalLink: { textDecorationLine: 'underline', color: colors.primary },
   notice: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.coralSoft, borderRadius: 12, padding: 12 },
+  inviteChip: { flexDirection: 'row', gap: 8, alignItems: 'center', alignSelf: 'center', backgroundColor: colors.sageSoft, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, maxWidth: '100%' },
+  inviteChipText: { flexShrink: 1, color: colors.text, fontSize: 13, fontWeight: '600', textAlign: 'center' },
   noticeText: { flex: 1, color: colors.coralDark, fontSize: 13, fontWeight: '600' },
   toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: touch.min },
   toggleText: { fontSize: 14, fontWeight: '600', color: colors.textSoft, textDecorationLine: 'underline' },

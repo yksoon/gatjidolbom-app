@@ -1,10 +1,15 @@
 import { Share } from 'react-native';
-import { buildInviteShareMessage, shareInvite, INVITE_SHARE_URL, type ShareEnv } from '@/lib/inviteShare';
+import { buildInviteUrl, buildInviteShareMessage, shareInvite, INVITE_SHARE_URL, type ShareEnv } from '@/lib/inviteShare';
 import { applyLanguagePref } from '@/i18n';
 
 const base = (o: Partial<ShareEnv>): ShareEnv => ({ isWeb: false, copy: jest.fn(async () => 'copied' as const), ...o });
 
 describe('inviteShare', () => {
+  it('초대 URL 에 코드 포함', () => {
+    expect(buildInviteUrl('abcdefgh')).toBe('https://yksoon.github.io/gatjidolbom/invite.html?code=ABCD-EFGH');
+    applyLanguagePref('ko');
+    expect(buildInviteShareMessage('abcdefgh')).toContain('invite.html?code=ABCD-EFGH');
+  });
   afterEach(() => applyLanguagePref('system'));
   it('메시지에 포맷된 코드와 URL 포함 (ko/en)', () => {
     applyLanguagePref('ko');

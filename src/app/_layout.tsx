@@ -25,6 +25,7 @@ import { useToday } from '@/store/useToday';
 import { useTheme, useThemeStore } from '@/theme';
 import { applyLanguagePref, currentLocale, i18n, syncLanguageWithDevice } from '@/i18n';
 import { useLanguageStore } from '@/i18n/languagePref';
+import { usePendingInvite } from '@/lib/pendingInvite';
 
 /** 세션/데모/공간 유무에 따른 리다이렉트. */
 function useRouteGuard() {
@@ -186,6 +187,9 @@ export default function RootLayout() {
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
+  useEffect(() => {
+    void usePendingInvite.getState().hydrate();
+  }, []);
   useEffect(() => {
     void hydrateTheme();
   }, [hydrateTheme]);

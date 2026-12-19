@@ -603,5 +603,10 @@
     "withMembersOnly": "같은 돌봄 공간의 구성원만 함께한 사람으로 기록할 수 있어요.",
     "withMembersEdit": "함께한 사람 목록은 기록한 사람만 바꾸거나, 본인만 빠질 수 있어요.",
     "notMember": "이 가족 공간의 구성원만 할 수 있어요."
+  },
+  "invite": {
+    "alreadyInSpace": "이미 가족 공간에 속해 있어서 초대 링크는 사용하지 않았어요.",
+    "prefilledHint": "초대 링크로 받은 코드예요",
+    "loginHint": "로그인하면 코드 {code}로 바로 참여할 수 있어요"
   }
 }
