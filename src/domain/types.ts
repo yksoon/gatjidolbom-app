@@ -60,6 +60,8 @@ export interface ScheduleItem {
   scheduled_date: string | null;
   /** 0=일 .. 6=토 (recurring) */
   recurrence_days: number[] | null;
+  /** 시간대 창(분). null/없음 = 정시. 끝 = 시작 + window_minutes (0014) */
+  window_minutes?: number | null;
   is_active: boolean;
   created_at: string;
 }

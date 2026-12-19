@@ -7,6 +7,7 @@ import { toApiError } from '@/lib/sessionCheck';
 import { startRealtime, type RealtimeHandlers } from './realtime';
 import { t } from '@/i18n';
 import { mapAuthError } from '@/auth/errors';
+import { retryWithoutWindow } from './scheduleCompat';
 
 function fail(error: { message: string; code?: string | null; status?: number | null } | null) {
   if (error) throw toApiError(error, mapAuthError(error));
@@ -86,7 +87,7 @@ export class SupabaseRepository implements Repository {
       space: spaces[0],
       members,
       weights: weights.map((w) => ({ ...w, weight: Number(w.weight) })),
-      schedule: schedule.map((s) => ({ ...s, scheduled_time: String(s.scheduled_time).slice(0, 5) })),
+      schedule: schedule.map((s) => ({ ...s, scheduled_time: String(s.scheduled_time).slice(0, 5), window_minutes: s.window_minutes ?? null })),
       logs: logs.map((l) => ({ ...l, with_user_ids: l.with_user_ids ?? [], applied_weight: Number(l.applied_weight) })),
       currentUserId: uid,
     };
@@ -96,15 +97,16 @@ export class SupabaseRepository implements Repository {
   }
   async addSchedule(n: NewSchedule): Promise<ScheduleItem> {
     const sid = await this.space();
-    const { data, error } = await this.client.from('schedule_items').insert({ space_id: sid, ...n }).select().single();
+    const { data, error } = await retryWithoutWindow({ space_id: sid, ...n }, (row) => this.client.from('schedule_items').insert(row).select().single());
     fail(error);
-    return { ...(data as ScheduleItem), scheduled_time: n.scheduled_time };
+    const row = data as unknown as ScheduleItem;
+    return { ...row, scheduled_time: n.scheduled_time, window_minutes: row.window_minutes ?? null };
   }
   async setScheduleActive(id: string, active: boolean) {
     fail((await this.client.from('schedule_items').update({ is_active: active }).eq('id', id)).error);
   }
   async updateSchedule(id: string, patch: SchedulePatch) {
-    fail((await this.client.from('schedule_items').update(patch).eq('id', id)).error);
+    fail((await retryWithoutWindow(patch, (p) => this.client.from('schedule_items').update(p).eq('id', id))).error);
   }
   async deleteSchedule(id: string) {
     fail((await this.client.from('schedule_items').delete().eq('id', id)).error); // 기록은 on delete set null 로 유지

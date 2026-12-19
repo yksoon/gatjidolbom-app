@@ -6,6 +6,7 @@ import { formatRecurrence } from '@/domain/recurrence';
 import { DoneWhoLine } from './DoneWhoLine';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type CheckinLog, type ScheduleItem, type SpaceMember } from '@/domain/types';
 import { dateKey } from '@/domain/kst';
+import { formatWindow } from '@/domain/timeWindow';
 import { touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 import { t } from '@/i18n';
 
@@ -41,7 +42,7 @@ export function ScheduleRow({ item: it, onEdit, onToggle, doneLogs, members = []
           style={({ pressed }) => [styles.body, pressed && styles.pressed]}
         >
           <View style={styles.text}>
-            <Text style={styles.time}>{it.scheduled_time}</Text>
+            <Text style={styles.time}>{formatWindow(it)}</Text>
             <Text style={styles.title}>{it.title}</Text>
             <View style={styles.badges}>
               <Badge tone="honey" label={`${CATEGORY_EMOJI[it.category]} ${CATEGORY_LABEL[it.category]}`} />

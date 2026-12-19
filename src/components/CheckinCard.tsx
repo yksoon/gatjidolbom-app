@@ -6,11 +6,12 @@ import { memberIndex, memberTone } from './Bars';
 import { WithMemberSheet } from './WithMemberSheet';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem, type SpaceMember } from '@/domain/types';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
+import { formatWindow } from '@/domain/timeWindow';
 import { t } from '@/i18n';
 
 /** 미완료 체크인 카드. 이 카드 주변에는 광고를 두지 않는다. */
-export function CheckinCard({ item, isNext, onCheck, members = [], currentUserId = '' }: {
-  item: ScheduleItem; isNext?: boolean; onCheck: (note: string, withIds?: string[]) => void;
+export function CheckinCard({ item, isNext, inWindow, onCheck, members = [], currentUserId = '' }: {
+  item: ScheduleItem; isNext?: boolean; inWindow?: boolean; onCheck: (note: string, withIds?: string[]) => void;
   members?: SpaceMember[]; currentUserId?: string;
 }) {
   const { colors, keyboardAppearance } = useTheme();
@@ -34,8 +35,9 @@ export function CheckinCard({ item, isNext, onCheck, members = [], currentUserId
         <View style={styles.row}>
           <View style={{ flex: 1, gap: 4 }}>
             <View style={styles.meta}>
-              <Text style={[styles.time, isNext && { color: colors.primary }]}>{item.scheduled_time}</Text>
+              <Text style={[styles.time, isNext && { color: colors.primary }]}>{formatWindow(item)}</Text>
               {isNext ? <Badge tone="accent" label={t('today.nextUp')} icon="flag" /> : null}
+              {inWindow ? <Badge tone="sage" label={t('today.goodTimeNow')} icon="time-outline" testID={`good-time-${item.id}`} /> : null}
               <Badge label={`${CATEGORY_EMOJI[item.category]} ${CATEGORY_LABEL[item.category]}`} tone="honey" />
             </View>
             <Text style={styles.title}>{item.title}</Text>
@@ -93,7 +95,7 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   next: { borderWidth: 2, borderColor: colors.primary, ...shadow.lifted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  time: { fontSize: 15, fontWeight: '800', color: colors.textSoft },
+  time: { fontSize: 15, fontWeight: '800', color: colors.textSoft, flexShrink: 1 },
   title: { fontSize: 18, fontWeight: '700', color: colors.text },
   memoLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28, alignSelf: 'flex-start' },
   memoText: { fontSize: 13, color: colors.textSoft, fontWeight: '600' },

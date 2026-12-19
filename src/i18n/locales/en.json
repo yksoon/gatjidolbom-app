@@ -370,7 +370,8 @@
     "allDone": "You did all of today's care together",
     "doneTitle": "Completed care",
     "collapse": "Collapse",
-    "showMore": "Show earlier completed ({{hidden}})"
+    "showMore": "Show earlier completed ({{hidden}})",
+    "goodTimeNow": "Good time now"
   },
   "flow": {
     "quickTitle": "What did you do?",
@@ -423,13 +424,14 @@
     "dayBefore": "One day earlier",
     "dayAfter": "One day later",
     "dateA11y": "Date {{date}}",
-    "start": "Start",
+    "start": "From",
     "startA11y": "Start time {{time}}, tap to change",
-    "length": "Length",
-    "end": "End",
-    "endAuto": "{{time}} · calculated automatically",
-    "endAutoNextDay": "Next day {{time}} · calculated automatically",
-    "repeatDays": "Repeat on"
+    "length": "Flexible window",
+    "repeatDays": "Repeat on",
+    "exact": "Exact time",
+    "windowNone": "We'll remind you at the start time",
+    "windowHint": "Anytime between {{start}} and {{end}}",
+    "windowHintNextDay": "Anytime between {{start}} and {{end}} (next day)"
   },
   "tabs": {
     "today": "Today",
@@ -608,5 +610,9 @@
     "alreadyInSpace": "You're already in a family space, so the invite link was not used.",
     "prefilledHint": "Code received from an invite link",
     "loginHint": "Sign in to join right away with code {code}"
+  },
+  "schedule": {
+    "windowRange": "{{start}}–{{end}}",
+    "windowRangeNextDay": "{{start}}–{{end}} (next day)"
   }
 }

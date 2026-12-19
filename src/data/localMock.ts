@@ -63,7 +63,7 @@ export class LocalMockRepository implements Repository {
   }
   async addSchedule(n: NewSchedule): Promise<ScheduleItem> {
     const s = await this.ensure();
-    const item: ScheduleItem = { id: uid('s'), space_id: s.space.id, ...n, is_active: true, created_at: this.nowFn().toISOString() };
+    const item: ScheduleItem = { id: uid('s'), space_id: s.space.id, ...n, window_minutes: n.window_minutes ?? null, is_active: true, created_at: this.nowFn().toISOString() };
     s.schedule.push(item);
     await this.persist();
     return item;

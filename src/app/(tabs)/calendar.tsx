@@ -137,7 +137,7 @@ export default function CalendarScreen() {
         defaultDate={selected}
         onClose={() => setOpen(false)}
         onSave={async (n) => {
-          if (editing) await updateSchedule(editing.id, { title: n.title, category: n.category, scheduled_time: n.scheduled_time, scheduled_date: n.scheduled_date, recurrence_days: n.recurrence_days });
+          if (editing) await updateSchedule(editing.id, { title: n.title, category: n.category, scheduled_time: n.scheduled_time, scheduled_date: n.scheduled_date, recurrence_days: n.recurrence_days, window_minutes: n.window_minutes });
           else await addSchedule(n);
           setOpen(false);
         }}

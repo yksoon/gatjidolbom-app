@@ -79,13 +79,13 @@ export function Soft({ children, style, testID }: { children: React.ReactNode; s
 }
 
 export type BadgeTone = 'sage' | 'coral' | 'sand' | 'solid' | 'accent' | 'honey';
-export function Badge({ label, tone = 'sage', icon }: { label: string; tone?: BadgeTone; icon?: IconName }) {
+export function Badge({ label, tone = 'sage', icon, testID }: { label: string; tone?: BadgeTone; icon?: IconName; testID?: string }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const bg = tone === 'sage' ? colors.sageSoft : tone === 'coral' ? colors.coralSoft : tone === 'solid' ? colors.primary : tone === 'accent' ? colors.accent : tone === 'honey' ? colors.accentSoft : colors.sand;
   const fg = tone === 'sage' ? colors.sageDark : tone === 'coral' ? colors.coralDark : tone === 'solid' ? colors.onPrimary : tone === 'accent' ? colors.onAccent : tone === 'honey' ? colors.accentText : colors.textSoft;
   return (
-    <View style={[styles.badge, { backgroundColor: bg }]}>
+    <View testID={testID} style={[styles.badge, { backgroundColor: bg }]}>
       {icon ? <Ionicons name={icon} size={12} color={fg} /> : null}
       <Text style={[styles.badgeText, { color: fg }]}>{label}</Text>
     </View>

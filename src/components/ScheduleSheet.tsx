@@ -42,8 +42,8 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   const [confirmDel, setConfirmDel] = useState(false);
 
   const [pickerOpen, setPickerOpen] = useState(false);
-  // 길이·종료는 화면 안내용(저장하지 않는다). 일정 데이터는 시작 시각만 가진다.
-  const [duration, setDuration] = useState(60);
+  // 시간대 창(분). null = 정시(창 없음). 알림은 시작 시각에만 간다.
+  const [windowMin, setWindowMin] = useState<number | null>(item?.window_minutes ?? null);
   const [moreDur, setMoreDur] = useState(false);
 
   const applyQuick = (k: (typeof QUICK_KINDS)[number]) => {
@@ -54,7 +54,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   };
   const dateLabel = (key: string) => formatDayWithDow(key);
   const dateOk = DATE_RE.test(date);
-  const end = endOf({ date: dateOk ? date : defaultDate, time: TIME_RE.test(time) ? time : '09:00' }, duration);
+  const end = windowMin ? endOf({ date: dateOk ? date : defaultDate, time: TIME_RE.test(time) ? time : '09:00' }, windowMin) : null;
 
   const save = () => {
     Keyboard.dismiss();
@@ -64,7 +64,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
     const d = type === 'one_off' ? date || defaultDate : null;
     if (d && !DATE_RE.test(d)) return setErr(t('calendar.errDate'));
     setErr(null);
-    onSave({ title: title.trim(), category, schedule_type: type, scheduled_time: time, scheduled_date: d, recurrence_days: type === 'recurring' ? [...days].sort() : null });
+    onSave({ title: title.trim(), category, schedule_type: type, scheduled_time: time, scheduled_date: d, recurrence_days: type === 'recurring' ? [...days].sort() : null, window_minutes: windowMin });
   };
 
   const footer = (
@@ -125,17 +125,19 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
         <View style={styles.line}>
           <Text style={styles.lineLabel}>{t('calendar.length')}</Text>
           <View style={[styles.lineRight, { flexWrap: 'wrap' }]}>
-            {DURATION_MAIN.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={duration === d} onPress={() => setDuration(d)} />)}
-            <Chip testID="dur-more" label="…" selected={moreDur || !(DURATION_MAIN as readonly number[]).includes(duration)} onPress={() => setMoreDur((v) => !v)} />
+            <Chip testID="dur-exact" label={t('calendar.exact')} selected={windowMin === null} onPress={() => setWindowMin(null)} />
+            {DURATION_MAIN.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={windowMin === d} onPress={() => setWindowMin(d)} />)}
+            <Chip testID="dur-more" label="…" selected={moreDur || (windowMin !== null && !(DURATION_MAIN as readonly number[]).includes(windowMin))} onPress={() => setMoreDur((v) => !v)} />
           </View>
         </View>
         {moreDur ? (
-          <View style={styles.wrap}>{DURATION_MORE.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={duration === d} onPress={() => setDuration(d)} />)}</View>
+          <View style={styles.wrap}>{DURATION_MORE.map((d) => <Chip key={d} testID={`dur-${d}`} label={formatDuration(d)} selected={windowMin === d} onPress={() => setWindowMin(d)} />)}</View>
         ) : null}
-        <View style={styles.line}>
-          <Text style={styles.lineLabel}>{t('calendar.end')}</Text>
-          <Text style={styles.endText} testID="schedule-end">{t(end.nextDay ? 'calendar.endAutoNextDay' : 'calendar.endAuto', { time: formatTimeKo(end.time) })}</Text>
-        </View>
+        <Text style={styles.endText} testID="schedule-window-hint">
+          {end
+            ? t(end.nextDay ? 'calendar.windowHintNextDay' : 'calendar.windowHint', { start: formatTimeKo(TIME_RE.test(time) ? time : '09:00'), end: formatTimeKo(end.time) })
+            : t('calendar.windowNone')}
+        </Text>
       </View>
       <TimePickerSheet visible={pickerOpen} value={TIME_RE.test(time) ? time : '09:00'} onClose={() => setPickerOpen(false)} onChange={setTime} />
       {type === 'recurring' ? (
@@ -164,7 +166,7 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   dateText: { fontSize: 14, fontWeight: '700', color: colors.text },
   timeChip: { minHeight: touch.comfy, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.sageSoft, borderWidth: 1.5, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   timeText: { fontSize: 16, fontWeight: '800', color: colors.primary },
-  endText: { fontSize: 14, color: colors.textSoft },
+  endText: { fontSize: 14, lineHeight: 20, color: colors.textSoft, paddingTop: 2 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
   confirm: { backgroundColor: colors.coralSoft, borderRadius: 14, padding: 12, gap: 8 },
   confirmText: { color: colors.coralDark, fontWeight: '700', fontSize: 13 },

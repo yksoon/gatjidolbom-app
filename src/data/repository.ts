@@ -22,9 +22,11 @@ export interface NewSchedule {
   scheduled_time: string;
   scheduled_date: string | null;
   recurrence_days: number[] | null;
+  /** 시간대 창(분). null = 정시 */
+  window_minutes: number | null;
 }
 
-export type SchedulePatch = Partial<Pick<NewSchedule, 'title' | 'category' | 'scheduled_time' | 'scheduled_date' | 'recurrence_days'>>;
+export type SchedulePatch = Partial<Pick<NewSchedule, 'title' | 'category' | 'scheduled_time' | 'scheduled_date' | 'recurrence_days' | 'window_minutes'>>;
 
 export interface NewCheckin {
   schedule_item_id: string | null;

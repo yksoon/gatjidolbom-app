@@ -370,7 +370,8 @@
     "allDone": "Hicimos juntos todos los cuidados de hoy",
     "doneTitle": "Cuidados completados",
     "collapse": "Contraer",
-    "showMore": "Ver más completados anteriores ({{hidden}})"
+    "showMore": "Ver más completados anteriores ({{hidden}})",
+    "goodTimeNow": "Buen momento ahora"
   },
   "flow": {
     "quickTitle": "¿Qué hiciste?",
@@ -423,13 +424,14 @@
     "dayBefore": "Un día antes",
     "dayAfter": "Un día después",
     "dateA11y": "Fecha {{date}}",
-    "start": "Inicio",
+    "start": "Desde",
     "startA11y": "Hora de inicio {{time}}, toca para cambiar",
-    "length": "Duración",
-    "end": "Fin",
-    "endAuto": "{{time}} · calculado automáticamente",
-    "endAutoNextDay": "Día siguiente {{time}} · calculado automáticamente",
-    "repeatDays": "Días de repetición"
+    "length": "Margen de tiempo",
+    "repeatDays": "Días de repetición",
+    "exact": "Hora exacta",
+    "windowNone": "Te avisamos a la hora de inicio",
+    "windowHint": "Puedes hacerlo entre {{start}} y {{end}}",
+    "windowHintNextDay": "Puedes hacerlo entre {{start}} y {{end}} (día siguiente)"
   },
   "tabs": {
     "today": "Hoy",
@@ -608,5 +610,9 @@
     "alreadyInSpace": "Ya estás en un espacio familiar, así que no se usó el enlace de invitación.",
     "prefilledHint": "Código recibido por enlace de invitación",
     "loginHint": "Inicia sesión para unirte enseguida con el código {code}"
+  },
+  "schedule": {
+    "windowRange": "entre {{start}} y {{end}}",
+    "windowRangeNextDay": "entre {{start}} y {{end}} (día siguiente)"
   }
 }

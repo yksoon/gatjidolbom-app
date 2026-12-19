@@ -39,7 +39,7 @@ describe('일정 카테고리 수정 반영', () => {
     const repo = new LocalMockRepository(memStore());
     setRepositoryForTest(repo);
     await act(async () => { await useApp.getState().init(); });
-    await act(async () => { await useApp.getState().addSchedule({ title: '저녁 취침', category: 'feeding', schedule_type: 'recurring', scheduled_time: '20:30', scheduled_date: null, recurrence_days: [0, 1, 2, 3, 4, 5, 6] }); });
+    await act(async () => { await useApp.getState().addSchedule({ title: '저녁 취침', category: 'feeding', schedule_type: 'recurring', scheduled_time: '20:30', scheduled_date: null, recurrence_days: [0, 1, 2, 3, 4, 5, 6], window_minutes: null }); });
     const id = useApp.getState().schedule!.find((i) => i.title === '저녁 취침')!.id;
 
     await render(<CalendarScreen />);

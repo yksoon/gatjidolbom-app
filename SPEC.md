@@ -1,35 +1,42 @@
-# SPEC — 초대 링크로 앱 열고 가족 공간 합류 (2026-12-19)
+# SPEC — 일정 '시간대 창'(이 시간 사이에 하면 돼요) (2026-12-20)
 
 ## Goal & Release Type
-공유 링크 한 번으로 설치된 앱이 열리고 초대 코드가 합류 화면에 자동 입력되게 한다(미설치면 웹 초대 페이지에서 코드 복사 + 스토어 안내).
-[배포 유형: JS-OTA(앱) + 웹사이트 정적 페이지] — app.json scheme `gatjidolbom`은 1.0.6 네이티브에 이미 포함(iOS CFBundleURLSchemes, Android scheme intent-filter는 prebuild가 자동 생성) → app.json·plugins·package.json 수정 금지, fingerprint iOS b326f6b1 / Android 24346269 불변 필수. 빌드 지시 없음. 2단계(Universal/App Links)는 아래 설계만, 원격 빌드 없음.
+캘린더 일정의 '길이'를 정확한 시작~종료가 아니라 '이 시간 사이에 하면 되는 창'으로 바꿔 저장하고, 오늘 탭·캘린더 목록에 `13:00~14:00 사이`로 보여 준다.
+현재 길이는 저장되지 않는 화면 안내용 값(ScheduleSheet.tsx:45)이라 재해석할 데이터가 없다. 새 nullable 컬럼이 필요하다. 기존 일정은 null(정시)로 그대로 보인다.
+[배포 유형: Edge/SQL-승인필요 + JS-OTA] 0014 원격 적용(사용자 승인) 후 production OTA. fingerprint 불변(1.0.6 iOS b326f6b1 / Android 24346269), 네이티브 빌드 없음, 1.0.5 백포트 없음(신기능)
 
-## [DEV] Tasks — gatjidolbom-dev (graphify query로 nativeIntent·routeGuard·onboarding·inviteShare 먼저 확인)
-1. `src/lib/pendingInvite.ts`(신규): Zustand `usePendingInvite {code|null, savedAt}` + AsyncStorage `gatjidolbom.pendingInvite.v1` 영속(웹 OAuth 리다이렉트 대비). `capture(raw)`: `normalizeInviteCode`→`isPlausibleInviteCode` 실패면 무시, 성공 시 메모리 즉시 set + 저장(fire-and-forget, 실패 무시). `hydrate()`(bootstrap 때 1회, 24시간 TTL 지나면 삭제), `consume()`/`clear()`. **signOut 세션 정리에서 지우지 않는다**(부팅 잔여세션 정리 중에 받은 코드 유실 방지, TTL로만 만료).
-2. `src/lib/nativeIntent.ts` `mapNativePath`: 경로가 `/invite`면 쿼리 `code` 추출→`capture`, 반환 `'/'`(이후 기존 가드가 상태별 분기). `/auth/callback`·카카오 OAuth 잔여 처리 순서·동작 불변. 잘못된/없는 code도 `'/'`.
-3. `src/app/invite.tsx`(신규 라우트, 웹·폴백용, UI 없음): `useLocalSearchParams().code`→`capture`→`router.replace('/')`. `src/lib/routeGuard.ts`: `/invite`는 `/auth/callback`처럼 가드 통과(null) — invite 화면이 직접 이동.
-4. `src/app/onboarding.tsx`: 마운트 시(및 pending 변경 시) pending code 있으면 `mode='join'`, 코드 칸 `formatInviteCode`로 채움, 이름 칸 포커스. 자동 합류 금지(사용자가 '참여하기' 눌러야 기존 `joinSpace` 실행). 합류 성공 또는 사용자가 '새로 만들기' 선택 시 `clear()`. 합류 실패(만료·없는 코드)는 기존 오류 표시 그대로, pending은 clear.
-5. 이미 공간 소속(authed+hasSpace)으로 pending 존재: `src/hooks/useInviteLinkNotice.ts`(신규)를 `(tabs)/index.tsx`에서 1회 호출 → pending 코드가 내 공간 코드와 같으면 조용히 clear, 다르면 기존 Alert/ConfirmDialog로 `invite.alreadyInSpace` 안내 후 clear(공간 이동 기능 없음).
-6. `src/lib/inviteShare.ts`: `buildInviteUrl(rawCode)` = `https://yksoon.github.io/gatjidolbom/invite.html?code=${formatInviteCode(code)}`(encodeURIComponent), 메시지 url에 사용. 메시지 본문 코드 줄 유지(locale `settings.shareMessage` 그대로).
-7. locales ko/en/ja/es: `invite.alreadyInSpace`, `invite.prefilledHint`("초대 링크로 받은 코드예요"), `invite.loginHint`("로그인하면 코드 {code}로 바로 참여할 수 있어요") 추가. 4종 키 일치 테스트 통과.
-8. 테스트: pendingInvite(정규화·무효 무시·TTL), mapNativePath(`gatjidolbom://invite?code=c6xl-eflb`→'/' + capture, 콜백·카카오 회귀), routeGuard(`/invite` 통과), inviteShare(URL 포함). 
-완료 조건: tsc·expo lint·npm test·expo export web 전부 통과 + `fingerprint:generate --platform ios/android` hash가 b326f6b1/24346269와 동일. 로컬 커밋(한글)까지, push·OTA는 사용자 승인 후. 개인정보: 신규 수집 없음(코드는 기기에만 임시 저장).
+## [DEV] Tasks (gatjidolbom-dev, sonnet, 먼저 실행)
+- 작업 전 `graphify query "ScheduleSheet window duration"`, `graphify explain "ScheduleItem"`으로 위치를 확인하고, 그래프가 가리킨 파일만 연다. 수정 후 `graphify update .`
+- SQL `supabase/migrations/0014_schedule_time_window.sql`: `alter table public.schedule_items add column if not exists window_minutes smallint null check (window_minutes is null or window_minutes between 15 and 360);` 주석: null = 정시(창 없음), 끝 = 시작 + window_minutes. RLS·정책·Realtime 변경 없음. Edge(schedule-notify)는 시작 시각 기준 그대로라 재배포하지 않는다.
+- 타입: `src/domain/types.ts` ScheduleItem에 `window_minutes?: number | null` 추가. `src/data/repository.ts` NewSchedule에 `window_minutes: number | null`, SchedulePatch Pick에 `'window_minutes'` 추가.
+- 데이터: supabaseRepository snapshot에서 `window_minutes: s.window_minutes ?? null`로 정규화. addSchedule/updateSchedule는 그대로(필드가 포함됨). 방어: insert/update 오류가 컬럼 없음(PostgREST `PGRST204` 또는 메시지에 `window_minutes`)이면 그 필드를 빼고 1회 재시도하고 `[diag]` 로그를 남긴다(SQL 적용 전 OTA 사고 대비). localMock·migrate.ts는 없으면 null로 보정. realtime.ts normSchedule에도 `?? null`.
+- 도메인 신규 `src/domain/timeWindow.ts`(라우트 밖):
+  `windowEnd(item) → {time, nextDay} | null`(기존 `endOf` 재사용, null·0이면 null)
+  `formatWindow(item) → string`: 창 있으면 `t('schedule.windowRange',{start,end})`(nextDay면 `schedule.windowRangeNextDay`), 없으면 시작 시각 그대로. 표기는 기존 카드와 같은 24h `HH:mm`.
+  `isInWindow(item, nowHHmm) → boolean`(순수): 창이 없으면 false. 시작 ≤ now < 끝이면 true. 끝이 자정을 넘으면 now ≥ 시작 또는 now < 끝(다음 날 부분)으로 판정한다. 단, 오늘 날짜 키의 일정만 넘기므로 어제 시작해 자정을 넘긴 창은 대상이 아니다. now는 공간 시간대(오늘 탭이 쓰는 기준과 같은 `key`·시각 함수)의 'HH:mm'으로 받는다.
+- 사용자 결정(2026-12-20): 새 일정 기본값은 '정시(창 없음)'로 한다. 알림은 지금처럼 시작 시각에만 보내고 Edge 재배포는 없다. '지금 하면 좋아요' 표시는 이번 범위에 포함한다.
+- 지금 하면 좋아요(로직): `src/hooks/useNowHHmm.ts`(신규)는 공간 시간대 기준 'HH:mm'을 다음 분 경계에 맞춰 1분마다 갱신한다. AppState가 active로 돌아오면 즉시 갱신하고, 언마운트하면 타이머를 정리한다. (tabs)/index.tsx에서 한 번만 호출하고, pending(미완료) 일정에 한해 `inWindow={isInWindow(it, now)}`를 CheckinCard와 타임라인 행(done=false일 때만)에 넘긴다. 완료한 일정·DoneCard에는 넘기지 않는다. i18n 키는 `today.goodTimeNow`('지금 하면 좋아요' / en 'Good time now' / ja '今がちょうどいい時間' / es 'Buen momento ahora'). 정렬·nextId는 바꾸지 않는다.
+- `src/components/ScheduleSheet.tsx`: `duration` 상태 → `windowMin: number | null`, 초기값 `item?.window_minutes ?? null`(신규 기본 = 정시, null). 칩 맨 앞에 '정시'(null) 추가, 나머지 DURATION_MAIN/MORE 유지. save()의 onSave에 `window_minutes: windowMin` 포함. 기존 '종료(자동)' 줄 → `null`이면 `calendar.windowNone`('정시에 알려 드려요'), 값이 있으면 `calendar.windowHint`('오후 1:00 ~ 오후 2:00 사이에 하면 돼요', 12h formatTimeKo, 자정 넘으면 '다음 날'). 라벨 `calendar.start`→'언제부터', `calendar.length`→'여유 시간'.
+- `src/app/(tabs)/calendar.tsx:140` updateSchedule 패치에 `window_minutes: n.window_minutes` 추가.
+- 표시 교체(`it.scheduled_time` → `formatWindow(it)`): CheckinCard.tsx:37, ScheduleRow.tsx:44, (tabs)/index.tsx:117 타임라인. 정렬·nextId·completedItemIds·badge·알림·기여도 통계는 시작 시각 기준 그대로(바꾸지 않는다).
+- i18n 4종(ko/en/ja/es) 키: `schedule.windowRange` ko '{{start}}~{{end}} 사이' / en '{{start}}–{{end}}' / ja '{{start}}〜{{end}}の間' / es 'entre {{start}} y {{end}}', `schedule.windowRangeNextDay`(끝에 다음 날 표기), `calendar.windowNone`, `calendar.windowHint`, `calendar.windowHintNextDay`, `calendar.exact`('정시'), 바꾼 라벨 2개. 안 쓰게 된 `calendar.endAuto*` 키는 삭제하고 사용처가 없는지 grep으로 확인.
+- 테스트: `timeWindow.test.ts`(null·60분·자정 넘김·4개 언어 키 존재 + isInWindow 경계: 시작 정각 true, 끝 정각 false, 창 없음 false, 23:30+60에서 23:45·00:15 true·00:30 false), useNowHHmm 가짜 타이머 테스트, 오늘 탭 렌더 테스트(창 안 미완료에만 `testID="good-time-<id>"`가 있고 완료한 일정에는 없음), `scheduleSheet.test.tsx` 갱신(정시 칩 기본 선택, dur-60 선택 후 저장 시 window_minutes 60, 수정 모드 초기값 복원, 안내 문구), repository 재시도 분기 단위 테스트, `npm run verify:sql`에 0014가 포함되는지 확인.
+- 완료 조건: `npx tsc --noEmit` · `npx expo lint` · `npm test` · `npx expo export --platform web --output-dir /tmp/gdb-web`(확인 후 삭제) · `npm run verify:sql` 전부 통과 + `npx expo-updates fingerprint:generate --platform ios` 최상위 hash가 b326f6b1로 시작(불변). 원격 SQL·OTA·push는 하지 않는다.
 
-## [DEV-WEB] Tasks — web-docs-ops (`/projects/yksoon.github.io/gatjidolbom/invite.html` 신규, 1파일 자체 완결)
-- 코드 처리: `URLSearchParams.get('code')`→영숫자만 남기고 대문자→`/^[A-HJ-NP-Z2-9]{6,8}$/` 검증 실패면 "코드가 올바르지 않아요"+랜딩 링크. 표시는 `textContent`만(innerHTML·document.write 금지), 스킴 URL에는 정규화 코드만 넣음. 외부 스크립트·추적·쿠키 없음(개인정보 변동 없음).
-- UI: 큰 코드 표시 + '코드 복사'(navigator.clipboard, 실패 시 선택 상태), 주 버튼 '앱에서 열기', 보조 App Store(`https://apps.apple.com/app/id6843891942`)·Google Play(`https://play.google.com/store/apps/details?id=com.yksoon.gatjidolbom`) 버튼, 안내 "앱 설치 후 '코드로 참여하기'에 붙여넣기".
-- 앱 열기 URL: Android = `intent://invite?code=<C>#Intent;scheme=gatjidolbom;package=com.yksoon.gatjidolbom;S.browser_fallback_url=<encoded Play URL>;end`, iOS·기타 = `gatjidolbom://invite?code=<C>`.
-- 자동 시도: Android(카카오 인앱 포함)만 로드 시 1회 intent 이동. iOS는 미설치 시 Safari "주소 유효하지 않음" 경고가 뜨므로 자동 시도 없이 버튼만. 카카오 인앱(UA `KAKAOTALK`)에서 iOS 버튼이 안 먹을 때 대비 '다른 브라우저로 열기' 링크 = `kakaotalk://web/openExternal?url=<현재URL 인코딩>`.
-- 언어: 공유 URL이 하나라 파일 분리 대신 `navigator.language` 기준 ko/en/ja/es 문자열 내장(미지원 en), `<html lang>` 갱신. 스타일은 index.html과 같은 톤(인라인 style), `<meta name="robots" content="noindex">`, viewport 모바일.
-- 완료 조건: 로컬 정적 확인(유효/무효/XSS `?code=<script>` 무해), 로컬 커밋(한글)까지. push는 사용자 승인 후이며 **앱 OTA보다 먼저** 배포(404 링크 방지).
-
-## [DESIGN] Tasks — gatjidolbom-design (DEV 이후 순차, `onboarding.tsx`·`login.tsx`)
-- 합류 화면 코드 칸 아래 `invite.prefilledHint` 작은 Soft 문구+key 아이콘, useTheme 토큰만. login.tsx 상단(로고 아래)에 pending 있을 때만 `invite.loginHint` 한 줄 칩(로그인 버튼과 겹치지 않게). 로그인·웰컴·온보딩 광고 금지 유지, 공정성 문구(경쟁·순위) 없음 확인. 검증 4종 통과.
+## [DESIGN] Tasks (gatjidolbom-design, sonnet, DEV 완료 후 순차 — 같은 파일 수정)
+- 대상: `src/components/CheckinCard.tsx`, `src/components/ScheduleRow.tsx`, `src/app/(tabs)/index.tsx` 타임라인, `src/components/ScheduleSheet.tsx` 패널.
+- 시간 영역 폭: `13:00~14:00 사이`가 375pt 폭·en/ja/es에서 잘리지 않게 한다. 범위가 길면 2줄(시작~끝 / '사이')을 허용하고 제목 `numberOfLines`는 유지한다. '다음 순서' 강조색(primary)은 범위 전체에 똑같이 적용한다.
+- 폼: '여유 시간' 줄 아래 안내 문구를 `textSoft` 14로, 창이 있으면 범위 부분만 primary 700으로 강조한다. '정시' 칩은 다른 칩과 같은 Chip을 쓴다. 색은 `useTheme` 토큰만 쓰고 하드코딩하지 않는다. 라이트·다크 대비는 4.5:1 이상이어야 한다.
+- '지금 하면 좋아요'(시각, DEV가 넘긴 `inWindow` prop만 사용): CheckinCard는 시간 옆에 작은 pill을 둔다(accentSoft 바탕 + accentText 12/700, 시계 아이콘 선택). 타임라인 행에는 같은 톤의 점 또는 짧은 라벨을 붙인다. '다음 순서' 배지와 함께 보일 때 겹치거나 줄바꿈으로 깨지지 않게 하고, 정보 위계는 다음 순서 > 지금 하면 좋아요로 둔다. 깜빡임·진동 같은 재촉 연출은 넣지 않는다. accessibilityLabel에 문구를 포함한다.
+- 공정성 UX: 창이 끝난 미완료 일정에 '늦음'·'지남' 같은 비난성 표시나 빨간색을 넣지 않는다. 누가 늦었는지 비교하는 표현도 넣지 않는다. 배너 위치는 그대로 두고(Screen banner), 완료 버튼(체크 원 44pt)과 광고가 가까워지지 않게 한다. 바텀시트에는 광고를 넣지 않는다.
+- 완료 조건: DEV와 같은 검증 4종(tsc·lint·test·web export)을 통과하고, 웹 프리뷰 375/440 폭 ko·en 화면을 눈으로 확인한다.
 
 ## [DOCS] Tasks
-- 개인정보처리방침 갱신 불필요(수집 항목 변동 없음). 2단계 메모만 PROGRESS에: 다음 네이티브 버전에서 app.json `ios.associatedDomains: ["applinks:yksoon.github.io"]`(프로비저닝 프로필 capability 재생성 필요), `android.intentFilters`(autoVerify, https, host yksoon.github.io, pathPrefix /gatjidolbom/invite), 사이트 루트 `/.well-known/apple-app-site-association`(JJ2PDB3Q6S.com.yksoon.gatjidolbom, paths `/gatjidolbom/invite*`, 확장자 없음·application/json) + `assetlinks.json`(Play 앱 서명 SHA-256 + 업로드 키). `.nojekyll` 이미 있어 dot 폴더 서빙됨. nativeIntent가 `/gatjidolbom/invite.html`도 `/invite`로 매핑하도록 그때 확장. 빌드는 Native-Build(둘 다).
+- 해당 없음. 수집 개인정보 항목 변동 없음(일정 메타데이터 숫자 1개). 개인정보처리방침 갱신 불필요.
 
-## [QA] Acceptance Criteria
-1. 딥링크: `gatjidolbom://invite?code=c6xl-eflb` — 무세션→웰컴/로그인(로그인 힌트)→로그인 후 onboarding 합류 모드에 `C6XL-EFLB` 자동 입력, 누르기 전 합류 안 됨; 공간 소속 시 안내 1회; 무효 코드는 무시. 웹 `/invite?code=` 동일.
-2. 회귀: `/auth/callback`(네이버)·카카오 `kakao…://oauth` 매핑, 부팅 가드 4분기, signOut 정리 동작 불변. 공유 메시지에 코드 줄 + `invite.html?code=` URL.
-3. 플랫폼: fingerprint iOS b326f6b1 / Android 24346269 동일(OTA 가능), app.json·plugins·package.json diff 없음, invite.html XSS·외부 스크립트 없음, tsc·lint·test·export 통과.
+## [QA] Acceptance Criteria (gatjidolbom-qa, haiku)
+1. 캘린더에서 '여유 시간 1시간'·시작 13:00으로 저장한 일정이 오늘 탭 카드·타임라인·캘린더 목록에 `13:00~14:00 사이`로 보이고, 다시 열면 1시간 칩이 선택돼 있다. '정시'로 저장한 일정은 `13:00`만 보인다. 23:30+60분은 다음 날 표기가 정상이다.
+1-1. 현재 시각이 창 안이고 미완료인 일정에만 오늘 탭 카드·타임라인에 '지금 하면 좋아요'가 보인다. 완료하거나 창이 끝나면(1분 안에) 사라지고, 정시 일정에는 보이지 않는다. isInWindow 경계 단위 테스트가 PASS여야 한다.
+2. 회귀: 기존 일정(window_minutes 없음)이 정시로 표시되고, 정렬·'다음 순서'·완료/미완료·뱃지 수·기여도 통계가 바뀌지 않는다. 알림 Edge 코드와 시작 시각 계산에 diff가 없다. 컬럼 없음 오류 재시도 테스트가 통과한다.
+3. 검증 스위트(tsc·expo lint·npm test·web export·verify:sql) 전부 PASS, fingerprint 불변(b326f6b1/24346269), 하드코딩 색·비난성 문구('늦', 'late', '遅', 'tarde') 신규 추가 없음, 4개 언어 키 누락 없음.
+- 배포 순서(사용자 승인 후): ① 0014 원격 적용(Management API) → ② 커밋·production OTA(1.0.6 런타임만) → ③ push. ①보다 ②가 먼저 나가면 저장 시 재시도 경로로 창 값이 빠진다.

@@ -25,16 +25,32 @@ describe('일정 시간 선택 UI', () => {
     await fireEvent.press(screen.getByTestId('schedule-save'));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ scheduled_time: '07:15' }));
   });
-  it('저녁 칩은 19:00, 길이 칩은 종료 시간을 자동 계산', async () => {
+  it('새 일정은 정시 기본, 시간대 선택 시 안내 문구와 저장값에 window_minutes 가 반영된다', async () => {
     const onSave = jest.fn();
-    await render(<ScheduleSheet visible item={item} defaultDate="2026-12-07" onClose={() => {}} onSave={onSave} />);
+    await render(<ScheduleSheet visible item={null} defaultDate="2026-12-07" onClose={() => {}} onSave={onSave} />);
+    expect(screen.getByTestId('schedule-window-hint').props.children).toBe('정시에 알려 드려요');
+    expect(screen.getByTestId('dur-exact').props.accessibilityState?.selected ?? true).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('schedule-title'), '낮잠');
     await fireEvent.press(screen.getByTestId('quick-evening'));
-    expect(screen.getByText('오후 7:00')).toBeTruthy();
-    expect(screen.getByTestId('schedule-end').props.children).toBe('오후 8:00 · 자동 계산');
-    await fireEvent.press(screen.getByTestId('dur-120'));
-    expect(screen.getByTestId('schedule-end').props.children).toBe('오후 9:00 · 자동 계산');
+    await fireEvent.press(screen.getByTestId('dur-60'));
+    expect(screen.getByTestId('schedule-window-hint').props.children).toBe('오후 7:00 ~ 오후 8:00 사이에 하면 돼요');
     await fireEvent.press(screen.getByTestId('schedule-save'));
-    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ scheduled_time: '19:00' }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ scheduled_time: '19:00', window_minutes: 60 }));
+  });
+  it('정시로 저장하면 window_minutes 는 null', async () => {
+    const onSave = jest.fn();
+    await render(<ScheduleSheet visible item={null} defaultDate="2026-12-07" onClose={() => {}} onSave={onSave} />);
+    await fireEvent.changeText(screen.getByTestId('schedule-title'), '약');
+    await fireEvent.press(screen.getByTestId('schedule-save'));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ window_minutes: null }));
+  });
+  it('수정 모드는 저장된 window_minutes 를 복원하고 자정 넘김을 안내한다', async () => {
+    const onSave = jest.fn();
+    const w = { ...item, scheduled_time: '23:30', window_minutes: 60 } as ScheduleItem;
+    await render(<ScheduleSheet visible item={w} defaultDate="2026-12-07" onClose={() => {}} onSave={onSave} />);
+    expect(screen.getByTestId('schedule-window-hint').props.children).toBe('오후 11:30 ~ 다음 날 오전 12:30 사이에 하면 돼요');
+    await fireEvent.press(screen.getByTestId('schedule-save'));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ window_minutes: 60 }));
   });
   it('스크롤 영역은 flexShrink 를 갖고, 저장·닫기는 스크롤 밖 하단 고정 footer 에 있다', async () => {
     await render(<ScheduleSheet visible item={null} defaultDate="2026-12-07" onClose={() => {}} onSave={() => {}} />);

@@ -1,4 +1,4 @@
-// 마이그레이션 0001~0013 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
+// 마이그레이션 0001~0014 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
 // 사용: npm run verify:sql
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -33,6 +33,7 @@ await db.exec(sql('0010_care_space_baby.sql'));
 await db.exec(sql('0011_checkin_with_members.sql'));
 await db.exec(sql('0012_timezone_locale.sql')); // 0012 는 멱등
 await db.exec(sql('0013_due_date_consent.sql')); // 0013 는 멱등
+await db.exec(sql('0014_schedule_time_window.sql')); // 0014 는 멱등
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -303,6 +304,14 @@ await fails(A, `update public.user_profiles set auth_provider='apple'`, /permiss
     assert.equal((await db.query(`select count(*)::int n from public.${t}`)).rows[0].n, 0, `${t} should be empty after account deletion`);
   }
   console.log('0007 push notification checks OK');
+}
+// 0014: window_minutes 컬럼 (null 허용, 15~360 범위)
+{
+  const col = (await db.query(`select is_nullable from information_schema.columns where table_schema='public' and table_name='schedule_items' and column_name='window_minutes'`)).rows[0];
+  assert.equal(col.is_nullable, 'YES');
+  const ck = (await db.query(`select conname from pg_constraint where conrelid='public.schedule_items'::regclass and contype='c' and pg_get_constraintdef(oid) like '%window_minutes%'`)).rows;
+  assert.ok(ck.length >= 1, '0014 window_minutes check constraint');
+  console.log('0014 schedule window checks OK');
 }
 const pub = (await db.query(`select tablename from pg_publication_tables where pubname='supabase_realtime' order by 1`)).rows.map((r) => r.tablename);
 assert.deepEqual(pub, ['care_spaces', 'checkin_logs', 'schedule_items', 'space_members', 'task_weights']);

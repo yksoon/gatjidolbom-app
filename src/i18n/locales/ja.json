@@ -370,7 +370,8 @@
     "allDone": "今日のケアをすべて一緒にやり遂げました",
     "doneTitle": "完了したケア",
     "collapse": "たたむ",
-    "showMore": "以前の完了記録をもっと見る（{{hidden}}）"
+    "showMore": "以前の完了記録をもっと見る（{{hidden}}）",
+    "goodTimeNow": "今がちょうどいい時間"
   },
   "flow": {
     "quickTitle": "何をしましたか？",
@@ -423,13 +424,14 @@
     "dayBefore": "1日前",
     "dayAfter": "1日後",
     "dateA11y": "日付 {{date}}",
-    "start": "開始",
+    "start": "いつから",
     "startA11y": "開始時刻 {{time}}、タップして変更",
-    "length": "長さ",
-    "end": "終了",
-    "endAuto": "{{time}} · 自動計算",
-    "endAutoNextDay": "翌日 {{time}} · 自動計算",
-    "repeatDays": "繰り返す曜日"
+    "length": "余裕の時間",
+    "repeatDays": "繰り返す曜日",
+    "exact": "時間ちょうど",
+    "windowNone": "開始時刻にお知らせします",
+    "windowHint": "{{start}} 〜 {{end}} の間にすればOK",
+    "windowHintNextDay": "{{start}} 〜 翌日 {{end}} の間にすればOK"
   },
   "tabs": {
     "today": "今日",
@@ -608,5 +610,9 @@
     "alreadyInSpace": "すでに家族スペースに参加しているため、招待リンクは使用しませんでした。",
     "prefilledHint": "招待リンクで受け取ったコードです",
     "loginHint": "ログインするとコード {code} ですぐに参加できます"
+  },
+  "schedule": {
+    "windowRange": "{{start}}〜{{end}}の間",
+    "windowRangeNextDay": "{{start}}〜翌日 {{end}}の間"
   }
 }

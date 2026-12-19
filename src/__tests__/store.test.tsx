@@ -122,9 +122,9 @@ describe('데이터 레이어', () => {
 });
 
 /** 시각과 무관하게 오늘 반드시 미완료인 일정(23:59 one_off)을 하나 추가한다. */
-async function addPendingToday(time = '23:59', category: 'medicine' | 'feeding' = 'medicine') {
+async function addPendingToday(time = '23:59', category: 'medicine' | 'feeding' = 'medicine', windowMinutes: number | null = null) {
   await act(async () => {
-    await useApp.getState().addSchedule({ title: '테스트 일정', category, schedule_type: 'one_off', scheduled_time: time, scheduled_date: dateKey(new Date()), recurrence_days: null });
+    await useApp.getState().addSchedule({ title: '테스트 일정', category, schedule_type: 'one_off', scheduled_time: time, scheduled_date: dateKey(new Date()), recurrence_days: null, window_minutes: windowMinutes });
   });
   return useApp.getState().schedule!.find((i) => i.title === '테스트 일정')!.id;
 }
@@ -139,6 +139,23 @@ describe('UI', () => {
     expect(screen.getByTestId('mock-banner-ad').props.requestOptions).toEqual({});
     await act(async () => { await fireEvent.press(btn); });
     await waitFor(() => expect(screen.queryByTestId(`checkin-${id}`)).toBeNull());
+  });
+
+  it('오늘 탭: 창 안의 미완료 일정에만 지금 하면 좋아요가 보인다', async () => {
+    const now = new Date();
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+    jest.setSystemTime(new Date(`${dateKey(now)}T12:30:00+09:00`));
+    try {
+      const inId = await addPendingToday('12:00', 'feeding', 120);
+      await render(<TodayScreen />);
+      expect(await screen.findByTestId(`good-time-${inId}`)).toBeTruthy();
+    } finally { jest.useRealTimers(); }
+  });
+  it('오늘 탭: 정시 일정에는 표시가 없다', async () => {
+    const id = await addPendingToday('23:59');
+    await render(<TodayScreen />);
+    await screen.findByTestId(`checkin-${id}`);
+    expect(screen.queryByTestId(`good-time-${id}`)).toBeNull();
   });
 
   it('free ↔ paid 전환 시 배너 노출/제거', async () => {

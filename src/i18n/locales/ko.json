@@ -370,7 +370,8 @@
     "allDone": "오늘 챙길 돌봄을 모두 함께 해냈어요",
     "doneTitle": "완료한 돌봄",
     "collapse": "접기",
-    "showMore": "이전 완료 기록 더보기 ({{hidden}})"
+    "showMore": "이전 완료 기록 더보기 ({{hidden}})",
+    "goodTimeNow": "지금 하면 좋아요"
   },
   "flow": {
     "quickTitle": "무엇을 했나요?",
@@ -423,13 +424,14 @@
     "dayBefore": "하루 전",
     "dayAfter": "하루 뒤",
     "dateA11y": "날짜 {{date}}",
-    "start": "시작",
+    "start": "언제부터",
     "startA11y": "시작 시간 {{time}}, 눌러서 바꾸기",
-    "length": "길이",
-    "end": "종료",
-    "endAuto": "{{time}} · 자동 계산",
-    "endAutoNextDay": "다음날 {{time}} · 자동 계산",
-    "repeatDays": "반복 요일"
+    "length": "여유 시간",
+    "repeatDays": "반복 요일",
+    "exact": "정시",
+    "windowNone": "정시에 알려 드려요",
+    "windowHint": "{{start}} ~ {{end}} 사이에 하면 돼요",
+    "windowHintNextDay": "{{start}} ~ 다음 날 {{end}} 사이에 하면 돼요"
   },
   "tabs": {
     "today": "오늘",
@@ -608,5 +610,9 @@
     "alreadyInSpace": "이미 가족 공간에 속해 있어서 초대 링크는 사용하지 않았어요.",
     "prefilledHint": "초대 링크로 받은 코드예요",
     "loginHint": "로그인하면 코드 {code}로 바로 참여할 수 있어요"
+  },
+  "schedule": {
+    "windowRange": "{{start}}~{{end}} 사이",
+    "windowRangeNextDay": "{{start}}~다음 날 {{end}} 사이"
   }
 }
