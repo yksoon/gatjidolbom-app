@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LayoutAnimation, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, H2, Screen, Soft } from '@/components/ui';
 import { CheckinCard } from '@/components/CheckinCard';
@@ -42,6 +42,8 @@ export default function TodayScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { split } = useLayoutMode();
+  const { fontScale } = useWindowDimensions();
+  const tlTimeWidth = Math.round(96 * Math.min(fontScale, 1.5));
   const { ready, space, members = [], schedule = [], logs = [], currentUserId, checkIn, toggleReaction, switchUser, undoCheckin, quickLog, leaveCheckin, setCheckinWith, error, pullRefresh, refreshing } = useApp();
   const key = useToday((s) => s.todayKey);
   const nowHHmm = useNowHHmm();
@@ -121,7 +123,7 @@ export default function TodayScreen() {
             return (
               <View key={it.id} style={styles.tlRow} testID={`timeline-${it.id}`}>
                 <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={done ? colors.primary : colors.warmGray} />
-                <Text style={styles.tlTime}>{formatWindow(it)}</Text>
+                <Text style={[styles.tlTime, { width: tlTimeWidth }]} numberOfLines={2}>{formatWindow(it)}</Text>
                 <View style={styles.tlBody}>
                   <Text style={[styles.tlTitle, done && { color: colors.textSoft }]} numberOfLines={1}>{it.title}</Text>
                   {!done && isInWindow(it, nowHHmm) ? <Text style={styles.tlNow} testID={`timeline-good-time-${it.id}`} accessibilityLabel={t('today.goodTimeNow')}>{t('today.goodTimeNow')}</Text> : null}
@@ -186,9 +188,9 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   emptyText: { fontSize: 15, fontWeight: '700', color: colors.text },
   moreBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: touch.min },
   moreText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
-  tlRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 32, paddingVertical: 2 },
+  tlRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, minHeight: 32, paddingVertical: 2 },
   tlBody: { flex: 1, gap: 1 },
-  tlTime: { fontSize: 13, fontWeight: '700', color: colors.primary, fontVariant: ['tabular-nums'], minWidth: 48, maxWidth: 104, flexShrink: 0 },
+  tlTime: { fontSize: 13, fontWeight: '700', color: colors.primary, fontVariant: ['tabular-nums'], flexShrink: 0 },
   tlNow: { fontSize: 12, fontWeight: '700', color: colors.sageDark },
   tlTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   toast: { textAlign: 'center', color: colors.sageDark, fontSize: 13, fontWeight: '600', backgroundColor: colors.sageSoft, padding: 10, borderRadius: radius.md },

@@ -33,6 +33,11 @@ export function CheckinCard({ item, isNext, inWindow, onCheck, members = [], cur
   return (
     <FadeIn>
       <View style={[styles.card, isNext && styles.next]} testID={isNext ? 'next-card' : undefined}>
+        {isNext ? (
+          <View style={styles.nextTab} pointerEvents="none" testID="next-badge">
+            <Badge tone="accent" label={t('today.nextUp')} icon="flag" />
+          </View>
+        ) : null}
         <CardMetaRow testID="card-meta-row" time={formatWindow(item)} category={`${CATEGORY_EMOJI[item.category]} ${CATEGORY_LABEL[item.category]}`} emphasized={isNext} />
         <View style={styles.row}>
           <View style={{ flex: 1, gap: 6 }}>
@@ -42,15 +47,9 @@ export function CheckinCard({ item, isNext, inWindow, onCheck, members = [], cur
                 <Ionicons name={open ? 'close-circle-outline' : 'create-outline'} size={16} color={colors.textSoft} />
                 <Text style={styles.memoText}>{open ? t('today.memoClose') : t('today.memoAdd')}</Text>
               </Pressable>
-              {isNext || inWindow ? (
+              {inWindow ? (
                 <View style={styles.slot}>
-                  {isNext ? <Badge tone="accent" label={t('today.nextUp')} icon="flag" /> : null}
-                  {inWindow && isNext ? (
-                    <View testID={`good-time-${item.id}`} accessible accessibilityLabel={t('today.goodTimeNow')} style={styles.goodDot}>
-                      <Ionicons name="time-outline" size={14} color={colors.sageDark} />
-                    </View>
-                  ) : null}
-                  {inWindow && !isNext ? <Badge tone="sage" label={t('today.goodTimeNow')} icon="time-outline" testID={`good-time-${item.id}`} /> : null}
+                  <Badge tone="sage" label={t('today.goodTimeNow')} icon="time-outline" testID={`good-time-${item.id}`} />
                 </View>
               ) : null}
             </View>
@@ -106,12 +105,12 @@ export function CheckinCard({ item, isNext, inWindow, onCheck, members = [], cur
 
 const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.border, ...shadow.card },
-  next: { borderWidth: 2, borderColor: colors.primary, ...shadow.lifted },
+  next: { borderWidth: 2, borderColor: colors.primary, marginTop: 14, ...shadow.lifted },
+  nextTab: { position: 'absolute', top: -13, left: 12, zIndex: 2, elevation: 6, minHeight: 24, justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontSize: 18, lineHeight: 24, fontWeight: '700', color: colors.text },
   footer: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, rowGap: 4 },
   slot: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 'auto' },
-  goodDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.sageSoft, borderWidth: 1, borderColor: colors.sageLine },
   memoLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28, alignSelf: 'flex-start' },
   memoText: { fontSize: 13, color: colors.textSoft, fontWeight: '600' },
   actions: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },

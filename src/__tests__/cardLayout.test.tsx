@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render, screen, within } from '@testing-library/react-native';
 import { CheckinCard } from '@/components/CheckinCard';
 import { ScheduleRow } from '@/components/ScheduleRow';
@@ -44,5 +45,39 @@ describe('카드 라벨 레이아웃', () => {
   it('ScheduleRow 도 CardMetaRow 를 쓴다', async () => {
     await render(<ScheduleRow item={item} onEdit={jest.fn()} onToggle={jest.fn()} />);
     expect(screen.getAllByTestId('card-meta-row')).toHaveLength(1);
+  });
+
+  it.each([
+    ['CheckinCard', <CheckinCard key="c" item={item} onCheck={jest.fn()} />],
+    ['ScheduleRow', <ScheduleRow key="r" item={item} onEdit={jest.fn()} onToggle={jest.fn()} />],
+  ])('%s: 칩은 메타 행 안에서 marginLeft auto', async (_n, el) => {
+    await render(el);
+    const chip = within(screen.getByTestId('card-meta-row')).getByTestId('card-meta-chip');
+    expect(StyleSheet.flatten(chip.props.style).marginLeft).toBe('auto');
+  });
+
+  it('시간 범위/정시 일정의 칩 래퍼 스타일이 같다', async () => {
+    const chipStyle = async (el: React.ReactElement) => {
+      const r = await render(el);
+      const st = StyleSheet.flatten(screen.getByTestId('card-meta-chip').props.style);
+      await r.unmount();
+      return st;
+    };
+    const ranged = { ...item, window_minutes: 30 } as ScheduleItem;
+    const a = await chipStyle(<ScheduleRow item={item} onEdit={jest.fn()} onToggle={jest.fn()} />);
+    const b = await chipStyle(<ScheduleRow item={ranged} onEdit={jest.fn()} onToggle={jest.fn()} />);
+    expect(b).toEqual(a);
+    const c = await chipStyle(<CheckinCard item={item} onCheck={jest.fn()} />);
+    const d = await chipStyle(<CheckinCard item={ranged} onCheck={jest.fn()} />);
+    expect(d).toEqual(c);
+  });
+
+  it('시간 Text 2줄, 칩 Badge 1줄', async () => {
+    await render(<ScheduleRow item={item} onEdit={jest.fn()} onToggle={jest.fn()} />);
+    const row = screen.getByTestId('card-meta-row');
+    const chip = within(row).getByTestId('card-meta-chip');
+    expect(within(chip).getByText(/수유·식사/).props.numberOfLines).toBe(1);
+    const time = row.children.find((c: any) => c !== chip && c.props?.numberOfLines) as any;
+    expect(time.props.numberOfLines).toBe(2);
   });
 });
