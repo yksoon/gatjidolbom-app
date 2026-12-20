@@ -244,6 +244,8 @@
     "longPressHint": "Mantén pulsado un recordatorio para completarlo al instante",
     "doneTitle": "Avisos de completado",
     "doneDesc": "Te avisamos cuando tu pareja completa un cuidado. Los tuyos no se avisan.",
+    "badgeTitle": "Número en el icono de la app",
+    "badgeDesc": "Muestra solo los cuidados cuya hora ya pasó y aún no están hechos",
     "promptTitle": "¿Activar notificaciones?",
     "promptBullet1": "· Recordatorios a la hora de la tarea (a la hora o 10 min antes)",
     "promptBullet2": "· Avisos cuando tu pareja completa un cuidado (no los tuyos)",

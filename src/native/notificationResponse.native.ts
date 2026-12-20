@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { getSupabase } from '@/lib/supabase';
 import { feedbackText, handleResponse, type QuickDoneResult } from '@/lib/quickDone';
 import { setAppBadge } from '@/native/badge';
+import { useBadgePref } from '@/store/useBadgePref';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
 import { t } from '@/i18n';
@@ -11,6 +12,9 @@ import { t } from '@/i18n';
 async function onResult(r: QuickDoneResult): Promise<void> {
   if (r.status === 'ok') {
     try {
+      const pref = useBadgePref.getState();
+      if (!pref.hydrated) await pref.hydrate();
+      if (!useBadgePref.getState().enabled) throw new Error('badge off');
       const n = await Notifications.getBadgeCountAsync();
       await setAppBadge(Math.max(0, n - 1));
     } catch {

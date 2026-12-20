@@ -244,6 +244,8 @@
     "longPressHint": "Long-press a reminder to complete it right away",
     "doneTitle": "Completion alerts",
     "doneDesc": "We'll tell you when your partner completes care. Your own completions aren't announced.",
+    "badgeTitle": "App icon number",
+    "badgeDesc": "Shows only the care whose start time has passed and isn't done yet",
     "promptTitle": "Turn on notifications?",
     "promptBullet1": "· Reminders at the scheduled time (on time or 10 min before)",
     "promptBullet2": "· Alerts when your partner completes care (not your own)",

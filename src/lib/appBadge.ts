@@ -2,6 +2,8 @@ import { AppState } from 'react-native';
 
 interface Deps {
   getCount: () => number;
+  /** 값이 같아도 예약 단계 구성이 바뀌면 다시 적용하기 위한 서명(선택) */
+  getSig?: () => string;
   apply: (n: number) => void | Promise<void>;
 }
 
@@ -11,14 +13,17 @@ export interface AppBadge {
   dispose(): void;
 }
 
-export function createAppBadge({ getCount, apply }: Deps): AppBadge {
+export function createAppBadge({ getCount, getSig, apply }: Deps): AppBadge {
   let last: number | null = null;
+  let lastSig = '';
   let disposed = false;
   const update = (force = false) => {
     if (disposed) return;
     const n = getCount();
-    if (!force && n === last) return;
+    const sig = getSig ? getSig() : '';
+    if (!force && n === last && sig === lastSig) return;
     last = n;
+    lastSig = sig;
     void Promise.resolve(apply(n)).catch(() => undefined);
   };
   return {

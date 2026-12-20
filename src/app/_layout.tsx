@@ -7,10 +7,12 @@ import { readSimInsets } from '@/lib/simInsets';
 import { BootSplash } from '@/components/BootSplash';
 import { attachAutoRefresh } from '@/lib/autoRefresh';
 import { attachAppBadge } from '@/lib/appBadge';
-import { badgeCount } from '@/domain/badge';
-import { scheduleBadgeReset, setAppBadge } from '@/native/badge';
+import { badgeCount, badgeSteps } from '@/domain/badge';
+import { completedItemIds } from '@/domain/today';
+import { clearAppBadge, dismissStaleNotifications, scheduleBadgeReset, scheduleBadgeSteps, setAppBadge } from '@/native/badge';
+import { useBadgePref } from '@/store/useBadgePref';
 import { attachRealtimeLifecycle } from '@/lib/realtimeLifecycle';
-import { dateKey } from '@/domain/kst';
+import { dateKey, timeLabel } from '@/domain/kst';
 import { resolveRoute } from '@/lib/routeGuard';
 import { useOrientationPolicy } from '@/hooks/useOrientationPolicy';
 import { useLayoutDiagnostics } from '@/hooks/useLayoutMode';
@@ -75,32 +77,67 @@ function useAutoRefresh() {
   }, [live]);
 }
 
-/** 오늘 미완료 할 일 수를 앱 아이콘 뱃지로. 스케줄·로그·날짜 변경 시 재계산, 백그라운드 진입/복귀 시 강제 적용. */
+/** 앱 아이콘 뱃지 = 시작 시각이 지났는데 아직 완료 안 한 오늘 일정 수(자정까지 유지). 스케줄·로그·날짜 변경 시 재계산, 앱이 켜져 있는 동안 60초마다 시각 경과 반영. 설정에서 끄면 0 + 예약 취소. */
 function useAppBadge() {
   const status = useAuth((s) => s.status);
   const hasSpace = useAuth((s) => s.hasSpace);
   const ready = useApp((s) => s.ready);
+  const prefEnabled = useBadgePref((s) => s.enabled);
+  const prefHydrated = useBadgePref((s) => s.hydrated);
   const live = status === 'authed' && hasSpace === true && ready;
   useEffect(() => {
-    if (!live) return;
+    void useBadgePref.getState().hydrate();
+  }, []);
+  useEffect(() => {
+    if (!prefHydrated) return;
+    if (!live || !prefEnabled) {
+      void clearAppBadge();
+      return;
+    }
+    const snap = () => {
+      const { schedule = [], logs = [] } = useApp.getState();
+      const now = new Date();
+      return { schedule, logs, key: dateKey(now), hhmm: timeLabel(now) };
+    };
     const b = attachAppBadge({
       getCount: () => {
-        const { schedule = [], logs = [] } = useApp.getState();
-        return badgeCount(schedule, logs, dateKey(new Date()));
+        const c = snap();
+        return badgeCount(c.schedule, c.logs, c.key, c.hhmm);
+      },
+      getSig: () => {
+        const c = snap();
+        return JSON.stringify(badgeSteps(c.schedule, c.logs, c.key, c.hhmm));
       },
       apply: async (n) => {
+        const c = snap();
+        const steps = badgeSteps(c.schedule, c.logs, c.key, c.hhmm);
         await setAppBadge(n);
-        await scheduleBadgeReset(n);
+        await scheduleBadgeSteps(steps);
+        await scheduleBadgeReset(Math.max(n, steps[steps.length - 1]?.count ?? 0));
+        await dismissStaleNotifications(completedItemIds(c.logs, c.key), c.key);
       },
     });
     const u1 = useApp.subscribe(() => b.update());
     const u2 = useToday.subscribe(() => b.update());
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const stop = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+    };
+    const start = () => {
+      stop();
+      timer = setInterval(() => b.update(), 60_000);
+    };
+    if (AppState.currentState === 'active') start();
+    const sub = AppState.addEventListener('change', (st) => (st === 'active' ? start() : stop()));
     return () => {
+      stop();
+      sub.remove();
       u1();
       u2();
       b.detach();
     };
-  }, [live]);
+  }, [live, prefEnabled, prefHydrated]);
 }
 
 /** 로그인 + 공간 준비 후: 알림 권한 상태 확인·(허용 시) 토큰 갱신·설정 로드. 권한 팝업은 여기서 띄우지 않는다(설명 카드에서만). */

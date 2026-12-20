@@ -5,6 +5,7 @@ import { openSystemSettings, pushSupported } from '@/native/push';
 import { LEAD_OPTIONS, canReceive, permissionHint } from '@/lib/pushPrefs';
 import { useApp } from '@/store/useApp';
 import { useAuth } from '@/store/useAuth';
+import { useBadgePref } from '@/store/useBadgePref';
 import { usePush } from '@/store/usePush';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
 import { t } from '@/i18n';
@@ -16,6 +17,7 @@ export function NotificationSettingsCard() {
   const userId = useAuth((s) => s.userId);
   const repoKind = useApp((s) => s.repoKind);
   const { permission, token, prefs, busy, enable, updatePrefs } = usePush();
+  const badgeEnabled = useBadgePref((s) => s.enabled);
   if (repoKind !== 'supabase' || !userId) return null;
   const uid = userId;
   const hint = permissionHint(permission === 'unknown' ? 'undetermined' : permission);
@@ -63,6 +65,16 @@ export function NotificationSettingsCard() {
         </View>
         <Switch testID="pref-checkin" value={prefs.checkin_enabled} onValueChange={(v) => void updatePrefs(uid, { checkin_enabled: v })} trackColor={{ true: colors.primary, false: colors.border }} />
       </View>
+
+      {Platform.OS === 'ios' ? (
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.label}>{t('push.badgeTitle')}</Text>
+            <Soft>{t('push.badgeDesc')}</Soft>
+          </View>
+          <Switch testID="pref-badge" value={badgeEnabled} onValueChange={(v) => void useBadgePref.getState().setEnabled(v)} trackColor={{ true: colors.primary, false: colors.border }} />
+        </View>
+      ) : null}
     </Card>
   );
 }

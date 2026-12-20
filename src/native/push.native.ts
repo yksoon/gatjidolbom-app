@@ -13,7 +13,7 @@ export const pushPlatform: 'ios' | 'android' | null = Platform.OS === 'ios' ? 'i
 export async function handleNotification(n: Notifications.Notification) {
   const data = n?.request?.content?.data as { type?: string } | undefined;
   // 자정 뱃지 초기화용 무음 알림은 포그라운드에서 아무것도 하지 않는다(앱이 계산한 값 우선)
-  if (data?.type === 'badge_reset') return { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false };
+  if ((data?.type === 'badge_reset' || data?.type === 'badge_step')) return { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false };
   return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
 }
 
