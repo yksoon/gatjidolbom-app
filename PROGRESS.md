@@ -1,7 +1,7 @@
 # 같이돌봄 (gatjidolbom-app) Progress Tracker
-- **완료 (2026-12-20 #3, 같은 시작 시각 정렬 tie-break, QA PASS 575, 미커밋):** 시작 시각 → 단일 시각 우선 → 짧은 범위(먼저 끝남) 우선 → 제목 → id. 예: '피부 약 20:30'이 '저녁 취침 20:30~21:00'보다 먼저. 같은 시각이면 '다음 순서' 배지도 단일 시각 항목으로 이동(의도).
+- **완료 (2026-12-20 #3, 같은 시작 시각 정렬 tie-break, QA PASS 575, 커밋 ef321d3, OTA·push 완료):** 시작 시각 → 단일 시각 우선 → 짧은 범위(먼저 끝남) 우선 → 제목 → id. 예: '피부 약 20:30'이 '저녁 취침 20:30~21:00'보다 먼저. 같은 시각이면 '다음 순서' 배지도 단일 시각 항목으로 이동(의도).
   - 변경: src/domain/schedule.ts(compareScheduleItems·itemsForDate), src/data/realtime.ts:48, __tests__/scheduleOrder.test.ts(신규). fingerprint 불변(b326f6b1/24346269) → JS-OTA(1.0.6만). SQL·Edge 없음, 개인정보 변동 없음.
-  - 승인 대기: 커밋·push·production OTA.
+  - OTA(1.0.6 런타임, 백포트 없음): iOS b326f6b1 그룹 aaf72937-568e-4619-8379-e0a3bb21d167 / Android 24346269 그룹 6d243f46-c93d-4013-ac48-660c5d4e122b. 승인 대기 없음.
 - **완료 (2026-12-20 #2, 카테고리 칩 오른쪽 정렬 + 다음 순서 탭, QA PASS 569, 커밋 b17ab99, OTA·push 완료):** 사용자 2차 피드백(칩 시작 위치가 시간 길이에 따라 들쭉날쭉). CardMetaRow 칩을 헤더 오른쪽 끝(marginLeft:auto, max 50%, 1줄, testID card-meta-chip)·시간 flex:1 2줄 → 오늘 탭·캘린더 공통. 타임라인 시간 열 고정 폭 96×fontScale(≤1.5). '다음 순서' 배지는 카드 상단 테두리 왼쪽 걸친 탭(absolute, testID next-badge), '지금 하면 좋아요'는 메모 줄 sage 배지로 단순화.
   - 변경: src/components/{CardMetaRow,CheckinCard}.tsx, (tabs)/index.tsx, __tests__/cardLayout.test.tsx(9). fingerprint 불변(b326f6b1/24346269) → JS-OTA. 개인정보 변동 없음.
   - OTA(1.0.6 런타임, 백포트 없음): iOS b326f6b1 그룹 b517d422-5802-483d-a918-cf4e00c0bf05 / Android 24346269 그룹 04fd845e-edb8-4c13-b594-002fb99284a7. 승인 대기 없음. 다음: 실기기 탭 잘림·320pt·1.3x 확인.
