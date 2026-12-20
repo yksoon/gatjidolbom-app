@@ -21,7 +21,7 @@ export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const screenAvoidProps = { enabled: Platform.OS === 'android', behavior: 'padding' as const };
 
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
-export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing, aside }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean; aside?: React.ReactNode }) {
+export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing, aside, overlay }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean; aside?: React.ReactNode; overlay?: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -53,6 +53,7 @@ export function Screen({ children, header, scroll = true, banner = false, onRefr
       ) : (
         <View style={styles.content}>{aside}{children}</View>
       )}
+      {overlay ? <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>{overlay}</View> : null}
       {/* 메인 탭 최하단 배너(free 전용). 스크롤 밖 고정 + 콘텐츠와 여백을 둬 체크인 버튼 근처 오터치를 막는다. */}
       {banner ? <BannerAdSlot /> : null}
     </KeyboardAvoidingView>
@@ -203,11 +204,11 @@ export function BottomSheet({ visible, onClose, children, testID, title, bare }:
 }
 
 /** BottomSheet(bare) 안에서 쓰는 본문: 스크롤 영역 + 하단 고정 footer(저장·취소 등). */
-export function SheetBody({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+export function SheetBody({ children, footer, scrollRef }: { children: React.ReactNode; footer?: React.ReactNode; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>> }) {
   const styles = useThemedStyles(makeStyles);
   return (
     <>
-      <ScrollView testID="sheet-scroll" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 8, paddingBottom: 8 }} style={styles.sheetScroll}>
+      <ScrollView ref={scrollRef} testID="sheet-scroll" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 8, paddingBottom: 8 }} style={styles.sheetScroll}>
         {children}
       </ScrollView>
       {footer ? <View testID="sheet-footer" style={styles.sheetFooter}>{footer}</View> : null}

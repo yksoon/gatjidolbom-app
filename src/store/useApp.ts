@@ -19,7 +19,7 @@ interface AppState extends Partial<Snapshot> {
   repoKind: 'supabase' | 'local-mock';
   init(): Promise<void>;
   switchUser(userId: string): Promise<void>;
-  checkIn(itemId: string, note?: string, withIds?: string[]): Promise<void>;
+  checkIn(itemId: string, note?: string, withIds?: string[]): Promise<boolean>;
   undoCheckin(logId: string): Promise<void>;
   quickLog(optionKey: string, withIds?: string[]): Promise<void>;
   /** 함께한 사람 수정 (기록한 사람만) */
@@ -64,14 +64,18 @@ export const useApp = create<AppState>((set, get) => {
     set({ ...snap, ready: true, error: null });
     void saveWidgetState(snap);
   };
-  const guard = async (fn: () => Promise<void>) => {
+  /** fn 이 정상 종료되면 true, 예외(오류 상태 기록)면 false. 대부분의 액션은 반환값을 쓰지 않는다. */
+  const guardOk = async (fn: () => Promise<void | false>): Promise<boolean> => {
     try {
-      await fn();
+      if ((await fn()) === false) return false;
+      return true;
     } catch (e) {
       reportApiError(e); // 계정 삭제·세션 무효(401/403 user_not_found)면 로그아웃 처리
       set({ error: e instanceof Error ? e.message : String(e) });
+      return false;
     }
   };
+  const guard = async (fn: () => Promise<void>): Promise<void> => { await guardOk(fn); };
   let resyncing: Promise<void> | null = null;
   const resync = () => {
     if (!resyncing) resyncing = guard(refresh).finally(() => { resyncing = null; });
@@ -90,10 +94,10 @@ export const useApp = create<AppState>((set, get) => {
     },
     switchUser: (userId) => guard(async () => { await repo().setCurrentUser(userId); await refresh(); }),
     checkIn: (itemId, note, withIds) =>
-      guard(async () => {
+      guardOk(async () => {
         const { schedule, currentUserId } = get();
         const item = schedule?.find((i) => i.id === itemId);
-        if (!item || !currentUserId) return;
+        if (!item || !currentUserId) return false;
         await repo().addCheckin({
           schedule_item_id: item.id,
           actor_user_id: currentUserId,

@@ -363,6 +363,7 @@
     "leaveOk": "Quitarme",
     "whoTimeDone": "{{who}} · hecho a las {{time}}",
     "loading": "Cargando tu espacio familiar…",
+    "donePulse": "Hecho",
     "quickToast": "Registro rápido guardado. Si fue un error, puedes deshacerlo en la lista de completados.",
     "progress": "Hoy {{done}}/{{total}} · {{percent}}%",
     "summaryTitle": "Resumen de cuidados de hoy",

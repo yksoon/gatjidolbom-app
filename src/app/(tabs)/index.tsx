@@ -9,6 +9,9 @@ import { DueConsentGate } from '@/components/DueConsentGate';
 import { DoneCard } from '@/components/DoneCard';
 import { CategorySummary, type CategoryCount } from '@/components/CategorySummary';
 import { useInviteLinkNotice } from '@/hooks/useInviteLinkNotice';
+import { useDonePulse } from '@/hooks/useDonePulse';
+import { DonePulse } from '@/components/DonePulse';
+import { completeHaptic } from '@/native/haptics';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { completionRate, itemsForDate, logsForItemOnDate } from '@/domain/schedule';
 import { PushPromptCard } from '@/components/PushPromptCard';
@@ -52,6 +55,7 @@ export default function TodayScreen() {
   });
   const [expanded, setExpanded] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const pulse = useDonePulse();
   const [toast, setToast] = useState<string | null>(null);
   useInviteLinkNotice(space?.invite_code, setToast, t('invite.alreadyInSpace'));
 
@@ -77,7 +81,7 @@ export default function TodayScreen() {
   };
 
   return (
-    <Screen banner onRefresh={pullRefresh} refreshing={refreshing} aside={<>
+    <Screen banner onRefresh={pullRefresh} refreshing={refreshing} overlay={<DonePulse visible={pulse.visible} pulseKey={pulse.pulseKey} label={t('today.donePulse')} />} aside={<>
       <PushPromptCard />
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 6 }}>
@@ -142,7 +146,7 @@ export default function TodayScreen() {
         </View>
       ) : null}
       {view.pending.map((it) => (
-        <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} inWindow={isInWindow(it, nowHHmm)} members={members} currentUserId={currentUserId ?? ''} onCheck={(note, withIds) => { smooth(); void checkIn(it.id, note, withIds); }} />
+        <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} inWindow={isInWindow(it, nowHHmm)} members={members} currentUserId={currentUserId ?? ''} onCheck={(note, withIds) => { smooth(); void (async () => { if (await checkIn(it.id, note, withIds)) { completeHaptic(); pulse.show(); } })(); }} />
       ))}
 
       {view.doneLogs.length > 0 ? (

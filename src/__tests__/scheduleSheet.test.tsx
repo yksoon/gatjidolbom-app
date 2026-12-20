@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ScheduleSheet } from '@/components/ScheduleSheet';
 import type { ScheduleItem } from '@/domain/types';
@@ -76,5 +76,31 @@ describe('일정 시간 선택 UI', () => {
     expect(screen.queryByTestId('dur-15')).toBeNull();
     await fireEvent.press(screen.getByTestId('schedule-save'));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ window_minutes: 45 }));
+  });
+});
+
+describe('ScheduleSheet 빈 제목', () => {
+  it('제목이 공백이면 저장하지 않고 제목 입력에 포커스한다', async () => {
+    const onSave = jest.fn();
+    const focus = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => {});
+    await render(<ScheduleSheet visible item={null} defaultDate="2026-12-07" onClose={() => {}} onSave={onSave} />);
+    await fireEvent.changeText(screen.getByTestId('schedule-title'), '   ');
+    await fireEvent.press(screen.getByTestId('schedule-save'));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(focus).toHaveBeenCalled();
+    focus.mockRestore();
+  });
+  it('빈 제목 저장 시 오류가 제목 입력 아래에 뜨고 저장되지 않으며, 입력하면 해제된다', async () => {
+    const onSave = jest.fn();
+    await render(<ScheduleSheet visible item={null} defaultDate="2026-12-07" onClose={() => {}} onSave={onSave} />);
+    const focus = jest.spyOn(TextInput.prototype, 'focus').mockImplementation(() => {});
+    await fireEvent.press(screen.getByTestId('schedule-save'));
+    expect(screen.getByTestId('schedule-title-error')).toBeTruthy();
+    expect(screen.getAllByText('일정 이름을 적어 주세요.')).toHaveLength(1);
+    expect(onSave).not.toHaveBeenCalled();
+    expect(focus).toHaveBeenCalled();
+    focus.mockRestore();
+    await fireEvent.changeText(screen.getByTestId('schedule-title'), '약');
+    expect(screen.queryByTestId('schedule-title-error')).toBeNull();
   });
 });

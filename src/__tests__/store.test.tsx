@@ -13,7 +13,9 @@ import TodayScreen from '@/app/(tabs)/index';
 import CalendarTab from '@/app/(tabs)/calendar';
 import ContributionScreen from '@/app/(tabs)/contribution';
 import SettingsScreen from '@/app/(tabs)/settings';
+import { completeHaptic } from '@/native/haptics';
 
+jest.mock('@/native/haptics', () => ({ refreshHaptic: jest.fn(), completeHaptic: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -325,5 +327,31 @@ describe('Screen onRefresh', () => {
       expect([Tab.name, has(r.toJSON())]).toEqual([Tab.name, expected]);
       await r.unmount();
     }
+  });
+});
+
+describe('완료 햅틱 + 완료 팝업', () => {
+  beforeEach(() => { (completeHaptic as jest.Mock).mockClear(); });
+  it('저장 성공 시 done-pulse 표시와 햅틱 1회, 되돌리기에는 없음', async () => {
+    const id = await addPendingToday();
+    await render(<TodayScreen />);
+    expect(screen.queryByTestId('done-pulse')).toBeNull();
+    await act(async () => { await fireEvent.press(await screen.findByTestId(`checkin-${id}`)); });
+    expect(await screen.findByTestId('done-pulse')).toBeTruthy();
+    expect(completeHaptic).toHaveBeenCalledTimes(1);
+    const done = useApp.getState().logs!.find((l) => l.schedule_item_id === id)!;
+    (completeHaptic as jest.Mock).mockClear();
+    await act(async () => { await fireEvent.press(await screen.findByTestId(`undo-${done.id}`)); });
+    await act(async () => { await fireEvent.press(screen.getByTestId('confirm-ok')); });
+    expect(completeHaptic).not.toHaveBeenCalled();
+  });
+  it('checkIn 실패(false)면 팝업·햅틱 없음', async () => {
+    const id = await addPendingToday();
+    useApp.setState({ checkIn: jest.fn(async () => false) });
+    await render(<TodayScreen />);
+    const btn = await screen.findByTestId(`checkin-${id}`);
+    await act(async () => { await fireEvent.press(btn); });
+    expect(screen.queryByTestId('done-pulse')).toBeNull();
+    expect(completeHaptic).not.toHaveBeenCalled();
   });
 });

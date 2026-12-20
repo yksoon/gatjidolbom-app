@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BottomSheet, Button, Chip, SheetBody, Soft } from './ui';
 import { TimePickerSheet } from './TimePickerSheet';
 import { addDaysKey, dateKey, timeLabel } from '@/domain/kst';
@@ -38,7 +38,10 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   const [time, setTime] = useState(item?.scheduled_time ?? '09:00');
   const [days, setDays] = useState<number[]>(item?.recurrence_days ?? [1, 2, 3, 4, 5]);
   const [date, setDate] = useState(item?.scheduled_date ?? defaultDate);
+  const titleRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [titleErr, setTitleErr] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
 
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -58,7 +61,13 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
 
   const save = () => {
     Keyboard.dismiss();
-    if (!title.trim()) return setErr(t('calendar.errTitle'));
+    if (!title.trim()) {
+      setErr(null);
+      setTitleErr(t('calendar.errTitle'));
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+      titleRef.current?.focus();
+      return;
+    }
     if (!TIME_RE.test(time)) return setErr(t('calendar.errTime'));
     if (type === 'recurring' && days.length === 0) return setErr(t('calendar.errDays'));
     const d = type === 'one_off' ? date || defaultDate : null;
@@ -90,8 +99,9 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   );
 
   return (
-    <SheetBody footer={footer}>
-      <TextInput testID="schedule-title" value={title} onChangeText={setTitle} placeholder={t('calendar.titlePlaceholder')} placeholderTextColor={colors.textSoft} keyboardAppearance={keyboardAppearance} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} style={styles.input} />
+    <SheetBody footer={footer} scrollRef={scrollRef}>
+      <TextInput ref={titleRef} testID="schedule-title" value={title} onChangeText={(v) => { setTitle(v); setTitleErr(null); }} accessibilityHint={titleErr ?? undefined} aria-invalid={titleErr ? true : undefined} placeholder={t('calendar.titlePlaceholder')} placeholderTextColor={colors.textSoft} keyboardAppearance={keyboardAppearance} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} style={[styles.input, titleErr ? styles.inputError : null]} />
+      {titleErr ? <Text testID="schedule-title-error" accessibilityRole="alert" style={styles.titleError}>{titleErr}</Text> : null}
       <Soft>{t('calendar.category')}</Soft>
       <View style={styles.wrap}>{CATEGORIES.map((c) => <Chip key={c} label={`${CATEGORY_EMOJI[c]} ${CATEGORY_LABEL[c]}`} selected={category === c} onPress={() => setCategory(c)} />)}</View>
       {!editing ? (
@@ -150,6 +160,8 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
 }
 
 const makeStyles = ({ colors }: Theme) => StyleSheet.create({
+  inputError: { borderColor: colors.coralDark, borderWidth: 2 },
+  titleError: { color: colors.coralDark, fontSize: 14, fontWeight: '700' },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, minHeight: touch.comfy, backgroundColor: colors.card, color: colors.text, fontSize: 16 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   panel: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xs },

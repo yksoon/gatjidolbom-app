@@ -363,6 +363,7 @@
     "leaveOk": "外れます",
     "whoTimeDone": "{{who}} · {{time}} 完了",
     "loading": "家族スペースを読み込んでいます…",
+    "donePulse": "完了しました",
     "quickToast": "クイック記録を残しました。間違えた場合は完了リストから戻せます。",
     "progress": "今日 {{done}}/{{total}} · {{percent}}%",
     "summaryTitle": "今日のケア状況",

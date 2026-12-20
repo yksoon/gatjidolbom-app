@@ -363,6 +363,7 @@
     "leaveOk": "Leave",
     "whoTimeDone": "{{who}} · done at {{time}}",
     "loading": "Loading your family space…",
+    "donePulse": "Done",
     "quickToast": "Quick log saved. If it was a mistake, you can undo it from the completed list.",
     "progress": "Today {{done}}/{{total}} · {{percent}}%",
     "summaryTitle": "Today's care overview",

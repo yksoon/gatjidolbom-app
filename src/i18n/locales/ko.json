@@ -363,6 +363,7 @@
     "leaveOk": "빠질게요",
     "whoTimeDone": "{{who}} · {{time}} 완료",
     "loading": "우리 가족 공간을 불러오고 있어요…",
+    "donePulse": "완료했어요",
     "quickToast": "빠른 기록을 남겼어요. 잘못 눌렀다면 완료 목록에서 되돌릴 수 있어요.",
     "progress": "오늘 {{done}}/{{total}} · {{percent}}%",
     "summaryTitle": "오늘의 돌봄 현황",
