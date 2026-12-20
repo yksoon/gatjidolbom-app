@@ -1,7 +1,7 @@
 # 같이돌봄 (gatjidolbom-app) Progress Tracker
-- **완료 (2026-12-20 #2, 카테고리 칩 오른쪽 정렬 + 다음 순서 탭, QA PASS 569, 미커밋):** 사용자 2차 피드백(칩 시작 위치가 시간 길이에 따라 들쭉날쭉). CardMetaRow 칩을 헤더 오른쪽 끝(marginLeft:auto, max 50%, 1줄, testID card-meta-chip)·시간 flex:1 2줄 → 오늘 탭·캘린더 공통. 타임라인 시간 열 고정 폭 96×fontScale(≤1.5). '다음 순서' 배지는 카드 상단 테두리 왼쪽 걸친 탭(absolute, testID next-badge), '지금 하면 좋아요'는 메모 줄 sage 배지로 단순화.
+- **완료 (2026-12-20 #2, 카테고리 칩 오른쪽 정렬 + 다음 순서 탭, QA PASS 569, 커밋 b17ab99, OTA·push 완료):** 사용자 2차 피드백(칩 시작 위치가 시간 길이에 따라 들쭉날쭉). CardMetaRow 칩을 헤더 오른쪽 끝(marginLeft:auto, max 50%, 1줄, testID card-meta-chip)·시간 flex:1 2줄 → 오늘 탭·캘린더 공통. 타임라인 시간 열 고정 폭 96×fontScale(≤1.5). '다음 순서' 배지는 카드 상단 테두리 왼쪽 걸친 탭(absolute, testID next-badge), '지금 하면 좋아요'는 메모 줄 sage 배지로 단순화.
   - 변경: src/components/{CardMetaRow,CheckinCard}.tsx, (tabs)/index.tsx, __tests__/cardLayout.test.tsx(9). fingerprint 불변(b326f6b1/24346269) → JS-OTA. 개인정보 변동 없음.
-  - 승인 대기: 커밋·push·production OTA. 다음: 실기기 탭 잘림·320pt·1.3x 확인.
+  - OTA(1.0.6 런타임, 백포트 없음): iOS b326f6b1 그룹 b517d422-5802-483d-a918-cf4e00c0bf05 / Android 24346269 그룹 04fd845e-edb8-4c13-b594-002fb99284a7. 승인 대기 없음. 다음: 실기기 탭 잘림·320pt·1.3x 확인.
 - **완료 (2026-12-20, 오늘 탭 카드 라벨 정렬 개선, QA PASS 565, 커밋 0d3c74c, production OTA 배포 완료 iOS ad528ff3 / Android 493907c1 (1.0.6 런타임)):** UIUX 팀(gatjidolbom-uiux) 신설 첫 작업. 공통 CardMetaRow(시간 minWidth48·tabular-nums + 카테고리 칩 한 줄 고정)로 모든 카드 골격 통일, 상태 배지(다음 순서 > 지금 하면 좋아요, 겹치면 후자는 아이콘 원)는 메모 줄 오른쪽 슬롯으로, 함께/완료 44pt 원+라벨 동일 틀. DESIGN: 칩 사각(radius 8)/상태 배지 알약형 구분, 배지 높이·lineHeight 통일.
   - 변경: src/components/{CardMetaRow(신규),CheckinCard,ScheduleRow,ui}.tsx, (tabs)/index.tsx tlTime, __tests__/cardLayout.test.tsx(신규 5). fingerprint 불변(b326f6b1/24346269) → JS-OTA(1.0.6만). 개인정보 변동 없음.
   - 승인 대기: 커밋·push·production OTA. 다음: 실기기 320pt·글자 1.3x·es 시간 범위 말줄임 확인.
