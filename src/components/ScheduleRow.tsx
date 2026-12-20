@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, Card } from './ui';
 import { formatRecurrence } from '@/domain/recurrence';
+import { CardMetaRow } from './CardMetaRow';
 import { DoneWhoLine } from './DoneWhoLine';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type CheckinLog, type ScheduleItem, type SpaceMember } from '@/domain/types';
 import { dateKey } from '@/domain/kst';
@@ -42,10 +43,9 @@ export function ScheduleRow({ item: it, onEdit, onToggle, doneLogs, members = []
           style={({ pressed }) => [styles.body, pressed && styles.pressed]}
         >
           <View style={styles.text}>
-            <Text style={styles.time}>{formatWindow(it)}</Text>
+            <CardMetaRow testID="card-meta-row" time={formatWindow(it)} category={`${CATEGORY_EMOJI[it.category]} ${CATEGORY_LABEL[it.category]}`} emphasized />
             <Text style={styles.title}>{it.title}</Text>
             <View style={styles.badges}>
-              <Badge tone="honey" label={`${CATEGORY_EMOJI[it.category]} ${CATEGORY_LABEL[it.category]}`} />
               {it.schedule_type === 'recurring'
                 ? <Badge tone="sage" icon="repeat" label={formatRecurrence(it.recurrence_days)} />
                 : <Badge tone="coral" icon="flag" label={oneOffLabel(it.scheduled_date)} />}
@@ -68,6 +68,5 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   text: { flex: 1, gap: 4 },
   badges: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   more: { fontSize: 12, color: colors.textSoft },
-  time: { fontSize: 15, fontWeight: '800', color: colors.primary },
-  title: { fontSize: 17, fontWeight: '700', color: colors.text },
+  title: { fontSize: 17, lineHeight: 23, fontWeight: '700', color: colors.text },
 });

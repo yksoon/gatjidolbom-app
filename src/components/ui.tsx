@@ -80,15 +80,15 @@ export function Soft({ children, style, testID }: { children: React.ReactNode; s
 }
 
 export type BadgeTone = 'sage' | 'coral' | 'sand' | 'solid' | 'accent' | 'honey';
-export function Badge({ label, tone = 'sage', icon, testID }: { label: string; tone?: BadgeTone; icon?: IconName; testID?: string }) {
+export function Badge({ label, tone = 'sage', icon, testID, numberOfLines, square }: { label: string; tone?: BadgeTone; icon?: IconName; testID?: string; numberOfLines?: number; square?: boolean }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const bg = tone === 'sage' ? colors.sageSoft : tone === 'coral' ? colors.coralSoft : tone === 'solid' ? colors.primary : tone === 'accent' ? colors.accent : tone === 'honey' ? colors.accentSoft : colors.sand;
   const fg = tone === 'sage' ? colors.sageDark : tone === 'coral' ? colors.coralDark : tone === 'solid' ? colors.onPrimary : tone === 'accent' ? colors.onAccent : tone === 'honey' ? colors.accentText : colors.textSoft;
   return (
-    <View testID={testID} style={[styles.badge, { backgroundColor: bg }]}>
+    <View testID={testID} style={[styles.badge, square && styles.badgeSquare, { backgroundColor: bg }]}>
       {icon ? <Ionicons name={icon} size={12} color={fg} /> : null}
-      <Text style={[styles.badgeText, { color: fg }]}>{label}</Text>
+      <Text style={[styles.badgeText, { color: fg }]} numberOfLines={numberOfLines}>{label}</Text>
     </View>
   );
 }
@@ -228,8 +228,9 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   h2: { fontSize: 17, fontWeight: '700', color: colors.text },
   soft: { fontSize: 13, color: colors.textSoft, lineHeight: 19 },
   // 긴 번역(es·ja)에서 잘리지 않게: 텍스트는 flexShrink 로 줄바꿈 허용, 컨테이너는 부모 폭을 넘지 않음
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start', maxWidth: '100%' },
-  badgeText: { fontSize: 12, fontWeight: '700', flexShrink: 1 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 3, minHeight: 24, borderRadius: radius.pill, alignSelf: 'flex-start', maxWidth: '100%' },
+  badgeSquare: { borderRadius: 8, paddingHorizontal: 8 },
+  badgeText: { fontSize: 12, lineHeight: 16, fontWeight: '700', flexShrink: 1 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: touch.min, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center', maxWidth: '100%' },
   chipText: { fontSize: 14, color: colors.text, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
   btn: { flexDirection: 'row', gap: 6, minHeight: touch.comfy, paddingHorizontal: 18, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },

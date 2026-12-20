@@ -188,7 +188,7 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   moreText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
   tlRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 32, paddingVertical: 2 },
   tlBody: { flex: 1, gap: 1 },
-  tlTime: { fontSize: 13, fontWeight: '700', color: colors.primary, minWidth: 44, maxWidth: 104, flexShrink: 0 },
+  tlTime: { fontSize: 13, fontWeight: '700', color: colors.primary, fontVariant: ['tabular-nums'], minWidth: 48, maxWidth: 104, flexShrink: 0 },
   tlNow: { fontSize: 12, fontWeight: '700', color: colors.sageDark },
   tlTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   toast: { textAlign: 'center', color: colors.sageDark, fontSize: 13, fontWeight: '600', backgroundColor: colors.sageSoft, padding: 10, borderRadius: radius.md },
