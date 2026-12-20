@@ -1,37 +1,35 @@
-# SPEC — 카테고리 칩 위치 고정 (오늘 카드·타임라인·캘린더 목록, 2026-12-20 2차)
+# SPEC: 시작 시각이 같을 때 일정 정렬 기준 (2026-12-20)
 
 ## Goal & Release Type
-카테고리 칩이 시간 글자 길이(정시 "20:10" / 범위 "19:00~19:30 사이" / en·ja·es)와 상관없이 모든 카드에서 같은 자리에 오게 한다.
-채택안: 칩을 **헤더 행 오른쪽 끝에 붙인다**(오른쪽 끝선 = 카드 오른쪽 안쪽 여백 = 함께/완료 열 오른쪽 끝). 시간은 왼쪽 그대로 둔다. [배포 유형: JS-OTA] (fingerprint b326f6b1/24346269 그대로, 1.0.6만, 빌드 없음)
+시작 시각이 같으면 시각 하나짜리 일정(window_minutes 없음)이 시간 범위 일정보다 먼저 나오게 한다. 예: 피부 약 20:30 → 저녁 취침 20:30~21:00 사이.
+오늘 탭(미완료 목록·타임라인·'다음 순서'), 캘린더 목록, MonthGrid, 뱃지, 알림 '완료'가 같은 함수를 쓰므로 정렬 함수 한 곳만 고친다. [배포 유형: JS-OTA] (네이티브·app.json·SQL·Edge 변경 없음, 1.0.6 런타임 b326f6b1/24346269 그대로. 빌드 불필요. 1.0.5 백포트 없음: UX 개선이라 N에만 적용)
 
-## [UIUX] Tasks (주 담당, 1순위 호출)
-1. `src/components/CardMetaRow.tsx:11-23` (공통 1곳만 고치면 CheckinCard:36·ScheduleRow:46에 함께 반영됨. 두 파일은 수정하지 않는다)
-   - row: `flexDirection:'row', alignItems:'flex-start', gap:8` 유지, nowrap.
-   - time: `flex:1, minWidth:48, flexShrink:1`, `numberOfLines={2}`(말줄임 금지: 시간 정보는 잘리지 않게 하고 공간이 모자라면 자기 열 안에서만 2줄로 줄바꿈), tabular-nums·색 규칙 유지.
-   - chip 래퍼: `marginLeft:'auto', flexShrink:1, maxWidth:'50%', minHeight:20(time lineHeight와 같게), justifyContent:'center'`, 새 testID `card-meta-chip`. Badge `numberOfLines={1}` 유지(좁으면 라벨 말줄임, 이모지는 남김).
-   - 읽기 순서(시간 → 카테고리)와 props·testID `card-meta-row` 유지. 상단 주석을 "시간(왼쪽) · 칩(오른쪽 끝 고정)"으로 고친다.
-2. 타임라인 `src/app/(tabs)/index.tsx:122-128, 191`(분할 화면 '오늘 흐름' 카드, 칩 없음): 제목 시작 x를 맞춘다.
-   - tlTime을 고정 폭 열로: `width = Math.round(96 * Math.min(fontScale, 1.5))`(`useWindowDimensions().fontScale`, 이 화면에서 이미 쓰는 훅이 있으면 재사용), `numberOfLines={2}`, minWidth/maxWidth 삭제. tlRow는 `alignItems:'flex-start'`로 바꾸고 아이콘·제목이 첫 줄에 맞게 정렬.
-3. 금지: 상태 배지(다음 순서 / 지금 하면 좋아요)를 헤더로 옮기지 않는다(메모 줄 오른쪽 슬롯 CheckinCard:45-55 유지). 함께/완료 44pt 열(CheckinCard:58-98) 변경 금지. 문구 키 추가 없음(locales 변경 없음).
-4. 캘린더 화면 `src/app/(tabs)/calendar.tsx`는 ScheduleRow를 통해 반영되므로 수정하지 않는다. 다른 곳에 카테고리 칩을 시간 뒤에 붙인 곳이 있는지 Grep(`CATEGORY_EMOJI`)으로 확인만 하고, 있으면 보고의 "후속" 칸에 적는다.
+## [DEV] Tasks (gatjidolbom-dev 단독)
+- 시작 전: `graphify query "itemsForDate compareScheduleItems"`로 위치를 확인한다. 정렬은 `src/domain/schedule.ts:14` `itemsForDate`의 `.sort(scheduled_time.localeCompare)` 한 곳뿐이다(`today.ts` splitToday 등이 이 결과를 그대로 쓴다).
+- `src/domain/schedule.ts`에 `export function compareScheduleItems(a, b): number`를 추가한다(Pick<ScheduleItem,'id'|'title'|'scheduled_time'> & { window_minutes?: number|null }). 비교 순서는 아래와 같다.
+  1. 시작 시각: `hhmm(scheduled_time)` 문자열 비교. "20:30"과 "20:30:00"이 섞여도 같게 보도록 앞 5자리만 쓴다. badge.ts의 hhmm 헬퍼가 있으면 재사용하고, 없으면 schedule.ts에 작은 헬퍼를 둔다.
+  2. 범위 유무: `w = window_minutes ?? 0`, w가 0 이하이거나 null이면 단일 시각이다. 단일 시각이 먼저 온다.
+  3. 둘 다 범위면 w가 작은 쪽(먼저 끝나는 일정)이 먼저다. 시작이 같으므로 종료 시각 비교와 결과가 같고, 자정을 넘기는 경우도 안전하다.
+  4. 제목 `localeCompare`, 마지막으로 `id` 비교. 렌더할 때마다 순서가 바뀌지 않게 한다.
+- `itemsForDate`의 sort를 `.sort(compareScheduleItems)`로 바꾼다. 결과적으로 `today.ts` nextId(다음 순서)는 같은 시각이면 단일 시각 항목이 받는다. 의도된 동작이다.
+- `src/data/realtime.ts:47`의 schedule upsert 정렬도 `compareScheduleItems`로 통일한다. 저장 순서만 정하고 화면은 itemsForDate가 다시 정렬하지만 일관성을 위해 바꾼다. `badge.ts:28`(future 목록)은 개수와 시각만 쓰므로 그대로 두어도 된다(바꿔도 무방).
+- 테스트는 `src/__tests__/scheduleOrder.test.ts`를 새로 만든다.
+  (a) 피부 약 20:30(null)과 저녁 취침 20:30(30)을 어떤 입력 순서로 넣어도 [피부 약, 저녁 취침]이 된다.
+  (b) 같은 시작의 범위 60과 30이면 30이 먼저다.
+  (c) 시작 시각이 다르면 범위 유무와 상관없이 시각순이다(20:00 범위가 20:30 단일보다 먼저).
+  (d) "20:30:00"과 "20:30"이 같은 시각으로 취급된다.
+  (e) 모든 기준이 같으면 제목, 그다음 id 순이다.
+  (f) splitToday의 nextId가 단일 시각 항목이다.
+  기존 store/ux 테스트가 깨지면 기대값이 이 규칙에 맞는지 확인한 뒤 고친다.
+- 검증: tsc, expo lint, npm test(테스트 수 보고), web export, `fingerprint:generate --platform ios` hash가 b326f6b1로 시작하는지 확인. 끝나면 `graphify update .`.
 
 ## [DESIGN] Tasks
-- 호출하지 않음. 칩 모양(radius 8 사각, honey)·배지 알약형은 직전 작업 그대로.
-
-## [DEV] Tasks (UIUX 다음, 2순위)
-- `src/__tests__/cardLayout.test.tsx`만 고친다. 기존 5개 유지 + 추가:
-  ① CheckinCard·ScheduleRow 모두 `card-meta-chip`이 `card-meta-row` 안에 있고, 스타일(flatten)에 `marginLeft:'auto'`가 있다.
-  ② 시간 범위 일정(`window_minutes: 30`)과 정시 일정 둘 다에서 칩 래퍼 스타일이 같다(칩 위치가 시간 길이에 따라 달라지지 않음).
-  ③ 시간 Text `numberOfLines === 2`, 칩 Badge `numberOfLines === 1`.
-- 검증 6종: tsc · expo lint · npm test(개수 보고) · web export(/tmp, 삭제) · fingerprint ios/android hash가 b326f6b1/24346269와 같은지. SQL 없음. 수정 후 `graphify update .`.
+- 해당 없음(UI 변경 없음). 순서만 바뀌고 카드 골격(CardMetaRow)·배지·배너 위치는 그대로다. 광고는 침범하지 않는다.
 
 ## [DOCS] Tasks
-- 해당 없음. 개인정보 항목 변경 없음(레이아웃만).
+- 해당 없음. 수집 개인정보 변동이 없어 개인정보처리방침 갱신은 불필요하다.
 
 ## [QA] Acceptance Criteria
-1. 오늘 탭: 정시·시간 범위·다음 순서(+지금 하면 좋아요) 카드가 섞여 있어도 모든 칩의 오른쪽 끝이 같은 세로선(함께/완료 열 오른쪽 끝)에 있고, 칩이 시간 바로 뒤에 붙은 카드가 없다. 캘린더 목록(ScheduleRow)도 칩 오른쪽 끝이 같은 선(연필 아이콘 왼쪽)에 있다.
-2. 320pt 폭 · 글자 1.3배 · es("entre 19:00 y 19:30 (día siguiente)")/ja/en: 시간은 잘리지 않고 자기 열 안에서만 최대 2줄, 칩은 오른쪽 위에 그대로(겹침 없음, 이모지 보임). 타임라인 제목 시작 x가 모든 행에서 같다.
-3. 회귀: testID(card-meta-row, next-card, good-time-*, with-toggle-*, checkin-*, timeline-*) 유지, 상태 배지는 메모 줄 슬롯, Today 탭 광고 금지·비경쟁 문구·StatusBar 배경 강제 없음, locales diff 없음, fingerprint 불변 → JS-OTA만(빌드 지시 없음).
-
-## 호출 순서 / 파일 겹침
-UIUX(CardMetaRow.tsx, (tabs)/index.tsx) → DEV(cardLayout.test.tsx + 검증) → QA. 순차 사유: 테스트가 새 testID에 의존.
+1. 웹 프리뷰에서 같은 요일에 '피부 약 20:30(정시)'과 '저녁 취침 20:30·30분 범위'를 만들면 캘린더 목록과 오늘 탭(목록·타임라인)에서 피부 약이 위에 있고, '다음 순서' 배지도 피부 약에 붙는다.
+2. 회귀: 시작 시각이 다른 일정은 기존처럼 시각순이다. 완료 목록(doneLogs 최신순)과 '지금 하면 좋아요' 배지 동작은 바뀌지 않는다.
+3. 검증 스위트(tsc, lint, npm test에 scheduleOrder 신규 포함, web export)가 통과하고, fingerprint가 1.0.6 런타임과 같다(JS-OTA 가능).

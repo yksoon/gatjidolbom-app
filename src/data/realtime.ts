@@ -1,5 +1,6 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import type { CareSpace, CheckinLog, ScheduleItem, SpaceMember, TaskWeight } from '@/domain/types';
+import { compareScheduleItems } from '@/domain/schedule';
 import type { Snapshot } from './repository';
 
 export type RtTable = 'checkin_logs' | 'task_weights' | 'schedule_items' | 'space_members' | 'care_spaces';
@@ -44,7 +45,7 @@ export function applyRealtimeEvent(state: Partial<Snapshot>, e: RtEvent): Partia
     case 'schedule_items': {
       const items = state.schedule ?? [];
       if (del) return { schedule: remove(items, row.id) };
-      return { schedule: upsert(items, normSchedule(row)).sort((a, b) => a.scheduled_time.localeCompare(b.scheduled_time)) };
+      return { schedule: upsert(items, normSchedule(row)).sort(compareScheduleItems) };
     }
     case 'task_weights': {
       const ws = state.weights ?? [];
