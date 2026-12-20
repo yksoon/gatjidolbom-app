@@ -1,6 +1,6 @@
-# Crianza Juntos · Google Play ficha de la tienda (es-ES / es-419, 1.0.5 borrador)
+# Crianza Juntos · Google Play ficha de la tienda (es-ES / es-419, 1.1.0)
 
-> Estado: borrador. Requiere revisión del usuario antes de introducirlo en Play Console. El original es `store/aso/aso.es.json`; este archivo es la copia para Play.
+> Estado: borrador. Requiere revisión del usuario antes de introducirlo en Play Console. El original es `store/aso/aso.es.json` (playTitle, playShort, playFull); este archivo es la copia para Play.
 > Un único texto para es-ES y es-419 (tuteo neutro; no usar vosotros ni voseo).
 > Nombre en pantalla de inicio: pendiente de confirmación (ver `store/aso/display-name-candidates.md`). El título de la tienda es el de abajo.
 > Comprobación de términos prohibidos: sin superlativos, precios/gratuidad ni comparaciones con competidores; sin emojis. Recuentos a mano (QA debe volver a medir con node).
@@ -19,7 +19,7 @@ Crianza Juntos: Agenda
 Organiza los cuidados de tus hijos en pareja y agradece el esfuerzo diario.
 ```
 
-- Caracteres: 74 (límite 80)
+- Caracteres: 75 (límite 80)
 
 ## Descripción completa (máximo 4000 caracteres)
 
@@ -30,11 +30,10 @@ Muchas tareas de cuidado y del hogar pasan desapercibidas. Esta app te ayuda a v
 
 [Funciones principales]
 - Hoy: consulta de un vistazo los cuidados previstos para hoy y marca con un toque los que ya has terminado.
-- Calendario: crea y edita planes compartidos, como citas médicas, recogidas del colegio o la compra.
-- Flujo de cuidados: revisa con calma cómo se han repartido los cuidados por franja horaria y por categoría.
-- Pesos acordados: decide con tu pareja cuánto esfuerzo requiere cada tipo de cuidado.
+- Pendientes: crea y edita tareas compartidas que se repiten o se acercan, como citas médicas, recogidas del colegio o la compra. Las marcas de completado se hacen en la pestaña Hoy.
+- Registro de cuidados: elige una fecha y revisa con calma los cuidados completados ese día, en orden horario. Los días con registros muestran un punto. No mostramos comparaciones entre personas.
 - Hecho juntos: los cuidados que realizas en pareja quedan registrados para todos los miembros del espacio.
-- Reacciones: envía un mensaje breve de agradecimiento.
+- Reacciones: agradece con una sola reacción.
 - Notificaciones: recibe avisos de tus planes y de los cuidados que registra tu pareja, solo los que quieras.
 - Perfil del bebé (opcional): añade el nombre y la fecha de nacimiento o de parto previsto para ver cuántos días llevan juntos. Todas las funciones funcionan sin este dato.
 - Modo claro y modo oscuro.
@@ -53,7 +52,7 @@ Política de privacidad: https://yksoon.github.io/gatjidolbom/privacy.html
 Condiciones de uso: https://yksoon.github.io/gatjidolbom/terms.html
 ```
 
-- Caracteres: aprox. 1.500 (límite 4000)
+- Caracteres: aprox. 1.500 (límite 4000, recuento manual)
 
 ## Gráficos
 

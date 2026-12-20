@@ -1,6 +1,6 @@
-# GatjiCare · Google Play 스토어 등록 문구 (en-US, 1.0.5 초안)
+# GatjiCare · Google Play 스토어 등록 문구 (en-US, 1.1.0)
 
-> 상태: 초안. Play 콘솔 입력 전 사용자 검토 필요. 원본 문구는 `store/aso/aso.en.json`이 기준이며, 이 파일은 Play 입력용 사본이다.
+> 상태: 초안. Play 콘솔 입력 전 사용자 검토 필요. 원본 문구는 `store/aso/aso.en.json`(playTitle·playShort·playFull)이 기준이며, 이 파일은 Play 입력용 사본이다.
 > 표시 이름(홈 화면)은 사용자 확정 전이므로 `store/aso/display-name-candidates.md`를 본다. 스토어 제목은 아래 값 기준.
 > 금칙 확인: 최상급·가격/무료·경쟁·순위 표현 없음, 이모지 없음. 글자 수는 공백 포함, 수기 집계(QA에서 node 재검증 필요).
 
@@ -18,7 +18,7 @@ GatjiCare: Co-Parenting
 Co-parenting schedules and gratitude for the unseen work at home.
 ```
 
-- 글자 수: 약 66자 (한도 80자)
+- 글자 수: 약 65자 (한도 80자)
 
 ## 자세한 설명 (4000자 이내)
 
@@ -29,11 +29,10 @@ Much of the daily childcare and household work goes unseen. GatjiCare gives it a
 
 [Key features]
 - Today: See today's care plan at a glance and log finished care with one tap.
-- Calendar: Create and edit shared plans such as clinic visits, school pick-ups, and grocery runs.
-- Care flow: Gently look back at how care was split by time of day and by category.
-- Weights you agree on: Decide together how much effort each type of care takes.
+- To-do: Create and edit shared tasks that repeat or are coming up, such as clinic visits, school pick-ups, and grocery runs. Mark things done in the Today tab.
+- Care log: Pick a date to look back at the care you finished together that day, in time order. Days with records show a dot. We never show per-person comparisons.
 - Done together: Care you finish as a pair is recorded for everyone in the family space.
-- Reactions: Send a small note of thanks.
+- Reactions: Say thank you with a single reaction.
 - Notifications: Get schedule reminders and your partner's care alerts, only as many as you want.
 - Baby profile (optional): Add your baby's name and birth date or due date to see how many days you have shared so far. Every feature works without it.
 - Light and dark mode.
@@ -52,7 +51,7 @@ Privacy policy: https://yksoon.github.io/gatjidolbom/privacy.html
 Terms of use: https://yksoon.github.io/gatjidolbom/terms.html
 ```
 
-- 글자 수: 약 1,450자 (한도 4000자)
+- 글자 수: 약 1,500자 (한도 4000자, 수기 추정)
 
 ## 그래픽 연계
 

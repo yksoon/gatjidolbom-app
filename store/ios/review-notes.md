@@ -11,7 +11,7 @@
 - On the login screen, tap "이메일로 계속하기" (Continue with email) and sign in. The demo account already belongs to a family space with sample schedules and check-ins.
 
 **What the app is**
-Gatji Dolbom ("Caring Together") is a private shared space for two parents (a couple) to share childcare schedules, one-tap check-ins ("I took care of it"), and a gentle view of how care is shared. It is not a competition or scoreboard: the contribution screen shows share percentages, time slots, categories, jointly agreed weights and kind reactions only.
+Gatji Dolbom ("Caring Together") is a private shared space for two parents (a couple) to share childcare schedules, one-tap check-ins ("I took care of it"), and a gentle log of the care finished each day. It is not a competition or scoreboard: the care log screen lists the care finished on a given day in time order, with kind reactions only, and shows no per-person totals, percentages or rankings.
 
 **Sign in**
 Sign in with Apple, Google, Kakao, Naver and email are offered. Kakao and Naver are Korean services; they are not required to use the app (Sign in with Apple, Google and email are always available). Reviewers can use the demo email account above or Sign in with Apple. Sign in with Apple is offered alongside the other social logins (Guideline 4.8).
@@ -29,7 +29,7 @@ Google AdMob banner ads for the free plan only: personalized ads allowed (consen
 All content (schedules, check-ins, reactions) lives in a private family space that only invited members (the couple) can see, joined by an invite code. There is no public feed, search, profile discovery, chat with strangers or content shared with other users, so reporting/blocking tools for UGC are not applicable.
 
 **Ad consent (EEA / UK, 2026-12-16 addition for 1.0.5)**
-Users in the European Economic Area and the United Kingdom see a consent screen before ads are requested. The screen is provided by Google's User Messaging Platform (UMP) using the message configured in the AdMob console. No ad is requested before consent in those regions. Ads remain non-personalized regardless of the choice, and no App Tracking Transparency prompt is shown. Users in other regions do not see the consent screen. The choice can be changed later from Settings > "광고 개인정보 옵션" (shown only in those regions). The consent information is stored on the device only. The app does not send it to its own servers.
+Users in the European Economic Area and the United Kingdom see a consent screen before ads are requested. The screen is provided by Google's User Messaging Platform (UMP) using the message configured in the AdMob console. No ad is requested before consent in those regions. Ad personalization follows the device settings and the consent choice (personalized ads are allowed from 2026-12-16), and no App Tracking Transparency prompt is shown. Users in other regions do not see the consent screen. The choice can be changed later from Settings > "광고 개인정보 옵션" (shown only in those regions). The consent information is stored on the device only. The app does not send it to its own servers.
 
 **Notifications**
 Push permission is requested only after the user taps "알림 켜기" (Turn on notifications) in a card, never at launch. Notifications are schedule reminders and the partner's check-ins.

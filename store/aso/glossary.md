@@ -13,11 +13,10 @@
 | 미완료 | 미완료 | Not done | 未完了 | Pendiente | 상태 표현. 되돌리기 버튼은 en `Undo`, es `Deshacer`, ja `未完了に戻す` |
 | 함께 | 함께 | Together | 一緒に | Juntos | 공동 기록 표현 (예: 함께 완료 = Done together / 一緒に完了 / Completar juntos) |
 | 오늘만 | 오늘만 | Today only | 今日だけ | Solo hoy | 캘린더 일정 반복 범위 |
-| 돌봄 흐름 | 돌봄 흐름 | Care flow | ケアの流れ | Flujo de cuidados | 탭·리포트 이름. es는 복수형 유지 |
+| 돌봄 기록 | 돌봄 기록 | Care log | ケア記録 | Registro de cuidados | 탭 이름(1.1.0~, 구 '돌봄 흐름'). 사람별 비교 수치 금지 |
 | 가족 공간 (공간) | 가족 공간 | family space | 家族スペース | espacio familiar | 두 사람이 함께 쓰는 기록 단위. 'care space'·ケアスペース·espacio de cuidado는 쓰지 않음 |
 | 우리 가족 | 우리 가족 | Our family | 私たちの家族 | Nuestra familia | 설정·온보딩 기본 이름 |
 | 양육자 / 돌봄 도우미 | 양육자 / 돌봄 도우미 | Parent / Caregiver | 養育者 / ケアヘルパー | Padre/madre / Cuidador/a | |
-| 합의한 가중치 | 함께 정한 가중치 | Weights we agreed on | 一緒に決めた重み | Pesos acordados juntos | 기여도 계산 기준. 순위·승패 표현 금지 |
 | 리액션 (마음 전하기) | 고마워·최고·야간 수고했어 | Thank you · You're the best · Thanks for the night shift | ありがとう・最高・夜間おつかれさま | Gracias · Eres el mejor · Gracias por la noche | 감사 표현 |
 | 프리미엄 | 프리미엄 | Premium | プレミアム | Premium | 고유 이름 그대로 |
 | 앱 이름 | 같이돌봄 | GatjiCare | いっしょ育児 | Crianza Juntos | 확정 표시 이름 (`store/aso/display-name-candidates.md`) |

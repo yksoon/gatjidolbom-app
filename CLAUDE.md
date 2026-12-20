@@ -1,6 +1,6 @@
 # 같이돌봄 (gatjidolbom-app)
 
-부부 공동육아 일정 공유·기여도 확인 앱. Expo SDK 58 + Expo Router(src/app) + Zustand + Supabase.
+부부 공동육아 일정 공유·돌봄 기록 앱. Expo SDK 58 + Expo Router(src/app) + Zustand + Supabase.
 
 ## 작업 시작 규칙 (필수 — graphify 먼저)
 - **모든 작업(버그 수정·기능·리팩터·조사)은 파일을 열거나 grep 하기 전에 graphify로 먼저 관련 코드를 찾는다.**
@@ -15,10 +15,15 @@
 앱 `같이돌봄` · `com.yksoon.gatjidolbom` · 위젯 `com.yksoon.gatjidolbom.widget` · App Group `group.com.yksoon.gatjidolbom` · Team `JJ2PDB3Q6S`
 
 ## UX 규칙
-- 모든 메인 탭(오늘·캘린더·돌봄 흐름·설정) 최하단(탭바 바로 위)에 배너 1개, free만. 체크인 버튼과 인접 금지: `Screen banner`가 스크롤 영역 밖에 두고(구분선+여백, 스크롤 콘텐츠 하단 여백 56) 로드 전/실패/키보드 표시 땐 높이 0. 로그인·웰컴·온보딩·바텀시트에는 넣지 않는다. 웹은 숨김. 네이티브 `BannerAdSlot.native.tsx` / 웹 `BannerAdSlot.tsx`.
+- 메인 탭 이름·순서는 **오늘 · 할 일 · 돌봄 기록 · 설정**으로 고정(하단 탭·레일·분할 모두 동일). '캘린더'는 탭 이름에서 사라지고 '할 일'이 그 자리를 잇는다(`src/app/(tabs)/` 라우트 명칭과 무관하게 화면 표기는 '할 일').
+- 모든 메인 탭(오늘·할 일·돌봄 기록·설정) 최하단(탭바 바로 위)에 배너 1개, free만. 체크인 버튼과 인접 금지: `Screen banner`가 스크롤 영역 밖에 두고(구분선+여백, 스크롤 콘텐츠 하단 여백 56) 로드 전/실패/키보드 표시 땐 높이 0. 로그인·웰컴·온보딩·바텀시트에는 넣지 않는다. 웹은 숨김. 네이티브 `BannerAdSlot.native.tsx` / 웹 `BannerAdSlot.tsx`.
 - 광고 설정은 `src/config/ads.ts`(배너 unit ID 실제값 기본 고정, EXPO_PUBLIC_ADMOB_BANNER_IOS/ANDROID로 덮어쓰기 가능, __DEV__/Jest는 항상 Google 테스트 ID) + app.json 플러그인 옵션(실제 App ID). 광고 요청 옵션은 `{}`(맞춤형 허용, UMP 동의 따름, ATT 미사용), SKAdNetworkItems는 Google 권장 50개 전체(app.json).
 - 화면 크기·방향은 항상 `useWindowDimensions()`로 반응형으로 읽고(`Dimensions.get` 초기 1회 읽기 금지), 방향·분할은 창 크기 기준(`layoutModeFor`, 방향값 금지): 비율<1.6 또는 짧은 변≥600이면 회전 허용(그 외 `PORTRAIT_UP` 잠금, `orientationPolicy`), 오른쪽 상태 열(insets) 기기는 레일 탭·배너는 콘텐츠 최하단(레일 금지), 폭≥900 가로 창은 `Screen aside`로 1:1 두 열 분할(최대 1200, 거터 24 = Duo 힌지 위치, 열 안 배너 금지). 콘텐츠 폭 상한은 `src/theme/layout.ts`의 `CONTENT_MAX_WIDTH`(640).
-- 기여도는 승패 점수판 아님: 순위/우승/경쟁 표현 금지. 분담 비율·시간대·카테고리·합의 가중치·리액션.
+- 돌봄 기록(1.1.0~, 탭 이름 '돌봄 기록', `src/app/(tabs)/records.tsx`): 기여도·가중치 시스템은 제거됨. 사람별 비교 수치(개수·비율·순위·막대·색 면적) 금지, 날짜별 완료 목록과 합계("오늘 함께 N개 해냈어요")만 보인다. 순위/우승/경쟁 표현 금지.
+- 돌봄 기록 데이터: 날짜 단위 지연 로딩. 오늘 + 보고 있는 날짜 + 직전 날만 `ensureLogDays`로 조회하고, 날짜 범위는 `checkin_logs`의 `gte/lt(checked_at)`(공간 시간대 자정 기준). 무료 플랜은 최근 30일까지(`src/utils/plan.ts`의 `historyStartKey`). 미래 날짜·시작일 이전 이동 불가.
+- 돌봄 기록 달력(날짜 고르기): 기록이 있는 날에만 점을 찍는다. 펼칠 때 그 달을 **월 단위로 1회만** 조회(`checked_at`만 select)하고, 다시 펼치거나 탭을 오가도 같은 달은 재조회하지 않는다. 다른 기기에서 완료된 기록은 Realtime으로 점과 목록에 반영한다. 미래·무료 플랜 30일 이전 날짜는 선택 불가(`historyStartKey` 기준).
+- 할 일 탭(1.1.0~, 구 '캘린더'): 반복 일정·다가오는 날짜 지정 일정·쉬는 중(일시정지) 일정으로 분류한다. 지난 one_off 일정은 목록에 보이지 않는다. 추가·수정·삭제·쉬기만 가능하고 **완료 표시는 두지 않는다**(완료 체크는 오늘 탭). 돌봄 기록 달력의 logs·`ensureLogDays`는 사용하지 않는다.
+- 오늘 탭 뱃지: 미완료 일정 수(1~99, 0이면 숨김), 탭바·레일·분할 pill 공통. 설정 알림 토글로 끄면 숨김. 앱 아이콘 뱃지와 숫자 일치, 오늘 로그가 'ready'가 아니면 0.
 - 플랜 판정은 `src/utils/plan.ts` 한 곳.
 - ATT 미사용: NSUserTrackingUsageDescription 금지. Edge-to-Edge: StatusBar/NavigationBar 색 강제 금지.
 
@@ -95,6 +100,8 @@
 - app.json: `runtimeVersion: {policy: "fingerprint"}`, `updates.url`(프로젝트 34647621-...). 네이티브 변경(패키지·플러그인·app.json 네이티브 필드)이 있으면 fingerprint가 바뀌어 새 런타임이 되므로, 호환되지 않는 빌드에 OTA가 내려가지 않는다.
 - 채널: development / preview / production (eas.json 프로필과 동일).
 - JS·에셋만 변경 → OTA: `eas update --channel production --environment production --message "<한글 요약>" --non-interactive` (eas update는 --non-interactive와 --environment 필수).
+- **런타임 epoch (`fingerprint.config.js` extraSources):** fingerprint 해시에 epoch 값을 섞어 스토어 계열을 일부러 나눌 때만 올린다. 평소 JS 변경으로는 올리지 않는다. 값: 1.0.6 = epoch 없음(기존 해시 유지), 1.1.0 = epoch 1.1(1.0.x 바이너리와 런타임을 분리). 새 계열을 나눌 때만 epoch를 올리고 그 사실을 이 섹션과 PROGRESS에 기록한다. (주의: 이 파일은 구현 전 문서 기준이다. 실제 파일 생성·해시 확인은 DEV 작업.)
+- **1.0.6 안내 OTA 절차:** 1.0.6 사용자 안내 카드(문구는 `docs/welcome-and-notice-copy-1.1.0.md` 2절)는 스토어에서 해당 플랫폼의 1.1.0이 **실제로 공개된 것을 확인한 뒤에만** 보낸다. iOS와 Android는 공개 시점이 다를 수 있으므로 **공개된 플랫폼에만** `--platform`/런타임 기준으로 보내고, 나머지 플랫폼은 공개 후 따로 보낸다. 한 플랫폼이라도 미공개 상태에서 안내를 보내지 않는다.
 - **배포 후 push (사용자 지시):** OTA·빌드를 배포(사용자 요청 시)한 뒤에는 이어서 관련 커밋을 `git push origin main` 한다. 순서: 검증 통과 → 커밋 → 배포 → push. 배포를 하지 않은 작업은 기존대로 로컬 커밋까지만.
 - 네이티브 변경 → 새 빌드(`eas build`) 후 제출. 새 빌드가 새 런타임이 된다.
 - **TestFlight 빌드 10 (2026-12-07)**: 빌드 ID `8dba31f8-9ff8-4eab-a2fa-4fca992f2ea3`, 런타임 `df12fa2dc64365b3160accffbaef3067ad1f817e`, 브랜치 feature/push-ads(푸시·전 탭 배너·AdMob 실제 ID·SKAdNetwork 50개·APNs 프로필), 'Team (Expo)' IN_BETA_TESTING. 빌드 10 런타임 = df12fa2d…, OTA는 feature/push-ads → (merge 후) main 기준. 제출은 eas.json submit 에 ascApiKeyPath/Id/IssuerId 를 임시로 넣고 실행한 뒤 git checkout 으로 되돌림(non-interactive 는 ASC 키 설정 불가).

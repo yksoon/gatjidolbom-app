@@ -1,0 +1,9 @@
+<es-419>
+· Flujo de cuidados ahora es Registro de cuidados
+· Elige una fecha para revisar los cuidados de ese día. Los días con registros muestran un punto
+· El calendario ahora es la pestaña Pendientes: tareas repetidas o próximas
+· Los planes de una sola vez se pueden fijar con antelación eligiendo una fecha
+· Hoy muestra cuántos planes quedan (desactivable en notificaciones)
+· Solo los cuidados de ese día, sin comparar personas
+· Mejoras de estabilidad y de diseño
+</es-419>

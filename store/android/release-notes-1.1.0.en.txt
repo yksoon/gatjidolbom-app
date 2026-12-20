@@ -1,0 +1,9 @@
+<en-US>
+· The Care flow tab is now Care log
+· Pick a date in Care log to see that day's care done together. Days with records show a dot
+· The Calendar is now the To-do tab for repeating and upcoming tasks
+· One-time plans can be added ahead by picking a date in the To-do tab
+· The Today tab shows open items (turn off in notification settings)
+· Shows only that day's care, with no per-person comparisons
+· Stability and layout improvements
+</en-US>
