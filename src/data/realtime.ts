@@ -1,9 +1,10 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
-import type { CareSpace, CheckinLog, ScheduleItem, SpaceMember, TaskWeight } from '@/domain/types';
+import type { CareSpace, CheckinLog, ScheduleItem, SpaceMember } from '@/domain/types';
+import { dateKey } from '@/domain/kst';
 import { compareScheduleItems } from '@/domain/schedule';
-import type { Snapshot } from './repository';
+import type { LogDays, Snapshot } from './repository';
 
-export type RtTable = 'checkin_logs' | 'task_weights' | 'schedule_items' | 'space_members' | 'care_spaces';
+export type RtTable = 'checkin_logs' | 'schedule_items' | 'space_members' | 'care_spaces';
 export interface RtEvent {
   table: RtTable | string;
   eventType: 'INSERT' | 'UPDATE' | 'DELETE';
@@ -14,8 +15,13 @@ export interface RtEvent {
 type Row = Record<string, unknown>;
 
 const normSchedule = (r: Row) => ({ ...r, scheduled_time: String(r.scheduled_time ?? '').slice(0, 5), window_minutes: r.window_minutes ?? null }) as unknown as ScheduleItem;
-const normWeight = (r: Row) => ({ ...r, weight: Number(r.weight) }) as unknown as TaskWeight;
-const normLog = (r: Row) => ({ ...r, with_user_ids: (r.with_user_ids as string[] | null) ?? [], applied_weight: Number(r.applied_weight) }) as unknown as CheckinLog;
+const normLog = (r: Row) => {
+  const { applied_weight: _unused, ...rest } = r;
+  return { ...rest, with_user_ids: (rest.with_user_ids as string[] | null) ?? [] } as unknown as CheckinLog;
+};
+
+/** 스토어 상태 중 Realtime 반영에 필요한 부분(로드된 날짜 정보 포함). */
+export type RtState = Partial<Snapshot> & { logDays?: LogDays };
 
 function upsert<T extends { id: string }>(list: T[], row: T): T[] {
   const i = list.findIndex((x) => x.id === row.id);
@@ -31,7 +37,7 @@ const remove = <T extends { id: string }>(list: T[], id: unknown): T[] => list.f
  * 같은 이벤트가 두 번 와도(내 액션 후 refresh + 이벤트) 결과가 같다(멱등).
  * 처리할 게 없으면 빈 객체.
  */
-export function applyRealtimeEvent(state: Partial<Snapshot>, e: RtEvent): Partial<Snapshot> {
+export function applyRealtimeEvent(state: RtState, e: RtEvent): Partial<Snapshot> {
   const del = e.eventType === 'DELETE';
   const row = (del ? e.old : e.new) as Row | null;
   if (!row) return {};
@@ -39,20 +45,16 @@ export function applyRealtimeEvent(state: Partial<Snapshot>, e: RtEvent): Partia
     case 'checkin_logs': {
       const logs = state.logs ?? [];
       if (del) return { logs: remove(logs, row.id) };
-      const next = upsert(logs, normLog(row));
+      // 로드된('ready') 날짜의 기록만 반영한다. 지연 로딩 전인 날짜는 열 때 조회로 최신이 된다.
+      const log = normLog(row);
+      if (state.logDays?.[dateKey(new Date(log.checked_at))] !== 'ready') return {};
+      const next = upsert(logs, log);
       return { logs: next.sort((a, b) => a.checked_at.localeCompare(b.checked_at)) };
     }
     case 'schedule_items': {
       const items = state.schedule ?? [];
       if (del) return { schedule: remove(items, row.id) };
       return { schedule: upsert(items, normSchedule(row)).sort(compareScheduleItems) };
-    }
-    case 'task_weights': {
-      const ws = state.weights ?? [];
-      if (del) return { weights: remove(ws, row.id) };
-      const w = normWeight(row);
-      // (category,time_slot) 유니크: 다른 id 로 같은 키가 들어오면 교체
-      return { weights: upsert(ws.filter((x) => x.id === w.id || !(x.category === w.category && x.time_slot === w.time_slot)), w) };
     }
     case 'space_members': {
       const ms = state.members ?? [];
@@ -81,7 +83,6 @@ export interface RealtimeHandlers {
 
 const TABLE_FILTERS: { table: RtTable; filter: (spaceId: string) => string }[] = [
   { table: 'checkin_logs', filter: (s) => `space_id=eq.${s}` },
-  { table: 'task_weights', filter: (s) => `space_id=eq.${s}` },
   { table: 'schedule_items', filter: (s) => `space_id=eq.${s}` },
   { table: 'space_members', filter: (s) => `space_id=eq.${s}` },
   { table: 'care_spaces', filter: (s) => `id=eq.${s}` },

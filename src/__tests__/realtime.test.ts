@@ -33,11 +33,11 @@ describe('startRealtime', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it('space_id 필터로 5개 테이블을 구독하고 이벤트를 전달한다', () => {
+  it('space_id 필터로 4개 테이블을 구독하고 이벤트를 전달한다', () => {
     const { client, channels } = fakeClient();
     const events: RtEvent[] = [];
     startRealtime(client, 'sp1', { onEvent: (e) => events.push(e), onResync: jest.fn() });
-    expect(channels[0].filters.sort()).toEqual(['care_spaces:id=eq.sp1', 'checkin_logs:space_id=eq.sp1', 'schedule_items:space_id=eq.sp1', 'space_members:space_id=eq.sp1', 'task_weights:space_id=eq.sp1']);
+    expect(channels[0].filters.sort()).toEqual(['care_spaces:id=eq.sp1', 'checkin_logs:space_id=eq.sp1', 'schedule_items:space_id=eq.sp1', 'space_members:space_id=eq.sp1']);
     channels[0].handlers[0].checkin_logs({ eventType: 'INSERT', new: { id: 'x' }, old: {} });
     expect(events[0]).toMatchObject({ table: 'checkin_logs', eventType: 'INSERT' });
   });
@@ -69,13 +69,13 @@ describe('startRealtime', () => {
 
 describe('useApp.applyRealtime', () => {
   it('이벤트를 스토어에 반영한다', () => {
-    useApp.setState({ logs: [] });
+    useApp.setState({ logs: [], logDays: { '2026-12-01': 'ready' } });
     useApp.getState().applyRealtime({
       table: 'checkin_logs', eventType: 'INSERT',
       new: { id: 'l1', space_id: 's', actor_user_id: 'u2', category: 'nap', time_slot: 'night', checked_at: '2026-12-01T00:00:00Z', applied_weight: '1.5', reaction: null, note: null, schedule_item_id: null },
       old: null,
     });
     expect(useApp.getState().logs).toHaveLength(1);
-    expect(useApp.getState().logs?.[0].applied_weight).toBe(1.5);
+    expect(useApp.getState().logs?.[0]).not.toHaveProperty('applied_weight');
   });
 });

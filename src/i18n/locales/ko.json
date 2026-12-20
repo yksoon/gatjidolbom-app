@@ -7,13 +7,6 @@
     "hygiene": "위생·목욕",
     "other": "기타"
   },
-  "slots": {
-    "weekday_day": "평일 주간",
-    "weekday_evening": "평일 저녁",
-    "night": "야간·새벽",
-    "weekend": "주말",
-    "all": "모든 시간대"
-  },
   "reactions": {
     "heart": "고마워",
     "thanks": "최고",
@@ -85,29 +78,6 @@
     "sub_2": "함께 돌보는 시간이 아기에게 큰 힘이에요",
     "sub_3": "오늘도 수고 많았어요, 우리 가족"
   },
-  "insight": {
-    "empty": "아직 쌓인 기록이 없어요. 오늘부터 함께 천천히 채워 가요",
-    "line": "{{period}}는 {{slot}} {{cat}} 비중이 높았어요",
-    "slot_weekday_day": "평일 낮 돌봄",
-    "slot_weekday_evening": "평일 저녁 돌봄",
-    "slot_night": "야간·새벽 돌봄",
-    "slot_weekend": "주말 돌봄",
-    "cat_feeding": "수유·식사",
-    "cat_nap": "재우기",
-    "cat_medicine": "투약·병원",
-    "cat_outing": "등·하원 외출",
-    "cat_hygiene": "위생·목욕",
-    "cat_other": "기타 돌봄",
-    "thisWeek": "이번 주",
-    "recentMonth": "최근 한 달",
-    "thisPeriod": "이 기간"
-  },
-  "report": {
-    "summary": "함께 나눈 돌봄 {{count}}건 ({{split}}). {{slot}}에 돌봄이 가장 모였고, {{cat}}이(가) 큰 비중이었어요. 서로 건넨 마음 {{hugs}}번.{{together}}",
-    "together": " 함께한 돌봄 {{count}}건.",
-    "thisWeek": "이번 주",
-    "weeksAgo": "{{n}}주 전"
-  },
   "recurrence": {
     "none": "반복 없음",
     "daily": "매일",
@@ -126,17 +96,6 @@
     "min": "{{n}}분",
     "hour": "{{n}}시간",
     "hourMin": "{{h}}시간 {{m}}분"
-  },
-  "coreWeights": {
-    "night_title": "야간·새벽 돌봄",
-    "night_range": "23:00 ~ 07:00",
-    "night_hint": "모든 돌봄에 적용돼요. 밤에 한 약·외출도 이 값을 먼저 따라요.",
-    "outing_title": "등·하원 및 병원 외출",
-    "outing_range": "야간 외 시간",
-    "outing_hint": "야간(23:00~07:00)에는 야간 값이 먼저 적용돼요.",
-    "medicine_title": "투약·아플 때 집중 케어",
-    "medicine_range": "야간 외 시간",
-    "medicine_hint": "야간(23:00~07:00)에는 야간 값이 먼저 적용돼요."
   },
   "errors": {
     "noSpace": "가족 공간이 아직 없어요. 공간을 만들거나 초대 코드로 합류해 주세요.",
@@ -244,25 +203,30 @@
     "longPressHint": "일정 알림을 길게 누르면 바로 완료할 수 있어요",
     "doneTitle": "완료 알림",
     "doneDesc": "상대방이 돌봄을 완료하면 알려 줘요. 내가 완료한 건 알리지 않아요.",
-    "badgeTitle": "앱 아이콘 숫자 표시",
+    "badgeTitle": "앱 아이콘·오늘 탭 숫자",
     "badgeDesc": "시작 시간이 지났는데 아직 안 한 돌봄만 숫자로 보여 줘요",
     "promptTitle": "알림을 받아 볼까요?",
     "promptBullet1": "· 일정 시간에 맞춰 알려 드려요 (정시 또는 10분 전)",
     "promptBullet2": "· 상대방이 돌봄을 완료하면 알려 드려요 (내가 완료한 건 제외)",
     "promptFooter": "설정 탭에서 언제든 바꾸거나 끌 수 있어요.",
-    "later": "나중에"
+    "later": "나중에",
+    "badgeTitleTab": "오늘 탭 숫자 표시",
+    "badgeDescTab": "시작 시간이 지났는데 아직 안 한 돌봄만 오늘 탭에 숫자로 보여 줘요"
   },
   "welcome": {
     "checkin_title": "새벽 3시의 수유도, 아침 등원도",
     "checkin_body": "누가 챙겼는지 한 번의 탭으로 남겨요.",
     "reaction_title": "고마움은 말보다 먼저",
     "reaction_body": "서로의 기록에 💛 고마워, 👏 최고, 🌙 야간 수고했어를 건네요.",
-    "balance_title": "숫자 대결 말고, 우리의 흐름",
-    "balance_body": "시간대와 함께 정한 가중치로 돌봄의 균형을 다정하게 살펴봐요.",
     "skip": "건너뛰기",
     "next": "다음",
     "illDawnFeed": "새벽 수유",
-    "illGaugeNote": "평일 저녁 · 함께 정한 가중치 반영"
+    "records_title": "함께 한 기록",
+    "records_body": "누가 더 했는지 말고, 오늘 함께 해낸 일을 하루 단위로 다정하게 돌아봐요.",
+    "illRow1": "아침 분유",
+    "illRow2": "낮잠 재우기",
+    "illRow3": "목욕과 잠자리",
+    "illRecordNote": "오늘 함께 해낸 돌봄 기록"
   },
   "quickDone": {
     "ok": "'{{title}}' 완료했어요",
@@ -390,20 +354,13 @@
     "withDesc": "같이 돌본 사람을 골라 주세요. 모두의 돌봄으로 담겨요."
   },
   "calendar": {
-    "title": "우리 가족 캘린더",
-    "toToday": "오늘로",
-    "weekSummary": "이번 주 일정 한눈에",
-    "prevWeek": "지난주",
-    "nextWeek": "다음주",
     "prevMonth": "지난달",
     "nextMonth": "다음달",
     "dayNumber": "{{day}}일",
-    "hasTogether": ", 함께한 돌봄 있음",
-    "dayTitle": "{{date}} 일정",
-    "newSchedule": "새 일정",
-    "emptyDay": "이 날은 비어 있어요. 여유로운 하루도 좋아요.",
-    "separateLogs": "따로 기록한 돌봄",
     "onlyToday": "오늘만",
+    "oneTime": "한 번만",
+    "dateChipHint": "탭하면 달력에서 날짜를 골라요",
+    "dayBeforeDisabled": "오늘 이전 날짜는 고를 수 없어요",
     "onlyDate": "{{date}}만",
     "editA11y": "{{title}} 일정 수정",
     "moreItems_one": "외 {{count}}건",
@@ -438,33 +395,15 @@
   },
   "tabs": {
     "today": "오늘",
-    "calendar": "캘린더",
-    "flow": "돌봄 흐름",
-    "settings": "설정"
-  },
-  "contribution": {
-    "shareOfAll": "전체의 {{percent}}%",
-    "noRecords": "아직 기록이 없어요",
-    "byCategory": "카테고리별 분담",
-    "loading": "돌봄 흐름을 살펴보는 중이에요…",
-    "title": "우리의 돌봄 흐름",
-    "heroLine": "합의한 가중치 기준 · 함께 나눈 돌봄 {{count}}건 ›",
-    "recentDays": "최근 {{n}}일",
-    "bySlot": "시간대별 분담",
-    "together": "함께한 돌봄",
-    "togetherDesc": "이번 기간 함께한 돌봄 {{count}}건, 참여한 모두의 돌봄으로 담겼어요.",
-    "togetherMember": "{{name}} · 함께 {{count}}건 포함",
-    "reactions": "서로에게 보낸 마음",
-    "deeper": "더 깊이 돌아보기",
-    "reportPreview": "월간 맥락 요약 미리보기 (내보내기 전 확인용)",
-    "bannerCopy": "단순 횟수 비교가 아니라 시간대·카테고리·합의 가중치로 우리의 돌봄 흐름을 살펴봅니다."
+    "todo": "할 일",
+    "settings": "설정",
+    "records": "돌봄 기록",
+    "todayBadgeA11y": "오늘, 아직 안 한 돌봄 {{count}}개"
   },
   "premium": {
     "feature_archive": "30일 이전 장기 기록",
-    "feature_trend": "심층 추세",
-    "feature_report": "월간 리포트 내보내기",
     "paywallTitle": "{{feature}}은 프리미엄에서 이용할 수 있어요",
-    "paywallBody": "무료 플랜에서는 최근 30일의 돌봄 기록을 보여 드려요. 한 번 결제로 평생 이용하며 우리 가족의 흐름을 천천히 돌아보세요.",
+    "paywallBody": "무료 플랜에서는 최근 30일의 돌봄 기록을 보여 드려요. 한 번 결제로 평생 이용하며 더 오래된 기록도 천천히 돌아보세요.",
     "look": "프리미엄 살펴보기",
     "later": "나중에 볼게요",
     "title": "프리미엄",
@@ -479,7 +418,7 @@
     "restore": "구매 복원",
     "iphoneOnly": "프리미엄 구매는 iPhone 앱에서 할 수 있어요.",
     "perk1": "광고 없이 편안하게",
-    "perk2": "돌봄 기록 아카이브 (30일 이전 기록·월간 리포트·더 깊이 돌아보기)",
+    "perk2": "돌봄 기록 아카이브 (30일 이전 기록 보기)",
     "perk3": "돌봄 도우미(조부모·베이비시터) 추가"
   },
   "settings": {
@@ -502,11 +441,6 @@
     "upToDate": "최신 버전이에요.",
     "updateFailed": "업데이트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
     "updating": "새 버전을 적용하는 중이에요…",
-    "weightsTitle": "함께 정한 가중치 (선택)",
-    "weightsDesc": "힘든 돌봄에 마음을 더 얹는 약속이에요. 바꾸면 돌봄 흐름에 바로 반영돼요. (0.5 ~ 3.0, 0.1 단위)",
-    "coreRange": "{{range}} · 기본 ×{{weight}}",
-    "detailWeights": "세부 카테고리별 가중치 직접 설정",
-    "detailWeightsDesc": "카테고리와 시간대를 하나씩 정할 수 있어요. 정확히 맞는 값이 \"모든 시간대\" 값보다 먼저 적용돼요.",
     "devTitle": "개발자 검증",
     "planPaidShort": "유료 · 광고 없음",
     "planFreeShort": "무료 · 광고 포함",
@@ -617,5 +551,41 @@
   "schedule": {
     "windowRange": "{{start}}~{{end}} 사이",
     "windowRangeNextDay": "{{start}}~다음 날 {{end}} 사이"
+  },
+  "records": {
+    "title": "돌봄 기록",
+    "loading": "돌봄 기록을 불러오는 중이에요…",
+    "prevDay": "이전 날",
+    "nextDay": "다음 날",
+    "prevDayDisabled": "더 이전 날은 볼 수 없어요. 최근 {{n}}일까지 볼 수 있어요",
+    "nextDayDisabled": "오늘 이후는 볼 수 없어요",
+    "toToday": "오늘로",
+    "summaryToday": "오늘 함께 {{count}}개 해냈어요",
+    "summaryDay": "이 날 함께 {{count}}개 해냈어요",
+    "emptyToday": "아직 완료한 일정이 없어요",
+    "emptyDay": "이 날은 기록이 없어요",
+    "offline": "연결되면 이 날 기록을 볼 수 있어요",
+    "error": "기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "retry": "다시 시도",
+    "limit": "최근 {{n}}일 기록까지 볼 수 있어요",
+    "rowA11y": "{{time}}, {{title}}, {{who}}",
+    "rowA11yTogether": "{{time}}, {{title}}, {{who}} 함께",
+    "calendarToggle": "달력 펼치기/접기",
+    "hasRecordA11y": "{{day}}일, 기록 있음",
+    "monthPrevDisabled": "지난달, 더 이전 달은 볼 수 없어요",
+    "monthNextDisabled": "다음달, 이번 달 이후는 볼 수 없어요"
+  },
+  "todo": {
+    "title": "할 일",
+    "new": "새 할 일",
+    "sectionRecurring": "반복 일정",
+    "sectionUpcoming": "다가오는 일정",
+    "sectionResting": "쉬는 중",
+    "empty": "아직 등록한 할 일이 없어요",
+    "emptyHint": "반복하는 돌봄이나 날짜가 정해진 일정을 추가해 보세요.",
+    "count": "{{count}}개",
+    "dayToday": "오늘",
+    "dayTomorrow": "내일",
+    "addFirst": "첫 할 일 추가"
   }
 }

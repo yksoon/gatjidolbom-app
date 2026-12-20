@@ -1,4 +1,5 @@
-import type { CareSpace, CheckinLog } from '@/domain/types';
+import { addDaysKey } from '@/domain/kst';
+import type { CareSpace } from '@/domain/types';
 
 export const FREE_HISTORY_DAYS = 30;
 export const PAID_RETENTION_DAYS = 3650;
@@ -26,17 +27,12 @@ export function getPlan(space: CareSpace | null | undefined, now: Date = new Dat
   };
 }
 
-export function planCutoff(plan: PlanInfo, now: Date = new Date()): Date {
-  return new Date(now.getTime() - plan.historyDays * 24 * 60 * 60 * 1000);
+/** 조회 가능한 가장 이른 날짜(오늘 포함 historyDays 일). 무료 = 오늘 포함 30일. */
+export function historyStartKey(plan: PlanInfo, todayKey: string): string {
+  return addDaysKey(todayKey, -(plan.historyDays - 1));
 }
 
-export function visibleLogs(logs: CheckinLog[], plan: PlanInfo, now: Date = new Date()): CheckinLog[] {
-  const cutoff = planCutoff(plan, now).getTime();
-  return logs.filter((l) => new Date(l.checked_at).getTime() >= cutoff);
-}
-
-/** 30일 이전 기록 (paid 아카이브 대상) */
-export function archivedLogs(logs: CheckinLog[], now: Date = new Date()): CheckinLog[] {
-  const cutoff = now.getTime() - FREE_HISTORY_DAYS * 24 * 60 * 60 * 1000;
-  return logs.filter((l) => new Date(l.checked_at).getTime() < cutoff);
+/** 돌봄 기록에서 이 날짜를 볼 수 있는가: 오늘 이전이면서 플랜 시작일 이후. 미래 날짜·시작일 이전은 불가. */
+export function canViewDay(plan: PlanInfo, key: string, todayKey: string): boolean {
+  return key <= todayKey && key >= historyStartKey(plan, todayKey);
 }

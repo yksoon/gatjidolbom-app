@@ -8,7 +8,7 @@ const item = (id: string, days: number[] | null = [1], over: Partial<ScheduleIte
 });
 const log = (itemId: string | null, at: string): CheckinLog => ({
   id: `l-${itemId}-${at}`, space_id: 's', schedule_item_id: itemId, actor_user_id: 'u', with_user_ids: [], category: 'feeding',
-  time_slot: 'weekday_day', checked_at: at, note: null, reaction: null, applied_weight: 1,
+  time_slot: 'weekday_day', checked_at: at, note: null, reaction: null,
 });
 const today = '2026-12-07T01:00:00Z'; // KST 10:00
 

@@ -25,13 +25,16 @@ export interface Palette {
   coralSoft: string;
   /** coral / coralDark(위험 버튼) 위 글자·아이콘 */
   onCoral: string;
+  /** 탭 뱃지 배경·글자(4.5:1 이상 보장, 작은 11pt 숫자용) */
+  badge: string;
+  onBadge: string;
   sand: string;
-  /** 기여도 게이지용 파스텔 (구성원 고정 순서) */
+  /** 구성원 구분용 파스텔 (구성원 고정 순서) */
   pastelA: string;
   pastelB: string;
   pastelC: string;
   pastelD: string;
-  /** 파스텔 게이지 위 글자 */
+  /** 파스텔 칩 위 글자 */
   onPastel: string;
   /** 완료 카드 테두리(sageSoft 위) */
   sageLine: string;
@@ -75,6 +78,8 @@ export const lightColors: Palette = {
   coralDark: '#D8604C',
   coralSoft: '#FDE5DF',
   onCoral: '#FFFFFF',
+  badge: '#B9422F',
+  onBadge: '#FFFFFF',
   sand: '#F1E8D8',
   pastelA: '#F4B3A7',
   pastelB: '#8FBBDB',
@@ -116,6 +121,8 @@ export const darkColors: Palette = {
   coralDark: '#F5A08A',
   coralSoft: '#432823',
   onCoral: '#2A1511',
+  badge: '#F5A08A',
+  onBadge: '#2A1511',
   sand: '#3A3128',
   pastelA: '#E8998A',
   pastelB: '#76AAD2',

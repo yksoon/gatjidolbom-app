@@ -1,9 +1,7 @@
 import { addDaysKey, atKey, dateKey, dowOfKey } from '@/domain/kst';
 import { resolveTimeSlot } from '@/domain/timeSlot';
-import { resolveWeight } from '@/domain/weights';
-import type { CareSpace, CheckinLog, Category, Reaction, ScheduleItem, SpaceMember, TaskWeight } from '@/domain/types';
+import type { CareSpace, CheckinLog, Category, Reaction, ScheduleItem, SpaceMember } from '@/domain/types';
 import type { Snapshot } from './repository';
-import { DEFAULT_WEIGHT_ROWS } from './defaults';
 import { t } from '@/i18n';
 
 export const SPACE_ID = 'space-demo';
@@ -22,7 +20,6 @@ function rng(seed: number) {
 }
 
 export function buildSeed(now: Date = new Date()): Snapshot {
-  const nowIso = now.toISOString();
   const space: CareSpace = {
     id: SPACE_ID,
     name: t('seed.spaceName'),
@@ -36,9 +33,6 @@ export function buildSeed(now: Date = new Date()): Snapshot {
     { id: 'm-mom', space_id: SPACE_ID, user_id: MOM_ID, display_name: t('common.mom'), role: 'parent', push_token: null, joined_at: space.created_at },
     { id: 'm-dad', space_id: SPACE_ID, user_id: DAD_ID, display_name: t('common.dad'), role: 'parent', push_token: null, joined_at: space.created_at },
   ];
-  const weights: TaskWeight[] = DEFAULT_WEIGHT_ROWS.map((r, i) => ({
-    id: `w-${i}`, space_id: SPACE_ID, ...r, updated_by: MOM_ID, updated_at: nowIso,
-  }));
 
   const today = dateKey(now);
   const mk = (id: string, title: string, category: Category, time: string, days: number[]): ScheduleItem => ({
@@ -94,12 +88,11 @@ export function buildSeed(now: Date = new Date()): Snapshot {
         id: `log-${key}-${it.id}`, space_id: SPACE_ID, schedule_item_id: it.id, actor_user_id: actor, with_user_ids: [],
         category: it.category, time_slot: slot, checked_at: at.toISOString(),
         note: rand() < 0.08 ? t('seed.ateWell') : null, reaction,
-        applied_weight: resolveWeight(weights, it.category, slot),
       });
     }
   }
   logs.sort((a, b) => a.checked_at.localeCompare(b.checked_at));
-  return { space, members, weights, schedule, logs, currentUserId: MOM_ID };
+  return { space, members, schedule, logs, currentUserId: MOM_ID };
 }
 
 function addIso(d: Date, days: number): string {

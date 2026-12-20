@@ -133,7 +133,7 @@ export function Button({ label, onPress, tone = 'sage', testID, disabled, icon }
 }
 
 /** 44px 이상 터치 영역을 보장하는 아이콘 버튼. */
-export function IconButton({ name, label, onPress, testID, color, size = 22, bg }: { name: IconName; label: string; onPress?: () => void; testID?: string; color?: string; size?: number; bg?: string }) {
+export function IconButton({ name, label, onPress, testID, color, size = 22, bg, disabled }: { name: IconName; label: string; onPress?: () => void; testID?: string; color?: string; size?: number; bg?: string; disabled?: boolean }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   return (
@@ -141,9 +141,11 @@ export function IconButton({ name, label, onPress, testID, color, size = 22, bg 
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={disabled ? { disabled: true } : undefined}
+      disabled={disabled}
       onPress={onPress}
       hitSlop={4}
-      style={({ pressed }) => [styles.iconBtn, bg ? { backgroundColor: bg } : null, { opacity: pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.iconBtn, bg ? { backgroundColor: bg } : null, { opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}
     >
       <Ionicons name={name} size={size} color={color ?? colors.textSoft} />
     </Pressable>

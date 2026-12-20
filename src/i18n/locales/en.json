@@ -7,13 +7,6 @@
     "hygiene": "Hygiene & bath",
     "other": "Other"
   },
-  "slots": {
-    "weekday_day": "Weekday daytime",
-    "weekday_evening": "Weekday evening",
-    "night": "Night & early morning",
-    "weekend": "Weekend",
-    "all": "All times"
-  },
   "reactions": {
     "heart": "Thank you",
     "thanks": "You're the best",
@@ -85,29 +78,6 @@
     "sub_2": "Caring together means a lot to your baby",
     "sub_3": "Great work today, family"
   },
-  "insight": {
-    "empty": "No records yet. Let's fill this in together, starting today",
-    "line": "{{period}}, most of the care went to {{slot}} and {{cat}}",
-    "slot_weekday_day": "weekday daytime care",
-    "slot_weekday_evening": "weekday evening care",
-    "slot_night": "night and early-morning care",
-    "slot_weekend": "weekend care",
-    "cat_feeding": "feeding & meals",
-    "cat_nap": "sleep",
-    "cat_medicine": "medicine & doctor visits",
-    "cat_outing": "drop-off/pick-up trips",
-    "cat_hygiene": "hygiene & bath",
-    "cat_other": "other care",
-    "thisWeek": "This week",
-    "recentMonth": "The past month",
-    "thisPeriod": "This period"
-  },
-  "report": {
-    "summary": "{{count}} care moments shared ({{split}}). Care gathered most in {{slot}}, with {{cat}} the biggest share. {{hugs}} kind words exchanged.{{together}}",
-    "together": " {{count}} done together.",
-    "thisWeek": "This week",
-    "weeksAgo": "{{n}}w ago"
-  },
   "recurrence": {
     "none": "No repeat",
     "daily": "Every day",
@@ -126,17 +96,6 @@
     "min": "{{n}} min",
     "hour": "{{n}} h",
     "hourMin": "{{h}} h {{m}} min"
-  },
-  "coreWeights": {
-    "night_title": "Night & early-morning care",
-    "night_range": "23:00 – 07:00",
-    "night_hint": "Applies to all care. Medicine and outings at night follow this value first.",
-    "outing_title": "Drop-off, pick-up & clinic trips",
-    "outing_range": "Outside night hours",
-    "outing_hint": "At night (23:00–07:00) the night value is applied first.",
-    "medicine_title": "Medicine & extra care when sick",
-    "medicine_range": "Outside night hours",
-    "medicine_hint": "At night (23:00–07:00) the night value is applied first."
   },
   "errors": {
     "noSpace": "You do not have a family space yet. Create one or join with an invite code.",
@@ -244,25 +203,30 @@
     "longPressHint": "Long-press a reminder to complete it right away",
     "doneTitle": "Completion alerts",
     "doneDesc": "We'll tell you when your partner completes care. Your own completions aren't announced.",
-    "badgeTitle": "App icon number",
+    "badgeTitle": "App icon & Today tab number",
     "badgeDesc": "Shows only the care whose start time has passed and isn't done yet",
     "promptTitle": "Turn on notifications?",
     "promptBullet1": "· Reminders at the scheduled time (on time or 10 min before)",
     "promptBullet2": "· Alerts when your partner completes care (not your own)",
     "promptFooter": "You can change or turn this off anytime in Settings.",
-    "later": "Later"
+    "later": "Later",
+    "badgeTitleTab": "Today tab number",
+    "badgeDescTab": "Shows only the care whose start time has passed and isn't done yet on the Today tab"
   },
   "welcome": {
     "checkin_title": "The 3 a.m. feeding and the morning drop-off",
     "checkin_body": "Record who took care of it with a single tap.",
     "reaction_title": "Thanks, before words",
     "reaction_body": "Send each other 💛 Thank you, 👏 You're the best, and 🌙 Thanks for the night shift on every record.",
-    "balance_title": "Not a scoreboard, just our rhythm",
-    "balance_body": "Gently look at the balance of care using time slots and weights you set together.",
     "skip": "Skip",
     "next": "Next",
     "illDawnFeed": "Early-morning feeding",
-    "illGaugeNote": "Weekday evening · with agreed weights"
+    "records_title": "Our shared record",
+    "records_body": "Not who did more, but a gentle look back at what we got done together, one day at a time.",
+    "illRow1": "Morning bottle",
+    "illRow2": "Nap time",
+    "illRow3": "Bath and bedtime",
+    "illRecordNote": "Care we did together today"
   },
   "quickDone": {
     "ok": "Completed '{{title}}'",
@@ -390,20 +354,13 @@
     "withDesc": "Choose who cared together. It counts as care for everyone."
   },
   "calendar": {
-    "title": "Our family calendar",
-    "toToday": "Today",
-    "weekSummary": "This week at a glance",
-    "prevWeek": "Previous week",
-    "nextWeek": "Next week",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "dayNumber": "Day {{day}}",
-    "hasTogether": ", has care done together",
-    "dayTitle": "Schedule for {{date}}",
-    "newSchedule": "New item",
-    "emptyDay": "Nothing planned. A relaxed day is good too.",
-    "separateLogs": "Care logged separately",
     "onlyToday": "Today only",
+    "oneTime": "One time",
+    "dateChipHint": "Tap to pick a date from the calendar",
+    "dayBeforeDisabled": "Dates before today can't be selected",
     "onlyDate": "{{date}} only",
     "editA11y": "Edit {{title}}",
     "moreItems_one": "+{{count}} more",
@@ -438,33 +395,15 @@
   },
   "tabs": {
     "today": "Today",
-    "calendar": "Calendar",
-    "flow": "Care flow",
-    "settings": "Settings"
-  },
-  "contribution": {
-    "shareOfAll": "{{percent}}% of total",
-    "noRecords": "No records yet",
-    "byCategory": "Share by category",
-    "loading": "Looking at your care flow…",
-    "title": "Our care flow",
-    "heroLine": "Based on agreed weights · {{count}} care moments shared ›",
-    "recentDays": "Last {{n}} days",
-    "bySlot": "Share by time of day",
-    "together": "Care done together",
-    "togetherDesc": "{{count}} done together this period, counted as care for everyone who took part.",
-    "togetherMember": "{{name}} · {{count}} together included",
-    "reactions": "Kind words we sent each other",
-    "deeper": "Look back in more depth",
-    "reportPreview": "Monthly summary preview (check before exporting)",
-    "bannerCopy": "Not a simple count comparison — we look at our care flow through time of day, category, and agreed weights."
+    "todo": "To-dos",
+    "settings": "Settings",
+    "records": "Care log",
+    "todayBadgeA11y": "Today, {{count}} care tasks not done yet"
   },
   "premium": {
     "feature_archive": "Records older than 30 days",
-    "feature_trend": "In-depth trends",
-    "feature_report": "Export monthly report",
     "paywallTitle": "{{feature}} is available with Premium",
-    "paywallBody": "The free plan shows the last 30 days of care records. Pay once, use it for life, and look back at your family's rhythm at your own pace.",
+    "paywallBody": "The free plan shows the last 30 days of care records. Pay once, use it for life, and look further back at your own pace.",
     "look": "See Premium",
     "later": "Maybe later",
     "title": "Premium",
@@ -479,7 +418,7 @@
     "restore": "Restore purchase",
     "iphoneOnly": "Premium can be purchased in the iPhone app.",
     "perk1": "Comfortable, ad-free use",
-    "perk2": "Care record archive (records older than 30 days, monthly reports, deeper look-backs)",
+    "perk2": "Care record archive (view records older than 30 days)",
     "perk3": "Add caregivers (grandparents, babysitters)"
   },
   "settings": {
@@ -502,11 +441,6 @@
     "upToDate": "You're up to date.",
     "updateFailed": "Could not check for updates. Please try again in a moment.",
     "updating": "Applying the new version…",
-    "weightsTitle": "Weights we agreed on (optional)",
-    "weightsDesc": "A promise to give extra credit to harder care. Changes show up in the Care flow right away. (0.5 – 3.0, in 0.1 steps)",
-    "coreRange": "{{range}} · default ×{{weight}}",
-    "detailWeights": "Set detailed weights by category",
-    "detailWeightsDesc": "You can set each category and time slot. An exact match is applied before the \"All times\" value.",
     "devTitle": "Developer check",
     "planPaidShort": "Paid · no ads",
     "planFreeShort": "Free · with ads",
@@ -617,5 +551,41 @@
   "schedule": {
     "windowRange": "{{start}}–{{end}}",
     "windowRangeNextDay": "{{start}}–{{end}} (next day)"
+  },
+  "records": {
+    "title": "Care log",
+    "loading": "Loading the care log…",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "prevDayDisabled": "Can't go further back. You can view the last {{n}} days",
+    "nextDayDisabled": "Can't view days after today",
+    "toToday": "Back to today",
+    "summaryToday": "Together we got {{count}} things done today",
+    "summaryDay": "Together we got {{count}} things done this day",
+    "emptyToday": "Nothing completed yet",
+    "emptyDay": "No records for this day",
+    "offline": "You'll see this day's records once you're connected",
+    "error": "Couldn't load records. Please try again in a moment.",
+    "retry": "Try again",
+    "limit": "You can view records from the last {{n}} days",
+    "rowA11y": "{{time}}, {{title}}, {{who}}",
+    "rowA11yTogether": "{{time}}, {{title}}, {{who}} together",
+    "calendarToggle": "Show or hide calendar",
+    "hasRecordA11y": "Day {{day}}, has records",
+    "monthPrevDisabled": "Previous month, earlier months are not available",
+    "monthNextDisabled": "Next month, months after this one are not available"
+  },
+  "todo": {
+    "title": "To-dos",
+    "new": "New to-do",
+    "sectionRecurring": "Repeating",
+    "sectionUpcoming": "Coming up",
+    "sectionResting": "On pause",
+    "empty": "No to-dos yet",
+    "emptyHint": "Add a repeating care task or something on a set date.",
+    "count": "{{count}}",
+    "dayToday": "Today",
+    "dayTomorrow": "Tomorrow",
+    "addFirst": "Add your first to-do"
   }
 }

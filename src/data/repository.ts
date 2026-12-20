@@ -1,13 +1,17 @@
 import type { RealtimeHandlers } from './realtime';
 import type {
-  CareSpace, Category, CheckinLog, PlanTier, Reaction, Role, ScheduleItem, SpaceMember, TaskWeight, WeightSlot,
+  CareSpace, Category, CheckinLog, PlanTier, Reaction, Role, ScheduleItem, SpaceMember,
 } from '@/domain/types';
+
+/** 날짜별 기록 로딩 상태 (키 = 공간 시간대 'YYYY-MM-DD'). */
+export type LogDayState = 'loading' | 'ready' | 'error';
+export type LogDays = Record<string, LogDayState>;
 
 export interface Snapshot {
   space: CareSpace;
   members: SpaceMember[];
-  weights: TaskWeight[];
   schedule: ScheduleItem[];
+  /** 로드된 날짜들의 기록(load 직후에는 오늘 하루치). 나머지 날짜는 loadLogs 로 지연 로딩한다. */
   logs: CheckinLog[];
   /** 현재 로그인한 사용자 (mock 에서는 엄마/아빠 전환 가능) */
   currentUserId: string;
@@ -40,7 +44,12 @@ export interface NewCheckin {
 
 export interface Repository {
   readonly kind: 'supabase' | 'local-mock';
+  /** 오늘(공간 시간대) 기록만 포함한 스냅샷. */
   load(): Promise<Snapshot>;
+  /** [fromKey 00:00, toKeyExcl 00:00) 범위(공간 시간대) 기록, checked_at 오름차순. */
+  loadLogs(fromKey: string, toKeyExcl: string): Promise<CheckinLog[]>;
+  /** [fromKey, toKeyExcl) 범위(공간 시간대)에서 기록이 있는 날짜 키 목록(중복 없음, 오름차순). checked_at 만 조회한다. */
+  loadLogDates(fromKey: string, toKeyExcl: string): Promise<string[]>;
   setCurrentUser(userId: string): Promise<void>;
   addSchedule(s: NewSchedule): Promise<ScheduleItem>;
   setScheduleActive(id: string, active: boolean): Promise<void>;
@@ -61,11 +70,10 @@ export interface Repository {
   withdrawDueConsent(): Promise<void>;
   updateMemberName(userId: string, name: string): Promise<void>;
   setReaction(logId: string, reaction: Reaction | null): Promise<void>;
-  setWeight(category: Category, slot: WeightSlot, weight: number, by: string): Promise<void>;
   setPlan(tier: PlanTier): Promise<CareSpace>;
   addMember(displayName: string, role: Role): Promise<SpaceMember>;
   /** 데모 데이터 초기화 (LocalMock 전용, Supabase 는 no-op) */
   resetDemo(): Promise<void>;
-  /** 같은 공간의 변경(배우자 체크인·리액션·가중치·일정)을 실시간으로 받는다. LocalMock 은 미지원. 반환 함수로 해제 */
+  /** 같은 공간의 변경(배우자 체크인·리액션·일정)을 실시간으로 받는다. LocalMock 은 미지원. 반환 함수로 해제 */
   subscribe?(h: RealtimeHandlers): Promise<() => void>;
 }

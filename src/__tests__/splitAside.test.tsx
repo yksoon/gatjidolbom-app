@@ -2,12 +2,6 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { MonthGrid, shiftMonthKey } from '@/components/MonthGrid';
 import { CategorySummary } from '@/components/CategorySummary';
-import type { ScheduleItem } from '@/domain/types';
-
-const item = (over: Partial<ScheduleItem>): ScheduleItem => ({
-  id: 'a', space_id: 's', title: '수유', category: 'feeding', schedule_type: 'one_off', scheduled_time: '09:00',
-  scheduled_date: '2026-12-10', recurrence_days: null, is_active: true, created_at: '2026-12-01T00:00:00Z', ...over,
-});
 
 describe('shiftMonthKey', () => {
   it.each([
@@ -20,7 +14,7 @@ describe('shiftMonthKey', () => {
 describe('MonthGrid', () => {
   it('해당 월의 모든 날을 그리고 날짜 탭/월 이동이 선택 콜백을 부른다', async () => {
     const onSelect = jest.fn();
-    await render(<MonthGrid selected="2026-12-10" todayKey="2026-12-10" schedule={[item({})]} onSelect={onSelect} />);
+    await render(<MonthGrid selected="2026-12-10" todayKey="2026-12-10" marked={new Set(['2026-12-10'])} onSelect={onSelect} />);
     expect(screen.getByTestId('month-title').props.children).toBe('2026년 12월');
     expect(screen.getByTestId('month-day-2026-12-31')).toBeTruthy();
     expect(screen.queryByTestId('month-day-2026-12-32')).toBeNull();
@@ -40,5 +34,27 @@ describe('CategorySummary', () => {
   it('빈 목록', async () => {
     await render(<CategorySummary title="요약" rows={[]} />);
     expect(screen.getByText('쉬어가는 날이에요')).toBeTruthy();
+  });
+});
+
+describe('MonthGrid 기록 점·선택 불가', () => {
+  it('marked 날짜에만 점과 a11y 라벨, isDisabled 날짜는 선택 불가', async () => {
+    const onSelect = jest.fn();
+    await render(<MonthGrid selected="2026-12-10" todayKey="2026-12-10" marked={new Set(['2026-12-05'])} isDisabled={(k) => k > '2026-12-10'} onSelect={onSelect} />);
+    expect(screen.getByTestId('month-mark-2026-12-05')).toBeTruthy();
+    expect(screen.queryByTestId('month-mark-2026-12-06')).toBeNull();
+    expect(screen.getByTestId('month-day-2026-12-05').props.accessibilityLabel).toBe('5일, 기록 있음');
+    const future = screen.getByTestId('month-day-2026-12-20');
+    expect(future.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(future);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+  it('canPrev=false 면 이전 달 버튼이 비활성', async () => {
+    const onMonth = jest.fn();
+    await render(<MonthGrid selected="2026-12-10" month="2026-12" todayKey="2026-12-10" marked={new Set()} onSelect={jest.fn()} onMonth={onMonth} canPrev={false} />);
+    await fireEvent.press(screen.getByTestId('month-prev'));
+    expect(onMonth).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('month-next'));
+    expect(onMonth).toHaveBeenCalledWith(1);
   });
 });

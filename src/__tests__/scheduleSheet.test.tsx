@@ -103,4 +103,38 @@ describe('ScheduleSheet 빈 제목', () => {
     await fireEvent.changeText(screen.getByTestId('schedule-title'), '약');
     expect(screen.queryByTestId('schedule-title-error')).toBeNull();
   });
+
+  describe('한 번만 일정의 날짜 달력', () => {
+    const { dateKey, addDaysKey } = jest.requireActual('@/domain/kst');
+    const today = dateKey(new Date());
+    it('칩 라벨은 한 번만, 날짜 칩을 누르면 달력이 펼쳐지고 지난 날짜는 막히며 미래 날짜를 고르면 접힌다', async () => {
+      const onSave = jest.fn();
+      await render(<ScheduleSheet visible item={null} defaultDate={today} onClose={() => {}} onSave={onSave} />);
+      expect(screen.getByText('한 번만')).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('type-one_off'));
+      expect(screen.queryByTestId('date-calendar')).toBeNull();
+      expect(screen.getByTestId('date-chip').props.accessibilityState.expanded).toBe(false);
+      await fireEvent.press(screen.getByTestId('date-chip'));
+      expect(screen.getByTestId('date-calendar')).toBeTruthy();
+      expect(screen.getByTestId('date-chip').props.accessibilityState.expanded).toBe(true);
+      expect(screen.getByTestId('month-prev').props.accessibilityState?.disabled).toBe(true);
+      expect(screen.getByTestId('date-prev').props.accessibilityState.disabled).toBe(true);
+      const future = addDaysKey(today, 21);
+      if (future.slice(0, 7) !== today.slice(0, 7)) await fireEvent.press(screen.getByTestId('month-next'));
+      await fireEvent.press(screen.getByTestId(`month-day-${future}`));
+      expect(screen.queryByTestId('date-calendar')).toBeNull();
+      await fireEvent.changeText(screen.getByTestId('schedule-title'), '병원');
+      await fireEvent.press(screen.getByTestId('schedule-save'));
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ scheduled_date: future }));
+    });
+    it('이미 지난 one_off 날짜는 그대로 유지되고 지난 날은 달력에서 선택할 수 없다', async () => {
+      const past = { ...item, schedule_type: 'one_off', scheduled_date: '2020-01-05', recurrence_days: null } as unknown as ScheduleItem;
+      const onSave = jest.fn();
+      await render(<ScheduleSheet visible item={past} defaultDate={today} onClose={() => {}} onSave={onSave} />);
+      await fireEvent.press(screen.getByTestId('date-chip'));
+      expect(screen.getByTestId('month-day-2020-01-06').props.accessibilityState.disabled).toBe(true);
+      await fireEvent.press(screen.getByTestId('schedule-save'));
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ scheduled_date: '2020-01-05' }));
+    });
+  });
 });

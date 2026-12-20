@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { checkinMeta } from '@/domain/checkin';
+import { timeSlotOf } from '@/domain/checkin';
+import { addDaysKey, atKey, dateKey, setSpaceTimeZone } from '@/domain/kst';
 import { PAID_RETENTION_DAYS, FREE_HISTORY_DAYS } from '@/utils/plan';
-import type { CareSpace, CheckinLog, PlanTier, Reaction, ScheduleItem, SpaceMember, TaskWeight, WeightSlot, Category } from '@/domain/types';
+import type { CareSpace, CheckinLog, PlanTier, Reaction, ScheduleItem, SpaceMember } from '@/domain/types';
 import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } from './repository';
 import { toApiError } from '@/lib/sessionCheck';
 import { startRealtime, type RealtimeHandlers } from './realtime';
@@ -9,26 +10,29 @@ import { t } from '@/i18n';
 import { mapAuthError } from '@/auth/errors';
 import { retryWithoutWindow } from './scheduleCompat';
 
+const normalizeLog = (l: CheckinLog): CheckinLog => {
+  const { applied_weight: _unused, ...rest } = l as CheckinLog & { applied_weight?: unknown };
+  return { ...rest, with_user_ids: rest.with_user_ids ?? [] };
+};
+
 function fail(error: { message: string; code?: string | null; status?: number | null } | null) {
   if (error) throw toApiError(error, mapAuthError(error));
 }
 
 /** 체크인 행 구성·insert (앱과 알림 '완료' 액션이 공용). */
 export async function insertCheckinRow(client: SupabaseClient, sid: string, c: NewCheckin): Promise<CheckinLog> {
-  const { data: w } = await client.from('task_weights').select('*').eq('space_id', sid);
-  const { time_slot: slot, applied_weight: applied } = checkinMeta(((w ?? []) as TaskWeight[]).map((x) => ({ ...x, weight: Number(x.weight) })), c.category, c.at);
   const { data, error } = await client
     .from('checkin_logs')
     .insert({
       space_id: sid, schedule_item_id: c.schedule_item_id, actor_user_id: c.actor_user_id, category: c.category,
-      time_slot: slot, checked_at: c.at.toISOString(), note: c.note, applied_weight: applied,
+      time_slot: timeSlotOf(c.at), checked_at: c.at.toISOString(), note: c.note, // applied_weight 는 1.1.0부터 쓰지 않는다(DB default 1.00)
       with_user_ids: c.with_user_ids ?? [], // 0011 미적용 서버면 PGRST204 → 재시도 없이 오류 표시(기여 누락 방지)
     })
     .select()
     .single();
   fail(error);
   const row = data as CheckinLog;
-  return { ...row, with_user_ids: row.with_user_ids ?? [], applied_weight: applied };
+  return normalizeLog(row);
 }
 
 /**
@@ -79,18 +83,39 @@ export class SupabaseRepository implements Repository {
       fail(error);
       return (data ?? []) as T[];
     };
-    const [spaces, members, weights, schedule, logs] = await Promise.all([
-      q<CareSpace>('care_spaces'), q<SpaceMember>('space_members', 'joined_at'), q<TaskWeight>('task_weights'),
-      q<ScheduleItem>('schedule_items', 'scheduled_time'), q<CheckinLog>('checkin_logs', 'checked_at'),
+    // 공간 시간대를 먼저 알아야 '오늘' 범위를 정할 수 있다.
+    const spaces = await q<CareSpace>('care_spaces');
+    setSpaceTimeZone(spaces[0]?.time_zone);
+    const today = dateKey(new Date());
+    const [members, schedule, logs] = await Promise.all([
+      q<SpaceMember>('space_members', 'joined_at'), q<ScheduleItem>('schedule_items', 'scheduled_time'),
+      this.loadLogs(today, addDaysKey(today, 1)),
     ]);
     return {
       space: spaces[0],
       members,
-      weights: weights.map((w) => ({ ...w, weight: Number(w.weight) })),
       schedule: schedule.map((s) => ({ ...s, scheduled_time: String(s.scheduled_time).slice(0, 5), window_minutes: s.window_minutes ?? null })),
-      logs: logs.map((l) => ({ ...l, with_user_ids: l.with_user_ids ?? [], applied_weight: Number(l.applied_weight) })),
+      logs,
       currentUserId: uid,
     };
+  }
+  async loadLogs(fromKey: string, toKeyExcl: string): Promise<CheckinLog[]> {
+    const sid = await this.space();
+    const { data, error } = await this.client
+      .from('checkin_logs').select('*').eq('space_id', sid)
+      .gte('checked_at', atKey(fromKey, '00:00').toISOString()).lt('checked_at', atKey(toKeyExcl, '00:00').toISOString())
+      .order('checked_at', { ascending: true });
+    fail(error);
+    return ((data ?? []) as CheckinLog[]).map(normalizeLog);
+  }
+  async loadLogDates(fromKey: string, toKeyExcl: string): Promise<string[]> {
+    const sid = await this.space();
+    const { data, error } = await this.client
+      .from('checkin_logs').select('checked_at').eq('space_id', sid)
+      .gte('checked_at', atKey(fromKey, '00:00').toISOString()).lt('checked_at', atKey(toKeyExcl, '00:00').toISOString())
+      .order('checked_at', { ascending: true });
+    fail(error);
+    return [...new Set(((data ?? []) as { checked_at: string }[]).map((r) => dateKey(new Date(r.checked_at))))];
   }
   async setCurrentUser(): Promise<void> {
     /* 실제 계정에서는 전환하지 않는다 */
@@ -145,16 +170,6 @@ export class SupabaseRepository implements Repository {
   }
   async setReaction(logId: string, reaction: Reaction | null) {
     fail((await this.client.from('checkin_logs').update({ reaction }).eq('id', logId)).error);
-  }
-  async setWeight(category: Category, slot: WeightSlot, weight: number, by: string) {
-    const sid = await this.space();
-    fail(
-      (
-        await this.client
-          .from('task_weights')
-          .upsert({ space_id: sid, category, time_slot: slot, weight, updated_by: by, updated_at: new Date().toISOString() }, { onConflict: 'space_id,category,time_slot' })
-      ).error,
-    );
   }
   async setPlan(tier: PlanTier): Promise<CareSpace> {
     // 개발자 검증용. 0008 이후 plan_tier·ads_removed·archive_retention_days 는 클라이언트 update 가 거부된다(permission denied).

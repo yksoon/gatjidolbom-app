@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import * as RN from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { memberIndex, memberTone } from '@/components/Bars';
+import { memberIndex, memberTone } from '@/components/memberTone';
 import { ThemeCard } from '@/components/ThemeCard';
 import { THEME_KEY, contrastRatio, luminance, darkColors, lightColors, parseThemeMode, resolveScheme, useTheme, useThemeStore } from '@/theme';
 

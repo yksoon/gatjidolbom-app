@@ -66,15 +66,13 @@ export function NotificationSettingsCard() {
         <Switch testID="pref-checkin" value={prefs.checkin_enabled} onValueChange={(v) => void updatePrefs(uid, { checkin_enabled: v })} trackColor={{ true: colors.primary, false: colors.border }} />
       </View>
 
-      {Platform.OS === 'ios' ? (
-        <View style={styles.row}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.label}>{t('push.badgeTitle')}</Text>
-            <Soft>{t('push.badgeDesc')}</Soft>
-          </View>
-          <Switch testID="pref-badge" value={badgeEnabled} onValueChange={(v) => void useBadgePref.getState().setEnabled(v)} trackColor={{ true: colors.primary, false: colors.border }} />
+      <View style={styles.row}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.label}>{t(Platform.OS === 'ios' ? 'push.badgeTitle' : 'push.badgeTitleTab')}</Text>
+          <Soft>{t(Platform.OS === 'ios' ? 'push.badgeDesc' : 'push.badgeDescTab')}</Soft>
         </View>
-      ) : null}
+        <Switch testID="pref-badge" accessibilityLabel={t(Platform.OS === 'ios' ? 'push.badgeTitle' : 'push.badgeTitleTab')} value={badgeEnabled} onValueChange={(v) => void useBadgePref.getState().setEnabled(v)} trackColor={{ true: colors.primary, false: colors.border }} />
+      </View>
     </Card>
   );
 }

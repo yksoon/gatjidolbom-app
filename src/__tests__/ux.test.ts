@@ -1,15 +1,10 @@
 import { formatRecurrence } from '@/domain/recurrence';
 import { splitToday } from '@/domain/today';
-import { buildQuickLog, checkinMeta, QUICK_LOG_OPTIONS } from '@/domain/checkin';
-import { CORE_WEIGHT_RULES, coreWeightRows, coreWeightValue } from '@/domain/coreWeights';
-import { computeContribution } from '@/domain/contribution';
-import { buildInsight } from '@/domain/insight';
+import { buildQuickLog, timeSlotOf, QUICK_LOG_OPTIONS } from '@/domain/checkin';
 import { migrateSnapshot, SCHEMA_VERSION } from '@/data/migrate';
 import { buildSeed } from '@/data/seed';
-import { DEFAULT_WEIGHT_ROWS } from '@/data/defaults';
 import { makeKst } from '@/domain/kst';
-import { resolveWeight } from '@/domain/weights';
-import type { CheckinLog, ScheduleItem, SpaceMember, TaskWeight } from '@/domain/types';
+import type { CheckinLog, ScheduleItem, SpaceMember } from '@/domain/types';
 
 describe('formatRecurrence', () => {
   it('매일/평일/주말', () => {
@@ -32,7 +27,7 @@ const item = (id: string, time: string): ScheduleItem => ({
 });
 const logAt = (id: string, itemId: string | null, iso: string): CheckinLog => ({
   id, space_id: 's', schedule_item_id: itemId, actor_user_id: 'a', with_user_ids: [], category: 'feeding', time_slot: 'weekday_day',
-  checked_at: iso, note: null, reaction: null, applied_weight: 1,
+  checked_at: iso, note: null, reaction: null,
 });
 
 describe('splitToday', () => {
@@ -56,73 +51,30 @@ describe('splitToday', () => {
 });
 
 describe('빠른 기록', () => {
-  const ws: TaskWeight[] = DEFAULT_WEIGHT_ROWS.map((r, i) => ({ id: String(i), space_id: 's', ...r, updated_by: null, updated_at: '' }));
-  it('schedule_item_id null, time_slot·applied_weight 자동 계산', () => {
-    const day = buildQuickLog(QUICK_LOG_OPTIONS.find((o) => o.key === 'medicine')!, ws, makeKst(2026, 12, 7, 10, 0));
-    expect(day).toMatchObject({ schedule_item_id: null, category: 'medicine', time_slot: 'weekday_day', applied_weight: 1.2 });
-    const night = buildQuickLog(QUICK_LOG_OPTIONS.find((o) => o.key === 'medicine')!, ws, makeKst(2026, 12, 8, 2, 0));
-    expect(night).toMatchObject({ time_slot: 'night', applied_weight: 1.5 }); // 정확 매칭(night) > all
-    expect(checkinMeta(ws, 'hygiene', makeKst(2026, 12, 12, 12, 0))).toEqual({ time_slot: 'weekend', applied_weight: 1 });
-  });
-});
-
-describe('핵심 가중치 매핑', () => {
-  const ws: TaskWeight[] = DEFAULT_WEIGHT_ROWS.map((r, i) => ({ id: String(i), space_id: 's', ...r, updated_by: null, updated_at: '' }));
-  it('기본값 1.5 / 1.3 / 1.2', () => {
-    expect(CORE_WEIGHT_RULES.map((r) => coreWeightValue(ws, r.id))).toEqual([1.5, 1.3, 1.2]);
-  });
-  it('night -> 모든 카테고리 night 행, outing -> outing/all, medicine -> medicine/all', () => {
-    const n = coreWeightRows('night', 1.8);
-    expect(n).toHaveLength(6);
-    expect(n.every((r) => r.time_slot === 'night' && r.weight === 1.8)).toBe(true);
-    expect(coreWeightRows('outing', 1.4)).toEqual([{ category: 'outing', time_slot: 'all', weight: 1.4 }]);
-    expect(coreWeightRows('medicine', 9)).toEqual([{ category: 'medicine', time_slot: 'all', weight: 3 }]); // 상한 클램프
-  });
-  it('변경이 기여도 재계산에 즉시 반영, 야간 정확 매칭이 all 보다 우선', () => {
-    const members: SpaceMember[] = ['a', 'b'].map((u) => ({ id: u, space_id: 's', user_id: u, display_name: u, role: 'parent', push_token: null, joined_at: '' }));
-    const l = (actor: string, cat: CheckinLog['category'], slot: CheckinLog['time_slot'], i: number): CheckinLog => ({ ...logAt(actor + i, null, '2026-12-01T00:00:00Z'), actor_user_id: actor, category: cat, time_slot: slot });
-    const logs = [l('a', 'medicine', 'weekday_day', 1), l('b', 'medicine', 'weekday_day', 2), l('b', 'medicine', 'night', 3)];
-    const before = computeContribution(logs, members, ws, 'current');
-    const next = ws.map((w) => (w.category === 'medicine' && w.time_slot === 'all' ? { ...w, weight: 2.0 } : w));
-    const after = computeContribution(logs, members, next, 'current');
-    // a 는 주간 투약 1건뿐: 1.2/3.9=31% -> 2.0/5.5=36%  (야간 1.5 는 그대로)
-    expect([before.members[0].percent, after.members[0].percent]).toEqual([31, 36]);
-    expect(resolveWeight(next, 'medicine', 'night')).toBe(1.5); // night 정확 매칭 우선
-    expect(resolveWeight(next, 'medicine', 'weekday_day')).toBe(2);
-    expect(after.bySlot.find((b) => b.key === 'weekday_day')!.byMember[0].count).toBe(1);
-  });
-});
-
-describe('buildInsight', () => {
-  const members: SpaceMember[] = ['a', 'b'].map((u) => ({ id: u, space_id: 's', user_id: u, display_name: u, role: 'parent', push_token: null, joined_at: '' }));
-  it('기록이 없으면 격려 문구', () => {
-    expect(buildInsight(computeContribution([], members, []))).toContain('아직 쌓인 기록이 없어요');
-  });
-  it('상위 시간대·카테고리를 승패 표현 없이 서술', () => {
-    const mk = (i: number, slot: CheckinLog['time_slot'], cat: CheckinLog['category']): CheckinLog => ({ ...logAt('x' + i, null, '2026-12-01T00:00:00Z'), time_slot: slot, category: cat });
-    const logs = [mk(1, 'night', 'feeding'), mk(2, 'night', 'feeding'), mk(3, 'night', 'feeding'), mk(4, 'weekday_day', 'outing')];
-    const text = buildInsight(computeContribution(logs, members, []), '이번 주');
-    expect(text).toBe('이번 주는 야간·새벽 돌봄과 수유·식사 비중이 높았어요');
-    expect(text).not.toMatch(/이겼|승|순위|1등|더 많이/);
+  it('schedule_item_id null, time_slot 자동 계산(가중치 없음)', () => {
+    const day = buildQuickLog(QUICK_LOG_OPTIONS.find((o) => o.key === 'medicine')!, makeKst(2026, 12, 7, 10, 0));
+    expect(day).toMatchObject({ schedule_item_id: null, category: 'medicine', time_slot: 'weekday_day' });
+    expect(day).not.toHaveProperty('applied_weight');
+    const night = buildQuickLog(QUICK_LOG_OPTIONS.find((o) => o.key === 'medicine')!, makeKst(2026, 12, 8, 2, 0));
+    expect(night).toMatchObject({ time_slot: 'night' });
+    expect(timeSlotOf(makeKst(2026, 12, 12, 12, 0))).toBe('weekend');
   });
 });
 
 describe('저장 데이터 마이그레이션', () => {
   const now = new Date('2026-12-07T00:00:00Z');
-  it('v1 데이터(투약 가중치 없음)에 기본값을 채우고 버전을 올린다', () => {
-    const v1: Record<string, unknown> = { ...buildSeed(now) };
-    v1.weights = (v1.weights as TaskWeight[]).filter((w) => !(w.category === 'medicine' && w.time_slot === 'all'));
+  it('구버전 데이터(weights·applied_weight 포함)에서 가중치를 제거하고 버전을 올린다', () => {
+    const v1: Record<string, unknown> = { ...buildSeed(now), weights: [{ id: 'w', category: 'outing', time_slot: 'all', weight: 2.1 }] };
     (v1.members as SpaceMember[])[0].display_name = '';
+    (v1.logs as Record<string, unknown>[]).forEach((l) => { l.applied_weight = 1.5; });
     delete v1.schemaVersion;
     const m = migrateSnapshot(JSON.parse(JSON.stringify(v1)), now.toISOString())!;
     expect(m.schemaVersion).toBe(SCHEMA_VERSION);
-    expect(m.weights.find((w) => w.category === 'medicine' && w.time_slot === 'all')!.weight).toBe(1.2);
+    expect(m).not.toHaveProperty('weights');
+    expect(m.logs.every((l) => !('applied_weight' in l))).toBe(true);
     expect(m.members[0].display_name).toBe('엄마');
   });
-  it('사용자가 정한 값은 보존하고, 손상 데이터는 null', () => {
-    const v1 = JSON.parse(JSON.stringify(buildSeed(now)));
-    v1.weights.find((w: TaskWeight) => w.category === 'outing').weight = 2.1;
-    expect(migrateSnapshot(v1)!.weights.find((w) => w.category === 'outing')!.weight).toBe(2.1);
+  it('손상 데이터는 null', () => {
     expect(migrateSnapshot({ foo: 1 })).toBeNull();
     expect(migrateSnapshot(null)).toBeNull();
   });

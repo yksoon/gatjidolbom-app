@@ -21,7 +21,7 @@ const routes = {
   '(tabs)/_layout': TabsLayout,
   '(tabs)/index': page('index'),
   '(tabs)/calendar': page('calendar'),
-  '(tabs)/contribution': page('contribution'),
+  '(tabs)/records': page('records'),
   '(tabs)/settings': page('settings'),
 };
 
@@ -31,7 +31,7 @@ describe('(tabs)/_layout 실제 렌더', () => {
     await renderRouter(routes, { initialUrl: '/' });
     expect(await screen.findByTestId('tab-rail')).toBeTruthy();
     expect(screen.getByTestId('screen-index')).toBeTruthy();
-    for (const name of ['calendar', 'contribution', 'settings', 'index']) {
+    for (const name of ['calendar', 'records', 'settings', 'index']) {
       await act(async () => { fireEvent.press(screen.getByTestId(`rail-tab-${name}`)); });
       expect(await screen.findByTestId(`screen-${name}`)).toBeTruthy();
       expect(screen.getByTestId(`rail-tab-${name}`).props.accessibilityState.selected).toBe(true);

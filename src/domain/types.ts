@@ -2,7 +2,6 @@ import { lazyLabels } from '@/i18n';
 
 export type Category = 'feeding' | 'nap' | 'medicine' | 'outing' | 'hygiene' | 'other';
 export type TimeSlot = 'weekday_day' | 'weekday_evening' | 'night' | 'weekend';
-export type WeightSlot = TimeSlot | 'all';
 export type Reaction = 'thanks' | 'heart' | 'night_hug';
 export type PlanTier = 'free' | 'paid';
 export type Role = 'parent' | 'caregiver';
@@ -38,16 +37,6 @@ export interface SpaceMember {
   joined_at: string;
 }
 
-export interface TaskWeight {
-  id: string;
-  space_id: string;
-  category: Category;
-  time_slot: WeightSlot;
-  weight: number;
-  updated_by: string | null;
-  updated_at: string;
-}
-
 export interface ScheduleItem {
   id: string;
   space_id: string;
@@ -78,8 +67,6 @@ export interface CheckinLog {
   checked_at: string;
   note: string | null;
   reaction: Reaction | null;
-  /** 체크인 시점의 가중치 스냅샷 (로그 배지 표시용) */
-  applied_weight: number;
 }
 
 export const CATEGORIES: Category[] = ['feeding', 'nap', 'medicine', 'outing', 'hygiene', 'other'];
@@ -94,8 +81,6 @@ export const CATEGORY_EMOJI: Record<Category, string> = {
   hygiene: '🛁',
   other: '🧸',
 };
-// 야간(23:00~07:00)은 요일과 무관하다.
-export const SLOT_LABEL: Record<WeightSlot, string> = lazyLabels('slots', [...TIME_SLOTS, 'all'] as const);
 // DB enum('thanks','heart','night_hug')은 그대로 두고 라벨만 바꿨다: heart=💛 고마워 / thanks=👏 최고 / night_hug=🌙 야간 수고했어
 export const REACTIONS: Reaction[] = ['heart', 'thanks', 'night_hug'];
 export const REACTION_LABEL: Record<Reaction, string> = lazyLabels('reactions', REACTIONS);

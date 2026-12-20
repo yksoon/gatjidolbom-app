@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomSheet, Soft } from './ui';
-import { memberIndex, memberTone } from './Bars';
+import { memberIndex, memberTone } from './memberTone';
 import type { SpaceMember } from '@/domain/types';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 import { t } from '@/i18n';

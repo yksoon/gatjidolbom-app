@@ -1,3 +1,4 @@
+import { makeKst } from '@/domain/kst';
 import { buildRedirectTo, NATIVE_REDIRECT, parseAuthParams, pickFlowType } from '@/lib/authFlow';
 import { resolveRoute } from '@/lib/routeGuard';
 import { execCommandCopy, copyText, type ClipboardEnv } from '@/lib/clipboard';
@@ -8,7 +9,7 @@ import { isTailscaleIpHost, namedAddressUrl } from '@/auth/hostHint';
 import { buildNaverAuthorizeUrl, encodeNaverState, naverFunctionUrl } from '@/auth/naver';
 import { applyRealtimeEvent, backoffMs, type RtEvent } from '@/data/realtime';
 import { buildRedirect, decodeState, isAllowedRedirect, isEmailExistsError, syntheticEmail } from '../../supabase/functions/naver-auth/helpers';
-import type { CheckinLog, ScheduleItem, SpaceMember, TaskWeight } from '@/domain/types';
+import type { CheckinLog, ScheduleItem, SpaceMember } from '@/domain/types';
 
 describe('flowType 자동 분기', () => {
   it('네이티브는 pkce', () => expect(pickFlowType({ isWeb: false })).toBe('pkce'));
@@ -152,29 +153,33 @@ describe('네이버 플로우', () => {
 });
 
 describe('Realtime 이벤트 반영 (순수 함수)', () => {
-  const log = (id: string, at: string, extra: Partial<CheckinLog> = {}): CheckinLog => ({ id, space_id: 's', schedule_item_id: null, actor_user_id: 'u1', with_user_ids: [], category: 'nap', time_slot: 'night', checked_at: at, note: null, reaction: null, applied_weight: 1.5, ...extra });
+  const log = (id: string, at: string, extra: Partial<CheckinLog> = {}): CheckinLog => ({ id, space_id: 's', schedule_item_id: null, actor_user_id: 'u1', with_user_ids: [], category: 'nap', time_slot: 'night', checked_at: at, note: null, reaction: null, ...extra });
   const ev = (table: string, eventType: RtEvent['eventType'], n: object | null, o: object | null = null): RtEvent => ({ table, eventType, new: n as RtEvent['new'], old: o as RtEvent['old'] });
 
-  it('배우자 체크인 INSERT 는 시간순으로 추가되고 중복 이벤트는 멱등', () => {
-    const state = { logs: [log('a', '2026-12-01T00:00:00Z')] };
-    const e = ev('checkin_logs', 'INSERT', { ...log('b', '2026-12-02T00:00:00Z'), applied_weight: '1.50' });
+  const D1 = makeKst(2026, 12, 1, 12).toISOString();
+  const D2 = makeKst(2026, 12, 2, 12).toISOString();
+  it('배우자 체크인 INSERT 는 로드된(ready) 날짜면 시간순으로 추가되고 중복 이벤트는 멱등', () => {
+    const state = { logs: [log('a', D1)], logDays: { '2026-12-01': 'ready', '2026-12-02': 'ready' } as const };
+    const e = ev('checkin_logs', 'INSERT', { ...log('b', D2), applied_weight: '1.50' });
     const p1 = applyRealtimeEvent(state, e);
     expect(p1.logs?.map((l) => l.id)).toEqual(['a', 'b']);
-    expect(p1.logs?.[1].applied_weight).toBe(1.5);
-    expect(applyRealtimeEvent({ logs: p1.logs }, e).logs).toHaveLength(2);
+    expect(p1.logs?.[1]).not.toHaveProperty('applied_weight');
+    expect(applyRealtimeEvent({ ...state, logs: p1.logs }, e).logs).toHaveLength(2);
+  });
+  it('로드 전(없음/loading/error) 날짜의 INSERT·UPDATE 는 무시, DELETE 는 항상 제거', () => {
+    const state = { logs: [log('a', D1)], logDays: { '2026-12-01': 'ready', '2026-12-02': 'loading' } as const };
+    expect(applyRealtimeEvent(state, ev('checkin_logs', 'INSERT', log('b', D2)))).toEqual({});
+    expect(applyRealtimeEvent(state, ev('checkin_logs', 'INSERT', log('c', makeKst(2026, 11, 5, 9).toISOString())))).toEqual({});
+    expect(applyRealtimeEvent({ logs: [log('a', D1)] }, ev('checkin_logs', 'INSERT', log('b', D1)))).toEqual({});
+    expect(applyRealtimeEvent({ logs: [log('a', D1)] }, ev('checkin_logs', 'DELETE', null, { id: 'a' })).logs).toEqual([]);
   });
   it('리액션 UPDATE / 체크인 취소 DELETE', () => {
-    const state = { logs: [log('a', '2026-12-01T00:00:00Z')] };
-    expect(applyRealtimeEvent(state, ev('checkin_logs', 'UPDATE', log('a', '2026-12-01T00:00:00Z', { reaction: 'heart' }))).logs?.[0].reaction).toBe('heart');
+    const state = { logs: [log('a', D1)], logDays: { '2026-12-01': 'ready' } as const };
+    expect(applyRealtimeEvent(state, ev('checkin_logs', 'UPDATE', log('a', D1, { reaction: 'heart' }))).logs?.[0].reaction).toBe('heart');
     expect(applyRealtimeEvent(state, ev('checkin_logs', 'DELETE', null, { id: 'a' })).logs).toEqual([]);
   });
-  it('가중치는 (category,time_slot) 키로 교체, 숫자 변환', () => {
-    const w = (id: string, weight: number): TaskWeight => ({ id, space_id: 's', category: 'nap', time_slot: 'night', weight, updated_by: null, updated_at: '' });
-    const out = applyRealtimeEvent({ weights: [w('1', 1.5)] }, ev('task_weights', 'UPDATE', { ...w('1', 1.5), weight: '2.00' }));
-    expect(out.weights).toEqual([expect.objectContaining({ id: '1', weight: 2 })]);
-    const swapped = applyRealtimeEvent({ weights: [w('1', 1.5)] }, ev('task_weights', 'INSERT', w('2', 1.8)));
-    expect(swapped.weights).toHaveLength(1);
-    expect(swapped.weights?.[0].id).toBe('2');
+  it('task_weights 이벤트는 더 이상 처리하지 않는다', () => {
+    expect(applyRealtimeEvent({}, ev('task_weights', 'UPDATE', { id: '1', weight: '2.00' }))).toEqual({});
   });
   it('일정은 HH:mm 로 정규화하고 시간순 정렬, 삭제 반영', () => {
     const it = (id: string, t: string): ScheduleItem => ({ id, space_id: 's', title: id, category: 'nap', schedule_type: 'recurring', scheduled_time: t, scheduled_date: null, recurrence_days: [1], is_active: true, created_at: '' });

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Animated, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, FadeIn } from './ui';
-import { memberIndex, memberTone } from './Bars';
+import { memberIndex, memberTone } from './memberTone';
 import { CardMetaRow } from './CardMetaRow';
 import { WithMemberSheet } from './WithMemberSheet';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem, type SpaceMember } from '@/domain/types';

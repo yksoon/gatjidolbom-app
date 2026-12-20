@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BottomSheet, Button, Chip, SheetBody, Soft } from './ui';
 import { TimePickerSheet } from './TimePickerSheet';
+import { MonthGrid } from './MonthGrid';
 import { addDaysKey, dateKey, timeLabel } from '@/domain/kst';
 import { formatDayWithDow, weekdayShortNames } from '@/i18n/format';
 import { DURATION_OPTIONS, QUICK_KINDS, QUICK_LABEL, endOf, formatDuration, formatTimeKo, quickPick } from '@/domain/timePicker';
@@ -45,6 +46,18 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
   const [confirmDel, setConfirmDel] = useState(false);
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  // 한 번만 일정의 날짜 달력(오늘 포함 미래만 선택 가능)
+  const todayKey = dateKey(new Date());
+  const [calOpen, setCalOpen] = useState(false);
+  const [viewMonth, setViewMonth] = useState((DATE_RE.test(date) ? date : defaultDate).slice(0, 7));
+  const shownDate = DATE_RE.test(date) ? date : defaultDate;
+  const canPrevDay = shownDate > todayKey;
+  const canPrevMonth = viewMonth > todayKey.slice(0, 7);
+  const moveMonth = (delta: number) => {
+    const [y, m] = viewMonth.split('-').map(Number);
+    const tot = y * 12 + (m - 1) + delta;
+    setViewMonth(`${Math.floor(tot / 12)}-${String((tot % 12) + 1).padStart(2, '0')}`);
+  };
   // 시간대 창(분). null = 정시(창 없음). 알림은 시작 시각에만 간다.
   const [windowMin, setWindowMin] = useState<number | null>(item?.window_minutes ?? null);
   const durationOptions = windowMin !== null && !(DURATION_OPTIONS as readonly number[]).includes(windowMin) ? [...DURATION_OPTIONS, windowMin].sort((x, y) => x - y) : DURATION_OPTIONS;
@@ -109,7 +122,7 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
           <Soft>{t('calendar.type')}</Soft>
           <View style={styles.wrap}>
             <Chip label={t('calendar.repeat')} selected={type === 'recurring'} onPress={() => setType('recurring')} testID="type-recurring" />
-            <Chip label={t('calendar.onlyToday')} selected={type === 'one_off'} onPress={() => setType('one_off')} testID="type-one_off" />
+            <Chip label={t('calendar.oneTime')} selected={type === 'one_off'} onPress={() => setType('one_off')} testID="type-one_off" />
           </View>
         </>
       ) : null}
@@ -117,14 +130,24 @@ function ScheduleForm({ item, defaultDate, onClose, onSave, onDelete }: {
       <View style={styles.wrap}>{QUICK_KINDS.map((k) => <Chip key={k} testID={`quick-${k}`} label={QUICK_LABEL[k]} onPress={() => applyQuick(k)} />)}</View>
       <View style={styles.panel}>
         {type === 'one_off' ? (
-          <View style={styles.line}>
-            <Text style={styles.lineLabel}>{t('calendar.date')}</Text>
-            <View style={styles.lineRight}>
-              <Pressable testID="date-prev" accessibilityRole="button" accessibilityLabel={t('calendar.dayBefore')} onPress={() => setDate(addDaysKey(dateOk ? date : defaultDate, -1))} style={styles.step}><Text style={styles.stepText}>‹</Text></Pressable>
-              <View style={styles.dateChip} accessible accessibilityLabel={t('calendar.dateA11y', { date: dateLabel(dateOk ? date : defaultDate) })}><Text style={styles.dateText}>{dateLabel(dateOk ? date : defaultDate)}</Text></View>
-              <Pressable testID="date-next" accessibilityRole="button" accessibilityLabel={t('calendar.dayAfter')} onPress={() => setDate(addDaysKey(dateOk ? date : defaultDate, 1))} style={styles.step}><Text style={styles.stepText}>›</Text></Pressable>
+          <>
+            <View style={styles.line}>
+              <Text style={styles.lineLabel}>{t('calendar.date')}</Text>
+              <View style={styles.lineRight}>
+                <Pressable testID="date-prev" accessibilityRole="button" accessibilityLabel={canPrevDay ? t('calendar.dayBefore') : t('calendar.dayBeforeDisabled')} accessibilityState={{ disabled: !canPrevDay }} disabled={!canPrevDay} onPress={() => setDate(addDaysKey(shownDate, -1))} style={[styles.step, !canPrevDay && { opacity: 0.4 }]}><Text style={styles.stepText}>‹</Text></Pressable>
+                <Pressable testID="date-chip" accessibilityRole="button" accessibilityLabel={t('calendar.dateA11y', { date: dateLabel(shownDate) })} accessibilityHint={t('calendar.dateChipHint')} accessibilityState={{ expanded: calOpen }} onPress={() => { Keyboard.dismiss(); if (!calOpen) setViewMonth(shownDate.slice(0, 7)); setCalOpen((v) => !v); }} style={styles.dateChip}><Text style={styles.dateText}>{dateLabel(shownDate)}</Text></Pressable>
+                <Pressable testID="date-next" accessibilityRole="button" accessibilityLabel={t('calendar.dayAfter')} onPress={() => setDate(addDaysKey(shownDate, 1))} style={styles.step}><Text style={styles.stepText}>›</Text></Pressable>
+              </View>
             </View>
-          </View>
+            {calOpen ? (
+              <View testID="date-calendar">
+                <MonthGrid selected={shownDate} month={viewMonth} todayKey={todayKey} marked={new Set<string>()} disabledReasons
+                  isDisabled={(k) => k < todayKey && k !== shownDate}
+                  onSelect={(k) => { if (k < todayKey) return; setDate(k); setCalOpen(false); }}
+                  onMonth={moveMonth} canPrev={canPrevMonth} />
+              </View>
+            ) : null}
+          </>
         ) : null}
         <View style={styles.line}>
           <Text style={styles.lineLabel}>{t('calendar.start')}</Text>

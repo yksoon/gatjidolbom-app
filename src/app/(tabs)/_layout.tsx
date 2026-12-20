@@ -5,6 +5,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { TabRail } from '@/components/TabRail';
+import { TabBadge } from '@/components/TabBadge';
+import { useTodayTabBadge } from '@/hooks/useTodayTabBadge';
 import { InRailContext } from '@/hooks/railContext';
 import { useTheme, useThemedStyles, type Theme } from '@/theme';
 import { t } from '@/i18n';
@@ -12,7 +14,7 @@ import { t } from '@/i18n';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /** 활성: 채워진 아이콘 + Pill 인디케이터 / 비활성: outline + 웜그레이 */
-function tabIcon(active: IconName, inactive: IconName, label: string) {
+function tabIcon(active: IconName, inactive: IconName, label: string, badge?: number) {
   return function TabIcon({ focused }: { focused: boolean }) {
     const { colors } = useTheme();
     const styles = useThemedStyles(makeStyles);
@@ -24,6 +26,7 @@ function tabIcon(active: IconName, inactive: IconName, label: string) {
         <View style={[styles.pillWide, focused && styles.pillOn]}>
           <Ionicons name={focused ? active : inactive} size={20} color={color} />
           <Text style={[styles.pillLabel, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
+          <TabBadge count={badge} testID="pill-badge-index" />
         </View>
       );
     }
@@ -35,7 +38,7 @@ function tabIcon(active: IconName, inactive: IconName, label: string) {
   };
 }
 
-/** 하단 탭 라벨: 한 줄 고정, 긴 언어(es 'Flujo de cuidados' 등)는 글자를 최대 80%까지 줄여 잘림 방지(탭 라벨만). */
+/** 하단 탭 라벨: 한 줄 고정, 긴 언어(es 'Registro de cuidados' 등)는 글자를 최대 80%까지 줄여 잘림 방지(탭 라벨만). */
 function tabLabel(label: string) {
   return function TabLabel({ color }: { color: import("react-native").ColorValue }) {
     return (
@@ -57,6 +60,9 @@ export default function TabsLayout() {
   // 모바일 Safari 하단 주소창/홈 인디케이터 위에서도 답답하지 않도록 여유 패딩
   const bottom = Math.max(insets.bottom, 10);
   const { split, rail } = useLayoutMode();
+  const todayBadge = useTodayTabBadge();
+  const nativeBadge = split && !rail ? undefined : todayBadge; // 분할 pill 은 직접 그리고, 레일은 TabRail 이 options.tabBarBadge 를 읽어 그린다
+  const todayLabel = todayBadge ? t('tabs.todayBadgeA11y', { count: todayBadge }) : t('tabs.today');
   const railOptions = rail ? { tabBarPosition: 'right' as const } : {};
   return (
     <InRailContext.Provider value={rail}>
@@ -82,9 +88,9 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontWeight: '700', fontSize: 11, marginTop: 2 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('tabs.today'), tabBarLabel: tabLabel(t('tabs.today')), tabBarIcon: tabIcon('today', 'today-outline', t('tabs.today')) }} />
-      <Tabs.Screen name="calendar" options={{ title: t('tabs.calendar'), tabBarLabel: tabLabel(t('tabs.calendar')), tabBarIcon: tabIcon('calendar', 'calendar-outline', t('tabs.calendar')) }} />
-      <Tabs.Screen name="contribution" options={{ title: t('tabs.flow'), tabBarLabel: tabLabel(t('tabs.flow')), tabBarIcon: tabIcon('pie-chart', 'pie-chart-outline', t('tabs.flow')) }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.today'), tabBarLabel: tabLabel(t('tabs.today')), tabBarIcon: tabIcon('today', 'today-outline', t('tabs.today'), todayBadge), tabBarBadge: nativeBadge, tabBarBadgeStyle: { backgroundColor: colors.coralDark, color: colors.onCoral, fontWeight: '800', fontSize: 11 }, tabBarAccessibilityLabel: todayLabel }} />
+      <Tabs.Screen name="calendar" options={{ title: t('tabs.todo'), tabBarLabel: tabLabel(t('tabs.todo')), tabBarIcon: tabIcon('checkbox', 'checkbox-outline', t('tabs.todo')) }} />
+      <Tabs.Screen name="records" options={{ title: t('tabs.records'), tabBarLabel: tabLabel(t('tabs.records')), tabBarIcon: tabIcon('list', 'list-outline', t('tabs.records')) }} />
       <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarLabel: tabLabel(t('tabs.settings')), tabBarIcon: tabIcon('settings', 'settings-outline', t('tabs.settings')) }} />
     </Tabs>
     </InRailContext.Provider>

@@ -1,9 +1,9 @@
-import { checkinMeta } from '@/domain/checkin';
+import { timeSlotOf } from '@/domain/checkin';
 import { PAID_RETENTION_DAYS, FREE_HISTORY_DAYS } from '@/utils/plan';
-import type { CareSpace, CheckinLog, PlanTier, Reaction, Role, ScheduleItem, SpaceMember, WeightSlot, Category } from '@/domain/types';
+import type { CareSpace, CheckinLog, PlanTier, Reaction, Role, ScheduleItem, SpaceMember } from '@/domain/types';
 import type { NewCheckin, NewSchedule, Repository, SchedulePatch, Snapshot } from './repository';
 import { isFutureDate } from '@/domain/dueConsent';
-import { dateKey } from '@/domain/kst';
+import { atKey, dateKey, setSpaceTimeZone } from '@/domain/kst';
 import { migrateSnapshot, SCHEMA_VERSION } from './migrate';
 import { buildSeed } from './seed';
 
@@ -53,8 +53,24 @@ export class LocalMockRepository implements Repository {
   }
 
   async load() {
-    await this.ensure();
-    return this.clone();
+    const s = await this.ensure();
+    setSpaceTimeZone(s.space.time_zone);
+    const today = dateKey(this.nowFn());
+    const snap = this.clone();
+    snap.logs = snap.logs.filter((l) => dateKey(new Date(l.checked_at)) === today);
+    return snap;
+  }
+  async loadLogs(fromKey: string, toKeyExcl: string): Promise<CheckinLog[]> {
+    const s = await this.ensure();
+    setSpaceTimeZone(s.space.time_zone);
+    const from = atKey(fromKey, '00:00').toISOString();
+    const to = atKey(toKeyExcl, '00:00').toISOString();
+    const rows = s.logs.filter((l) => l.checked_at >= from && l.checked_at < to).sort((a, b) => a.checked_at.localeCompare(b.checked_at));
+    return JSON.parse(JSON.stringify(rows)) as CheckinLog[];
+  }
+  async loadLogDates(fromKey: string, toKeyExcl: string): Promise<string[]> {
+    const rows = await this.loadLogs(fromKey, toKeyExcl);
+    return [...new Set(rows.map((l) => dateKey(new Date(l.checked_at))))];
   }
   async setCurrentUser(userId: string) {
     const s = await this.ensure();
@@ -136,12 +152,10 @@ export class LocalMockRepository implements Repository {
   }
   async addCheckin(c: NewCheckin): Promise<CheckinLog> {
     const s = await this.ensure();
-    const meta = checkinMeta(s.weights, c.category, c.at); // time_slot + applied_weight 스냅샷
     const log: CheckinLog = {
       id: uid('log'), space_id: s.space.id, schedule_item_id: c.schedule_item_id, actor_user_id: c.actor_user_id,
       with_user_ids: [...new Set(c.with_user_ids ?? [])].filter((x) => x !== c.actor_user_id),
-      category: c.category, time_slot: meta.time_slot, checked_at: c.at.toISOString(), note: c.note, reaction: null,
-      applied_weight: meta.applied_weight,
+      category: c.category, time_slot: timeSlotOf(c.at), checked_at: c.at.toISOString(), note: c.note, reaction: null,
     };
     s.logs.push(log);
     await this.persist();
@@ -151,14 +165,6 @@ export class LocalMockRepository implements Repository {
     const s = await this.ensure();
     const l = s.logs.find((x) => x.id === logId);
     if (l) l.reaction = reaction;
-    await this.persist();
-  }
-  async setWeight(category: Category, slot: WeightSlot, weight: number, by: string) {
-    const s = await this.ensure();
-    const now = this.nowFn().toISOString();
-    const row = s.weights.find((w) => w.category === category && w.time_slot === slot);
-    if (row) Object.assign(row, { weight, updated_by: by, updated_at: now });
-    else s.weights.push({ id: uid('w'), space_id: s.space.id, category, time_slot: slot, weight, updated_by: by, updated_at: now });
     await this.persist();
   }
   async setPlan(tier: PlanTier): Promise<CareSpace> {

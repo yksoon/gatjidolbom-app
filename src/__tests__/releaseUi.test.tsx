@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { LocalMockRepository, type KeyValueStore } from '@/data/localMock';
 import { useApp } from '@/store/useApp';
 import { setRepositoryForTest } from '@/data';
-import ContributionScreen from '@/app/(tabs)/contribution';
+import RecordsScreen from '@/app/(tabs)/records';
 import SettingsScreen from '@/app/(tabs)/settings';
 
 // 출시 빌드(결제 없음): 유료 유도 UI 숨김
@@ -26,14 +26,13 @@ beforeEach(async () => {
 });
 
 describe('출시 빌드 유료 유도 UI 숨김', () => {
-  it('free: 돌봄 흐름에 잠금 칩·더 깊이 돌아보기·안내 시트가 없고 무료 섹션은 그대로', async () => {
-    await render(<ContributionScreen />);
-    expect(screen.queryByTestId('period-archive')).toBeNull();
-    expect(screen.queryByTestId('open-trend')).toBeNull();
-    expect(screen.queryByTestId('open-report')).toBeNull();
+  it('free: 돌봄 기록에 잠금 칩·페이월·업셀이 없고 날짜 바·배너가 있다', async () => {
+    await render(<RecordsScreen />);
     expect(screen.queryByTestId('paywall-modal')).toBeNull();
-    expect(screen.getByTestId('period-recent')).toBeTruthy();
-    expect(screen.getByTestId('contribution-banner')).toBeTruthy();
+    expect(screen.queryByTestId('period-archive')).toBeNull();
+    expect(screen.queryByTestId('open-report')).toBeNull();
+    expect(screen.getByTestId('records-date-bar')).toBeTruthy();
+    expect(screen.getByTestId('banner-ad-slot')).toBeTruthy();
   });
 
   it('free: 설정에 돌봄 도우미 유료 유도·개발자 카드가 없다', async () => {
@@ -51,10 +50,10 @@ describe('출시 빌드 유료 유도 UI 숨김', () => {
     expect(screen.getByTestId('app-version')).toBeTruthy();
   });
 
-  it('paid(이미 해제된 플랜)는 기능을 그대로 쓴다', async () => {
+  it('paid(이미 해제된 플랜)는 배너가 없고 30일 안내도 없다', async () => {
     await act(async () => { await useApp.getState().setPlan('paid'); });
-    await render(<ContributionScreen />);
-    expect(screen.getByTestId('period-archive')).toBeTruthy();
-    expect(screen.getByTestId('open-report')).toBeTruthy();
+    await render(<RecordsScreen />);
+    expect(screen.queryByTestId('banner-ad-slot')).toBeNull();
+    expect(screen.queryByTestId('records-limit')).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { memberIndex, memberTone } from './Bars';
+import { memberIndex, memberTone } from './memberTone';
 import { doneWho } from '@/domain/checkin';
 import { timeLabel } from '@/domain/kst';
 import type { CheckinLog, SpaceMember } from '@/domain/types';

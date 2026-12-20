@@ -7,13 +7,6 @@
     "hygiene": "衛生・お風呂",
     "other": "その他"
   },
-  "slots": {
-    "weekday_day": "平日 昼",
-    "weekday_evening": "平日 夕方",
-    "night": "夜間・早朝",
-    "weekend": "週末",
-    "all": "すべての時間帯"
-  },
   "reactions": {
     "heart": "ありがとう",
     "thanks": "最高",
@@ -85,29 +78,6 @@
     "sub_2": "一緒に見守る時間が赤ちゃんの大きな力になります",
     "sub_3": "今日もおつかれさま、私たち家族"
   },
-  "insight": {
-    "empty": "まだ記録がありません。今日から一緒に少しずつ記録していきましょう",
-    "line": "{{period}}は{{slot}}と{{cat}}の割合が高めでした",
-    "slot_weekday_day": "平日昼のケア",
-    "slot_weekday_evening": "平日夕方のケア",
-    "slot_night": "夜間・早朝のケア",
-    "slot_weekend": "週末のケア",
-    "cat_feeding": "授乳・食事",
-    "cat_nap": "寝かしつけ",
-    "cat_medicine": "投薬・病院",
-    "cat_outing": "登園・降園のお出かけ",
-    "cat_hygiene": "衛生・お風呂",
-    "cat_other": "その他のケア",
-    "thisWeek": "今週",
-    "recentMonth": "直近1か月",
-    "thisPeriod": "この期間"
-  },
-  "report": {
-    "summary": "一緒に分け合ったケア {{count}}件（{{split}}）。{{slot}}にケアが最も集まり、{{cat}}の割合が大きめでした。贈り合った気持ち {{hugs}}回。{{together}}",
-    "together": " 一緒にしたケア {{count}}件。",
-    "thisWeek": "今週",
-    "weeksAgo": "{{n}}週間前"
-  },
   "recurrence": {
     "none": "繰り返しなし",
     "daily": "毎日",
@@ -126,17 +96,6 @@
     "min": "{{n}}分",
     "hour": "{{n}}時間",
     "hourMin": "{{h}}時間{{m}}分"
-  },
-  "coreWeights": {
-    "night_title": "夜間・早朝のケア",
-    "night_range": "23:00 〜 07:00",
-    "night_hint": "すべてのケアに適用されます。夜の投薬・お出かけもこの値が優先されます。",
-    "outing_title": "登園・降園と通院のお出かけ",
-    "outing_range": "夜間以外",
-    "outing_hint": "夜間（23:00〜07:00）は夜間の値が優先されます。",
-    "medicine_title": "投薬・病気のときの集中ケア",
-    "medicine_range": "夜間以外",
-    "medicine_hint": "夜間（23:00〜07:00）は夜間の値が優先されます。"
   },
   "errors": {
     "noSpace": "家族スペースがまだありません。作成するか、招待コードで参加してください。",
@@ -244,25 +203,30 @@
     "longPressHint": "予定の通知を長押しするとすぐ完了できます",
     "doneTitle": "完了の通知",
     "doneDesc": "パートナーがケアを完了するとお知らせします。自分が完了したものは通知しません。",
-    "badgeTitle": "アプリアイコンの数字",
+    "badgeTitle": "アプリアイコン・今日タブの数字",
     "badgeDesc": "開始時間を過ぎて、まだ終わっていないケアだけを数字で表示します",
     "promptTitle": "通知を受け取りますか？",
     "promptBullet1": "· 予定の時間にお知らせします（定時または10分前）",
     "promptBullet2": "· パートナーがケアを完了したらお知らせします（自分の完了は除く）",
     "promptFooter": "設定タブでいつでも変更・オフにできます。",
-    "later": "あとで"
+    "later": "あとで",
+    "badgeTitleTab": "今日タブの数字",
+    "badgeDescTab": "開始時間を過ぎて、まだ終わっていないケアだけを今日タブに数字で表示します"
   },
   "welcome": {
     "checkin_title": "午前3時の授乳も、朝の登園も",
     "checkin_body": "誰が担当したか、ワンタップで記録します。",
     "reaction_title": "感謝は言葉より先に",
     "reaction_body": "お互いの記録に 💛ありがとう、👏最高、🌙夜間おつかれさま を贈りましょう。",
-    "balance_title": "数字の勝負ではなく、私たちの流れ",
-    "balance_body": "時間帯と一緒に決めた重みで、ケアのバランスをやさしく見守ります。",
     "skip": "スキップ",
     "next": "次へ",
     "illDawnFeed": "早朝授乳",
-    "illGaugeNote": "平日夕方・合意した重みを反映"
+    "records_title": "一緒に残す記録",
+    "records_body": "どちらが多いかではなく、今日一緒にできたことを一日ごとにやさしく振り返ります。",
+    "illRow1": "朝のミルク",
+    "illRow2": "お昼寝",
+    "illRow3": "お風呂と就寝",
+    "illRecordNote": "今日一緒にできたケア"
   },
   "quickDone": {
     "ok": "「{{title}}」を完了しました",
@@ -390,20 +354,13 @@
     "withDesc": "一緒にケアした人を選んでください。全員のケアとして記録されます。"
   },
   "calendar": {
-    "title": "家族カレンダー",
-    "toToday": "今日へ",
-    "weekSummary": "今週の予定を一目で",
-    "prevWeek": "先週",
-    "nextWeek": "来週",
     "prevMonth": "先月",
     "nextMonth": "来月",
     "dayNumber": "{{day}}日",
-    "hasTogether": "、一緒にしたケアあり",
-    "dayTitle": "{{date}}の予定",
-    "newSchedule": "新しい予定",
-    "emptyDay": "この日は予定がありません。のんびりした一日もいいですね。",
-    "separateLogs": "別に記録したケア",
     "onlyToday": "今日だけ",
+    "oneTime": "一度だけ",
+    "dateChipHint": "タップするとカレンダーから日付を選べます",
+    "dayBeforeDisabled": "今日より前の日付は選べません",
     "onlyDate": "{{date}}のみ",
     "editA11y": "{{title}}の予定を編集",
     "moreItems_one": "ほか{{count}}件",
@@ -438,33 +395,15 @@
   },
   "tabs": {
     "today": "今日",
-    "calendar": "カレンダー",
-    "flow": "ケアの流れ",
-    "settings": "設定"
-  },
-  "contribution": {
-    "shareOfAll": "全体の{{percent}}%",
-    "noRecords": "まだ記録がありません",
-    "byCategory": "カテゴリ別の分担",
-    "loading": "ケアの流れを確認しています…",
-    "title": "私たちのケアの流れ",
-    "heroLine": "合意した重み基準 · 一緒に分けたケア {{count}}件 ›",
-    "recentDays": "直近{{n}}日",
-    "bySlot": "時間帯別の分担",
-    "together": "一緒にしたケア",
-    "togetherDesc": "この期間に一緒にしたケアは{{count}}件。参加した全員のケアとして記録されています。",
-    "togetherMember": "{{name}} · 一緒に{{count}}件を含む",
-    "reactions": "お互いに贈った気持ち",
-    "deeper": "もっと深く振り返る",
-    "reportPreview": "月間サマリーのプレビュー（エクスポート前の確認用）",
-    "bannerCopy": "単純な回数の比較ではなく、時間帯・カテゴリ・合意した重みで私たちのケアの流れを見ます。"
+    "todo": "やること",
+    "settings": "設定",
+    "records": "ケア記録",
+    "todayBadgeA11y": "今日、まだのケアが{{count}}件"
   },
   "premium": {
     "feature_archive": "30日より前の長期記録",
-    "feature_trend": "詳細なトレンド",
-    "feature_report": "月間レポートのエクスポート",
     "paywallTitle": "{{feature}}はプレミアムでご利用いただけます",
-    "paywallBody": "無料プランでは直近30日のケア記録を表示します。一度のお支払いで一生ご利用いただけ、家族のケアの流れをゆっくり振り返れます。",
+    "paywallBody": "無料プランでは直近30日のケア記録を表示します。一度のお支払いで一生ご利用いただけ、さらに前の記録もゆっくり振り返れます。",
     "look": "プレミアムを見る",
     "later": "あとで見る",
     "title": "プレミアム",
@@ -479,7 +418,7 @@
     "restore": "購入の復元",
     "iphoneOnly": "プレミアムの購入はiPhoneアプリで行えます。",
     "perk1": "広告なしで快適に",
-    "perk2": "ケア記録アーカイブ（30日より前の記録・月間レポート・より深い振り返り）",
+    "perk2": "ケア記録アーカイブ（30日より前の記録を表示）",
     "perk3": "ケアヘルパー（祖父母・ベビーシッター）の追加"
   },
   "settings": {
@@ -502,11 +441,6 @@
     "upToDate": "最新バージョンです。",
     "updateFailed": "アップデートを確認できませんでした。しばらくしてからもう一度お試しください。",
     "updating": "新しいバージョンを適用中です…",
-    "weightsTitle": "一緒に決めた重み（任意）",
-    "weightsDesc": "大変なケアにより気持ちを込めるための約束です。変更するとケアの流れにすぐ反映されます。（0.5〜3.0、0.1単位）",
-    "coreRange": "{{range}} · 標準 ×{{weight}}",
-    "detailWeights": "カテゴリ別の詳細な重みを設定",
-    "detailWeightsDesc": "カテゴリと時間帯を1つずつ設定できます。完全に一致する値は「すべての時間帯」の値より優先されます。",
     "devTitle": "開発者向け確認",
     "planPaidShort": "有料・広告なし",
     "planFreeShort": "無料・広告あり",
@@ -617,5 +551,41 @@
   "schedule": {
     "windowRange": "{{start}}〜{{end}}の間",
     "windowRangeNextDay": "{{start}}〜翌日 {{end}}の間"
+  },
+  "records": {
+    "title": "ケア記録",
+    "loading": "ケア記録を読み込み中です…",
+    "prevDay": "前の日",
+    "nextDay": "次の日",
+    "prevDayDisabled": "これ以上前の日は見られません。直近{{n}}日まで見られます",
+    "nextDayDisabled": "今日より先は見られません",
+    "toToday": "今日へ",
+    "summaryToday": "今日は一緒に{{count}}件できました",
+    "summaryDay": "この日は一緒に{{count}}件できました",
+    "emptyToday": "まだ完了した予定はありません",
+    "emptyDay": "この日の記録はありません",
+    "offline": "接続するとこの日の記録を見られます",
+    "error": "記録を読み込めませんでした。しばらくしてからもう一度お試しください。",
+    "retry": "もう一度",
+    "limit": "直近{{n}}日の記録まで見られます",
+    "rowA11y": "{{time}}、{{title}}、{{who}}",
+    "rowA11yTogether": "{{time}}、{{title}}、{{who}} 一緒に",
+    "calendarToggle": "カレンダーを開く/閉じる",
+    "hasRecordA11y": "{{day}}日、記録あり",
+    "monthPrevDisabled": "先月、これより前の月は見られません",
+    "monthNextDisabled": "来月、今月より先は見られません"
+  },
+  "todo": {
+    "title": "やること",
+    "new": "新しいやること",
+    "sectionRecurring": "くり返し",
+    "sectionUpcoming": "これからの予定",
+    "sectionResting": "お休み中",
+    "empty": "まだやることがありません",
+    "emptyHint": "くり返しのケアや日付の決まった予定を追加しましょう。",
+    "count": "{{count}}件",
+    "dayToday": "今日",
+    "dayTomorrow": "明日",
+    "addFirst": "最初のやることを追加"
   }
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Keyboard, Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { AdDiagModal } from '@/components/AdDiagModal';
 import { CopyButton } from '@/components/CopyButton';
 import { formatInviteCode } from '@/lib/inviteCode';
@@ -17,13 +17,9 @@ import { NotificationSettingsCard } from '@/components/NotificationSettingsCard'
 import { DEV_TOOLS_ENABLED, PAID_UPSELL_VISIBLE } from '@/config/features';
 import { PremiumCard } from '@/components/PremiumCard';
 import { PaywallModal } from '@/components/PaywallModal';
-import { WeightStepper } from '@/components/WeightStepper';
 import { Badge, Button, Card, H1, H2, IconButton, Screen, Soft } from '@/components/ui';
 import { ShareButton } from '@/components/ShareButton';
 import { POLICY_URLS, policyUrl } from '@/constants';
-import { CORE_WEIGHT_RULES, coreWeightValue } from '@/domain/coreWeights';
-import { CATEGORIES, CATEGORY_EMOJI, CATEGORY_LABEL, SLOT_LABEL, TIME_SLOTS } from '@/domain/types';
-import { resolveWeight, WEIGHT_STEP } from '@/domain/weights';
 import { logAppDiagnostics } from '@/lib/diagnostics';
 import { checkAndApplyUpdate, otaInfo } from '@/utils/ota';
 import { getAppVersionLabel } from '@/utils/appVersion';
@@ -73,7 +69,7 @@ function EditableName({ value, onSave, testID, big }: { value: string; onSave: (
 export default function SettingsScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { space, members = [], weights = [], adjustWeight, adjustCoreWeight, updateSpaceName, updateMemberName, setPlan, addMember, resetDemo, repoKind } = useApp();
+  const { space, members = [], updateSpaceName, updateMemberName, setPlan, addMember, resetDemo, repoKind } = useApp();
   const plan = usePlan();
   const { email, provider, userId, signOut, deleteAccount } = useAuth();
   const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
@@ -81,9 +77,6 @@ export default function SettingsScreen() {
   const [paywall, setPaywall] = useState(false);
   const [adDiag, setAdDiag] = useState(false);
   const adPrivacyRequired = useAdConsent((c) => c.privacyOptionsRequired);
-  const { section } = useLocalSearchParams<{ section?: string }>();
-  const [weightsOpen, setWeightsOpen] = useState(section === 'weights');
-  const [detail, setDetail] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [otaMsg, setOtaMsg] = useState<string | null>(null);
   const [otaBusy, setOtaBusy] = useState(false);
@@ -159,58 +152,6 @@ export default function SettingsScreen() {
       <LanguageCard />
 
       <NotificationSettingsCard />
-
-      <View style={styles.quietSection}>
-        <Pressable testID="weights-toggle" accessibilityRole="button" accessibilityState={{ expanded: weightsOpen }} onPress={() => setWeightsOpen((o) => !o)} style={styles.rowBetween}>
-          <Text style={styles.quietLabel}>{t('settings.weightsTitle')}</Text>
-          <Ionicons name={weightsOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textSoft} />
-        </Pressable>
-        {weightsOpen ? (
-          <View style={{ gap: 12 }} testID="weights-body">
-        <View style={{ gap: 4 }}>
-          <Soft>{t('settings.weightsDesc')}</Soft>
-        </View>
-        {CORE_WEIGHT_RULES.map((r) => {
-          const v = coreWeightValue(weights, r.id);
-          return (
-            <View key={r.id} style={styles.coreCard} testID={`core-${r.id}`}>
-              <View style={{ flex: 1, gap: 3 }}>
-                <Text style={styles.coreTitle}>{r.title}</Text>
-                <Text style={styles.coreRange}>{t('settings.coreRange', { range: r.range, weight: r.defaultWeight.toFixed(1) })}</Text>
-                <Soft>{r.hint}</Soft>
-              </View>
-              <WeightStepper testID={`core-${r.id}`} value={v} onDec={() => adjustCoreWeight(r.id, -WEIGHT_STEP)} onInc={() => adjustCoreWeight(r.id, WEIGHT_STEP)} />
-            </View>
-          );
-        })}
-        <View style={styles.quietDivider}>
-          <Pressable testID="detail-weights-toggle" accessibilityRole="button" accessibilityState={{ expanded: detail }} onPress={() => setDetail((d) => !d)} style={styles.rowBetween}>
-            <Text style={styles.quietLabel}>{t('settings.detailWeights')}</Text>
-            <Ionicons name={detail ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textSoft} />
-          </Pressable>
-          {detail ? (
-            <View style={{ gap: 8 }} testID="detail-weights">
-              <Soft>{t('settings.detailWeightsDesc')}</Soft>
-              {CATEGORIES.map((cat) => (
-                <View key={cat} style={styles.weightBox}>
-                  <Text style={styles.name}>{CATEGORY_EMOJI[cat]} {CATEGORY_LABEL[cat]}</Text>
-                  {TIME_SLOTS.map((slot) => {
-                    const v = resolveWeight(weights, cat, slot);
-                    return (
-                      <View key={slot} style={styles.rowBetween}>
-                        <Soft>{SLOT_LABEL[slot]}</Soft>
-                        <WeightStepper testID={`weight-${cat}-${slot}`} value={v} onDec={() => adjustWeight(cat, slot, -WEIGHT_STEP)} onInc={() => adjustWeight(cat, slot, WEIGHT_STEP)} />
-                      </View>
-                    );
-                  })}
-                </View>
-              ))}
-            </View>
-          ) : null}
-        </View>
-          </View>
-        ) : null}
-      </View>
 
       {DEV_TOOLS_ENABLED ? (
         <Card warm>
@@ -300,13 +241,6 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   name: { fontSize: 15, fontWeight: '700', color: colors.text },
   input: { flex: 1, minWidth: 120, minHeight: touch.min, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, backgroundColor: colors.bg, color: colors.text, fontSize: 16 },
   code: { fontSize: 20, fontWeight: '800', letterSpacing: 2, color: colors.primary },
-  coreCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, ...shadow.card, flexWrap: 'wrap' },
-  coreTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
-  coreRange: { fontSize: 12, fontWeight: '700', color: colors.primary },
-  quietSection: { gap: 10, paddingHorizontal: 4, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  quietDivider: { gap: 8, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  quietLabel: { flex: 1, fontSize: 13, fontWeight: '600', color: colors.textSoft },
-  weightBox: { backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, gap: 6 },
   danger: { gap: 8, backgroundColor: colors.coralSoft, borderRadius: radius.md, padding: 12 },
   linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: touch.min, paddingVertical: 4 },
   link: { color: colors.primary, fontWeight: '700', fontSize: 15, flexShrink: 1 },

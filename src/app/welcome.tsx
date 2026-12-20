@@ -3,13 +3,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, typ
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui';
-import { BalanceIllustration, CheckinIllustration, ReactionIllustration } from '@/components/welcome/Illustrations';
+import { CheckinIllustration, ReactionIllustration, RecordsIllustration } from '@/components/welcome/Illustrations';
 import { WELCOME_SLIDES } from '@/lib/welcomeSlides';
 import { useAuth } from '@/store/useAuth';
 import { touch, useThemedStyles, type Theme } from '@/theme';
 import { t } from '@/i18n';
 
-const ART = { checkin: CheckinIllustration, reaction: ReactionIllustration, balance: BalanceIllustration } as const;
+const ART = { checkin: CheckinIllustration, reaction: ReactionIllustration, records: RecordsIllustration } as const;
 
 /** 처음 한 번 보는 소개 화면. 가로 스와이프 3장, 건너뛰기/시작하기 -> 로그인. */
 export default function WelcomeScreen() {

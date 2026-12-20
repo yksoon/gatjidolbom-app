@@ -5,13 +5,13 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { LocalMockRepository, type KeyValueStore } from '@/data/localMock';
 import { useApp } from '@/store/useApp';
 import { useAdConsent } from '@/store/useAdConsent';
-import { createRepository, setRepositoryForTest } from '@/data';
+import { createRepository, getRepository, setRepositoryForTest } from '@/data';
 import { BannerAdSlot } from '@/components/BannerAdSlot';
 import { dateKey } from '@/domain/kst';
 import { itemsForDate } from '@/domain/schedule';
 import TodayScreen from '@/app/(tabs)/index';
 import CalendarTab from '@/app/(tabs)/calendar';
-import ContributionScreen from '@/app/(tabs)/contribution';
+import RecordsScreen from '@/app/(tabs)/records';
 import SettingsScreen from '@/app/(tabs)/settings';
 import { completeHaptic } from '@/native/haptics';
 
@@ -40,14 +40,21 @@ beforeEach(async () => {
   await boot();
 });
 
+async function createRepositoryLogs() {
+  const from = dateKey(new Date(Date.now() - 46 * 86400000));
+  const to = dateKey(new Date(Date.now() - 31 * 86400000));
+  return (await getRepository().loadLogs(from, to));
+}
+
 describe('데이터 레이어', () => {
   it('환경변수 없으면 LocalMock 으로 폴백', () => {
     expect(createRepository({}).kind).toBe('local-mock');
     expect(createRepository({ EXPO_PUBLIC_SUPABASE_URL: 'http://x.test', EXPO_PUBLIC_SUPABASE_ANON_KEY: 'k' }).kind).toBe('supabase');
   });
-  it('시드에 30일 이전 기록이 포함된다', () => {
+  it('시드에 30일 이전 기록이 포함되고(지연 로딩으로 조회), 첫 load 는 오늘만 담는다', async () => {
     const { logs } = useApp.getState();
-    const old = logs!.filter((l) => Date.now() - new Date(l.checked_at).getTime() > 31 * 86400000);
+    expect(logs!.every((l) => dateKey(new Date(l.checked_at)) === dateKey(new Date()))).toBe(true);
+    const old = await createRepositoryLogs();
     expect(old.length).toBeGreaterThan(20);
   });
   it('원탭 체크인이 로그를 만들고 applied_weight 스냅샷과 영속화가 된다', async () => {
@@ -65,7 +72,7 @@ describe('데이터 레이어', () => {
     const last = added[0];
     expect(last.schedule_item_id).toBe('s-ped');
     expect(last.note).toBe('잘 다녀왔어요');
-    expect(last.applied_weight).toBeGreaterThanOrEqual(1);
+    expect(last).not.toHaveProperty('applied_weight');
     // 새 인스턴스(새로고침 모사)에서도 유지
     await boot();
     expect(useApp.getState().logs!.length).toBe(before + 1);
@@ -113,12 +120,10 @@ describe('데이터 레이어', () => {
     await act(async () => { await useApp.getState().quickLog('diaper', [other]); });
     expect(useApp.getState().logs!.filter((l) => !ids.has(l.id)).some((l) => l.note === '기저귀' && l.with_user_ids[0] === other)).toBe(true);
   });
-  it('가중치 변경과 플랜 전환이 영속화된다', async () => {
-    await act(async () => { await useApp.getState().adjustWeight('feeding', 'night', 0.1); });
+  it('플랜 전환이 영속화된다', async () => {
     await act(async () => { await useApp.getState().setPlan('paid'); });
     await boot();
     const s = useApp.getState();
-    expect(s.weights!.find((w) => w.category === 'feeding' && w.time_slot === 'night')!.weight).toBe(1.6);
     expect(s.space).toMatchObject({ plan_tier: 'paid', ads_removed: true });
   });
 });
@@ -169,8 +174,8 @@ describe('UI', () => {
     expect(screen.getByTestId('banner-ad-slot')).toBeTruthy();
   });
 
-  it('메인 탭(돌봄 흐름·설정)도 free 에만 배너 1개, paid 는 없음', async () => {
-    for (const Tab of [ContributionScreen, SettingsScreen]) {
+  it('메인 탭(돌봄 기록·설정)도 free 에만 배너 1개, paid 는 없음', async () => {
+    for (const Tab of [RecordsScreen, SettingsScreen]) {
       const { unmount } = await render(<Tab />);
       expect(screen.getAllByTestId('banner-ad-slot')).toHaveLength(1);
       await act(async () => { await useApp.getState().setPlan('paid'); });
@@ -180,28 +185,16 @@ describe('UI', () => {
     }
   });
 
-  it('기여도: 고정 문구, free 는 페이월, paid 는 아카이브·리포트 해제', async () => {
-    await render(<ContributionScreen />);
-    expect(screen.getByText('단순 횟수 비교가 아니라 시간대·카테고리·합의 가중치로 우리의 돌봄 흐름을 살펴봅니다.')).toBeTruthy();
+  it('돌봄 기록: 배너는 free 에만 있고, 기여도·가중치 문구·사람별 수치가 없다', async () => {
+    await render(<RecordsScreen />);
     expect(screen.getByTestId('banner-ad-slot')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('open-report'));
-    expect(screen.getByTestId('paywall-modal')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('paywall-close'));
+    expect(screen.queryByText(/가중치|기여|분담|%/)).toBeNull();
     await act(async () => { await useApp.getState().setPlan('paid'); });
     expect(screen.queryByTestId('banner-ad-slot')).toBeNull();
-    await fireEvent.press(screen.getByTestId('open-report'));
-    expect(screen.getByTestId('report-panel')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('period-archive'));
-    expect(screen.queryByTestId('paywall-modal')).toBeNull();
   });
 
-  it('설정: 가중치 스테퍼가 값을 바꾸고 개발자 토글이 플랜을 바꾼다', async () => {
+  it('설정: 개발자 토글이 플랜을 바꾼다', async () => {
     await render(<SettingsScreen />);
-    await fireEvent.press(screen.getByTestId('weights-toggle'));
-    await fireEvent.press(screen.getByTestId('detail-weights-toggle'));
-    expect(screen.getByTestId('weight-feeding-night-value').props.children.join('')).toBe('×1.5');
-    await act(async () => { await fireEvent.press(screen.getByTestId('weight-feeding-night-inc')); });
-    await waitFor(() => expect(screen.getByTestId('weight-feeding-night-value').props.children.join('')).toBe('×1.6'));
     expect(screen.getByTestId('plan-label')).toHaveTextContent('무료 플랜(광고 포함)');
     await act(async () => { await fireEvent(screen.getByTestId('plan-toggle'), 'valueChange', true); });
     await waitFor(() => expect(screen.getByTestId('plan-label')).toHaveTextContent('유료 아카이브(광고 제거)'));
@@ -227,7 +220,7 @@ describe('오늘 탭 새 UX', () => {
     await act(async () => { await fireEvent.press(screen.getByTestId('confirm-ok')); });
     await waitFor(() => expect(screen.getByTestId(`checkin-${id}`)).toBeTruthy());
   });
-  it('빠른 기록 2탭: schedule_item_id null, time_slot·가중치 자동', async () => {
+  it('빠른 기록 2탭: schedule_item_id null, time_slot 자동', async () => {
     await render(<TodayScreen />);
     const before = useApp.getState().logs!.length;
     await fireEvent.press(screen.getByTestId('quick-log-open'));
@@ -236,7 +229,7 @@ describe('오늘 탭 새 UX', () => {
     const log = useApp.getState().logs!.at(-1)!;
     expect(log).toMatchObject({ schedule_item_id: null, category: 'medicine', note: '투약' });
     expect(['weekday_day', 'weekday_evening', 'night', 'weekend']).toContain(log.time_slot);
-    expect(log.applied_weight).toBeGreaterThanOrEqual(1.2);
+    expect(log).not.toHaveProperty('applied_weight');
   });
   it('헤더에 가족 이름과 호칭이 반영된다', async () => {
     await act(async () => { await useApp.getState().updateSpaceName('  새싹네  '); await useApp.getState().updateMemberName('user-dad', '아버지'); });
@@ -248,24 +241,10 @@ describe('오늘 탭 새 UX', () => {
   });
 });
 
-describe('돌봄 흐름 가중치 링크', () => {
-  it('weights-link 존재, 가중치 Card 부재', async () => {
-    await render(<ContributionScreen />);
-    expect(screen.getByTestId('weights-link')).toBeTruthy();
-    expect(screen.queryByText('우리가 함께 정한 가중치')).toBeNull();
-  });
-});
-
-describe('설정 핵심 가중치', () => {
-  it('야간 +0.1 -> 모든 카테고리 night 행 반영, 투약 all 기본 1.2', async () => {
+describe('설정', () => {
+  it('가중치 UI 가 없다', async () => {
     await render(<SettingsScreen />);
-    await fireEvent.press(screen.getByTestId('weights-toggle'));
-    expect(screen.getByTestId('core-medicine-value')).toHaveTextContent('×1.2');
-    await act(async () => { await fireEvent.press(screen.getByTestId('core-night-inc')); });
-    await waitFor(() => expect(screen.getByTestId('core-night-value')).toHaveTextContent('×1.6'));
-    const w = useApp.getState().weights!;
-    expect(w.filter((x) => x.time_slot === 'night').every((x) => x.weight === 1.6)).toBe(true);
-    expect(w.find((x) => x.category === 'medicine' && x.time_slot === 'all')!.weight).toBe(1.2);
+    expect(screen.queryByTestId('weights-toggle')).toBeNull();
   });
   it('가족 이름 인라인 편집', async () => {
     await render(<SettingsScreen />);
@@ -318,11 +297,11 @@ describe('Screen onRefresh', () => {
     await render(<Screen><Text>y</Text></Screen>);
     expect(has()).toBe(false);
   });
-  it('오늘·캘린더·돌봄 흐름 탭은 당겨서 새로고침이 연결되고 설정 탭은 아니다', async () => {
+  it('오늘·캘린더·돌봄 기록 탭은 당겨서 새로고침이 연결되고 설정 탭은 아니다', async () => {
     type N = { props?: Record<string, unknown>; children?: unknown[] | null } | string;
     const walk = (n: N | N[] | null): boolean => (Array.isArray(n) ? n.some(walk) : !n || typeof n === 'string' ? false : !!n.props?.refreshControl || (n.children ?? []).some((c) => walk(c as N)));
     const has = (tree: unknown) => walk(tree as N | N[] | null);
-    for (const [Tab, expected] of [[TodayScreen, true], [CalendarTab, true], [ContributionScreen, true], [SettingsScreen, false]] as const) {
+    for (const [Tab, expected] of [[TodayScreen, true], [CalendarTab, true], [RecordsScreen, true], [SettingsScreen, false]] as const) {
       const r = await render(<Tab />);
       expect([Tab.name, has(r.toJSON())]).toEqual([Tab.name, expected]);
       await r.unmount();

@@ -72,7 +72,7 @@ function useAutoRefresh() {
     useToday.getState().setTodayKey(dateKey(new Date()));
     return attachAutoRefresh({
       refresh: () => useApp.getState().resync(),
-      onDayChange: (k) => useToday.getState().setTodayKey(k),
+      onDayChange: (k) => { useToday.getState().setTodayKey(k); void useApp.getState().ensureLogDays([k], { watch: false }); },
     });
   }, [live]);
 }
@@ -95,9 +95,12 @@ function useAppBadge() {
       return;
     }
     const snap = () => {
-      const { schedule = [], logs = [] } = useApp.getState();
+      const { schedule = [], logs = [], logDays } = useApp.getState();
       const now = new Date();
-      return { schedule, logs, key: dateKey(now), hhmm: timeLabel(now) };
+      const key = dateKey(now);
+      // 오늘 기록이 로드('ready')되기 전에는 미완료 수를 계산하지 않는다(실제보다 크게 보이는 것 방지).
+      const ready = logDays?.[key] === 'ready';
+      return { schedule: ready ? schedule : [], logs, key, hhmm: timeLabel(now) };
     };
     const b = attachAppBadge({
       getCount: () => {

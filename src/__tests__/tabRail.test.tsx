@@ -21,7 +21,7 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   default: () => ({ width: mockW, height: mockH, scale: 1, fontScale: 1 }),
 }));
 
-const routes = ['index', 'calendar', 'contribution', 'settings'].map((name) => ({ key: name, name }));
+const routes = ['index', 'calendar', 'records', 'settings'].map((name) => ({ key: name, name }));
 const descriptors = Object.fromEntries(routes.map((r) => [r.key, { options: { title: r.name } }]));
 const emitter = { emit: jest.fn(() => ({ defaultPrevented: false })) };
 const navigateToTab = jest.fn();

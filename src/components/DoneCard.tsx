@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Badge } from './ui';
-import { memberIndex, memberTone } from './Bars';
+import { memberIndex, memberTone } from './memberTone';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DoneWhoLine } from './DoneWhoLine';
 import { WithMemberSheet } from './WithMemberSheet';
@@ -57,7 +56,6 @@ export function DoneCard({ log, title, members, currentUserId, onReact, onUndo, 
           <Text style={styles.title}>{title}</Text>
           <DoneWhoLine log={log} members={members} suffix={log.note && log.schedule_item_id ? ` · “${log.note}”` : ''} />
         </View>
-        {log.applied_weight > 1 ? <Badge tone="coral" label={`×${log.applied_weight.toFixed(1)}`} /> : null}
         {mine ? (
           <Pressable testID={`undo-${log.id}`} accessibilityRole="button" accessibilityLabel={t('today.undoA11y')} onPress={() => setConfirming(true)} style={styles.undoBtn}>
             <Text style={styles.undoText}>{t('today.undo')}</Text>

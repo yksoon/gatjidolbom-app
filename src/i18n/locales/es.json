@@ -7,13 +7,6 @@
     "hygiene": "Higiene y baño",
     "other": "Otros"
   },
-  "slots": {
-    "weekday_day": "Día entre semana",
-    "weekday_evening": "Tarde entre semana",
-    "night": "Noche y madrugada",
-    "weekend": "Fin de semana",
-    "all": "Todo el día"
-  },
   "reactions": {
     "heart": "Gracias",
     "thanks": "Eres el mejor",
@@ -85,29 +78,6 @@
     "sub_2": "Cuidar juntos es un gran apoyo para el bebé",
     "sub_3": "Buen trabajo hoy, familia"
   },
-  "insight": {
-    "empty": "Aún no hay registros. Vamos a completarlos juntos desde hoy",
-    "line": "{{period}}, la mayor parte del cuidado fue {{slot}} y {{cat}}",
-    "slot_weekday_day": "el cuidado de día entre semana",
-    "slot_weekday_evening": "el cuidado de tarde entre semana",
-    "slot_night": "el cuidado nocturno y de madrugada",
-    "slot_weekend": "el cuidado de fin de semana",
-    "cat_feeding": "alimentación",
-    "cat_nap": "sueño",
-    "cat_medicine": "medicinas y médico",
-    "cat_outing": "salidas a la guardería",
-    "cat_hygiene": "higiene y baño",
-    "cat_other": "otros cuidados",
-    "thisWeek": "Esta semana",
-    "recentMonth": "El último mes",
-    "thisPeriod": "Este período"
-  },
-  "report": {
-    "summary": "{{count}} cuidados compartidos ({{split}}). El cuidado se concentró en {{slot}}, y {{cat}} fue la mayor parte. {{hugs}} gestos de cariño.{{together}}",
-    "together": " {{count}} hechos juntos.",
-    "thisWeek": "Esta semana",
-    "weeksAgo": "Hace {{n}} sem."
-  },
   "recurrence": {
     "none": "Sin repetición",
     "daily": "Cada día",
@@ -126,17 +96,6 @@
     "min": "{{n}} min",
     "hour": "{{n}} h",
     "hourMin": "{{h}} h {{m}} min"
-  },
-  "coreWeights": {
-    "night_title": "Cuidado nocturno y de madrugada",
-    "night_range": "23:00 – 07:00",
-    "night_hint": "Se aplica a todo el cuidado. Medicinas y salidas de noche siguen este valor primero.",
-    "outing_title": "Guardería y visitas al médico",
-    "outing_range": "Fuera del horario nocturno",
-    "outing_hint": "De noche (23:00–07:00) se aplica primero el valor nocturno.",
-    "medicine_title": "Medicinas y cuidado extra si está enfermo",
-    "medicine_range": "Fuera del horario nocturno",
-    "medicine_hint": "De noche (23:00–07:00) se aplica primero el valor nocturno."
   },
   "errors": {
     "noSpace": "Aún no tienes un espacio familiar. Crea uno o únete con un código de invitación.",
@@ -244,25 +203,30 @@
     "longPressHint": "Mantén pulsado un recordatorio para completarlo al instante",
     "doneTitle": "Avisos de completado",
     "doneDesc": "Te avisamos cuando tu pareja completa un cuidado. Los tuyos no se avisan.",
-    "badgeTitle": "Número en el icono de la app",
+    "badgeTitle": "Número en el icono y en la pestaña Hoy",
     "badgeDesc": "Muestra solo los cuidados cuya hora ya pasó y aún no están hechos",
     "promptTitle": "¿Activar notificaciones?",
     "promptBullet1": "· Recordatorios a la hora de la tarea (a la hora o 10 min antes)",
     "promptBullet2": "· Avisos cuando tu pareja completa un cuidado (no los tuyos)",
     "promptFooter": "Puedes cambiarlo o desactivarlo cuando quieras en Ajustes.",
-    "later": "Más tarde"
+    "later": "Más tarde",
+    "badgeTitleTab": "Número en la pestaña Hoy",
+    "badgeDescTab": "Muestra en la pestaña Hoy solo los cuidados cuya hora ya pasó y aún no están hechos"
   },
   "welcome": {
     "checkin_title": "La toma de las 3 a. m. y la llegada a la guardería",
     "checkin_body": "Anota quién se encargó con un solo toque.",
     "reaction_title": "El agradecimiento, antes que las palabras",
     "reaction_body": "Envíale a tu pareja 💛 Gracias, 👏 Eres el mejor y 🌙 Gracias por la noche en cada registro.",
-    "balance_title": "No es un marcador, es nuestro ritmo",
-    "balance_body": "Mira con calma el equilibrio del cuidado con franjas horarias y pesos acordados juntos.",
     "skip": "Omitir",
     "next": "Seguir",
     "illDawnFeed": "Toma de madrugada",
-    "illGaugeNote": "Tarde entre semana · con los pesos acordados"
+    "records_title": "Lo que hacemos juntos",
+    "records_body": "No quién hizo más, sino un repaso tranquilo de lo que hemos hecho juntos, día a día.",
+    "illRow1": "Biberón de la mañana",
+    "illRow2": "Hora de la siesta",
+    "illRow3": "Baño y a dormir",
+    "illRecordNote": "Cuidados que hicimos hoy juntos"
   },
   "quickDone": {
     "ok": "Completado '{{title}}'",
@@ -390,20 +354,13 @@
     "withDesc": "Elige quién cuidó juntos. Cuenta como cuidado de todos."
   },
   "calendar": {
-    "title": "Calendario familiar",
-    "toToday": "Ir a hoy",
-    "weekSummary": "Resumen de la semana",
-    "prevWeek": "Semana anterior",
-    "nextWeek": "Semana siguiente",
     "prevMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
     "dayNumber": "Día {{day}}",
-    "hasTogether": ", con cuidados hechos juntos",
-    "dayTitle": "Agenda del {{date}}",
-    "newSchedule": "Nueva tarea",
-    "emptyDay": "No hay nada planeado. Un día tranquilo también está bien.",
-    "separateLogs": "Cuidados registrados aparte",
     "onlyToday": "Solo hoy",
+    "oneTime": "Una vez",
+    "dateChipHint": "Toca para elegir una fecha en el calendario",
+    "dayBeforeDisabled": "No se pueden elegir fechas anteriores a hoy",
     "onlyDate": "Solo {{date}}",
     "editA11y": "Editar {{title}}",
     "moreItems_one": "y {{count}} más",
@@ -438,33 +395,15 @@
   },
   "tabs": {
     "today": "Hoy",
-    "calendar": "Calendario",
-    "flow": "Flujo de cuidados",
-    "settings": "Ajustes"
-  },
-  "contribution": {
-    "shareOfAll": "{{percent}}% del total",
-    "noRecords": "Aún no hay registros",
-    "byCategory": "Reparto por categoría",
-    "loading": "Revisando el flujo de cuidados…",
-    "title": "Nuestro flujo de cuidados",
-    "heroLine": "Según los pesos acordados · {{count}} cuidados compartidos ›",
-    "recentDays": "Últimos {{n}} días",
-    "bySlot": "Reparto por franja horaria",
-    "together": "Cuidados hechos juntos",
-    "togetherDesc": "{{count}} cuidados juntos en este período, contados para todos los que participaron.",
-    "togetherMember": "{{name}} · incluye {{count}} juntos",
-    "reactions": "Gestos de cariño en pareja",
-    "deeper": "Mirar con más detalle",
-    "reportPreview": "Vista previa del resumen mensual (para revisar antes de exportar)",
-    "bannerCopy": "No es una simple comparación de veces: miramos nuestro flujo de cuidados por franja horaria, categoría y pesos acordados."
+    "todo": "Pendientes",
+    "settings": "Ajustes",
+    "records": "Registro de cuidados",
+    "todayBadgeA11y": "Hoy, {{count}} cuidados pendientes"
   },
   "premium": {
     "feature_archive": "Registros de más de 30 días",
-    "feature_trend": "Tendencias detalladas",
-    "feature_report": "Exportar informe mensual",
     "paywallTitle": "{{feature}} está disponible con Premium",
-    "paywallBody": "El plan gratuito muestra los últimos 30 días de registros. Paga una vez, úsalo siempre y repasa con calma el ritmo de tu familia.",
+    "paywallBody": "El plan gratuito muestra los últimos 30 días de registros. Paga una vez, úsalo siempre y mira más atrás con calma.",
     "look": "Ver Premium",
     "later": "Luego",
     "title": "Premium",
@@ -479,7 +418,7 @@
     "restore": "Restaurar compra",
     "iphoneOnly": "Premium se puede comprar en la app de iPhone.",
     "perk1": "Sin anuncios, más tranquilo",
-    "perk2": "Archivo de registros (más de 30 días, informes mensuales, repaso más detallado)",
+    "perk2": "Archivo de registros (ver registros de más de 30 días)",
     "perk3": "Añadir cuidadores (abuelos, niñera)"
   },
   "settings": {
@@ -502,11 +441,6 @@
     "upToDate": "Tienes la versión más reciente.",
     "updateFailed": "No se pudo buscar actualizaciones. Inténtalo de nuevo en un momento.",
     "updating": "Aplicando la nueva versión…",
-    "weightsTitle": "Pesos acordados juntos (opcional)",
-    "weightsDesc": "Un acuerdo para valorar más los cuidados más duros. Los cambios se ven al instante en Flujo de cuidados. (0,5 – 3,0, de 0,1 en 0,1)",
-    "coreRange": "{{range}} · por defecto ×{{weight}}",
-    "detailWeights": "Ajustar pesos detallados por categoría",
-    "detailWeightsDesc": "Puedes ajustar cada categoría y franja. Un valor exacto se aplica antes que el de \"Todo el día\".",
     "devTitle": "Verificación de desarrollo",
     "planPaidShort": "De pago · sin anuncios",
     "planFreeShort": "Gratis · con anuncios",
@@ -617,5 +551,41 @@
   "schedule": {
     "windowRange": "entre {{start}} y {{end}}",
     "windowRangeNextDay": "entre {{start}} y {{end}} (día siguiente)"
+  },
+  "records": {
+    "title": "Registro de cuidados",
+    "loading": "Cargando el registro…",
+    "prevDay": "Día anterior",
+    "nextDay": "Día siguiente",
+    "prevDayDisabled": "No se puede ir más atrás. Puedes ver los últimos {{n}} días",
+    "nextDayDisabled": "No se pueden ver días posteriores a hoy",
+    "toToday": "Ir a hoy",
+    "summaryToday": "Hoy hemos hecho {{count}} cosas juntos",
+    "summaryDay": "Este día hicimos {{count}} cosas juntos",
+    "emptyToday": "Aún no hay nada completado",
+    "emptyDay": "No hay registros este día",
+    "offline": "Cuando haya conexión podrás ver los registros de este día",
+    "error": "No se pudo cargar el registro. Inténtalo de nuevo en un momento.",
+    "retry": "Reintentar",
+    "limit": "Puedes ver los registros de los últimos {{n}} días",
+    "rowA11y": "{{time}}, {{title}}, {{who}}",
+    "rowA11yTogether": "{{time}}, {{title}}, {{who}} juntos",
+    "calendarToggle": "Mostrar u ocultar calendario",
+    "hasRecordA11y": "Día {{day}}, con registros",
+    "monthPrevDisabled": "Mes anterior, no se pueden ver meses más antiguos",
+    "monthNextDisabled": "Mes siguiente, no se pueden ver meses posteriores al actual"
+  },
+  "todo": {
+    "title": "Pendientes",
+    "new": "Nuevo pendiente",
+    "sectionRecurring": "Repetitivos",
+    "sectionUpcoming": "Próximos",
+    "sectionResting": "En pausa",
+    "empty": "Aún no hay pendientes",
+    "emptyHint": "Añade un cuidado repetitivo o algo con fecha fija.",
+    "count": "{{count}}",
+    "dayToday": "Hoy",
+    "dayTomorrow": "Mañana",
+    "addFirst": "Añadir el primer pendiente"
   }
 }

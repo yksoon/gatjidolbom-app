@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { currentLocale, t } from '@/i18n';
+import { currentLocale } from '@/i18n';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { policyUrls?: Record<string, string> };
 
@@ -23,4 +23,3 @@ export function policyUrl(kind: PolicyKind, lang: string = currentLocale()): str
 
 /** 위젯(iOS: com.yksoon.gatjidolbom.widget)과 공유하는 App Group */
 export const APP_GROUP = 'group.com.yksoon.gatjidolbom';
-export const bannerCopy = (): string => t('contribution.bannerCopy');

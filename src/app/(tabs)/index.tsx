@@ -3,7 +3,7 @@ import { LayoutAnimation, Pressable, StyleSheet, Text, View, useWindowDimensions
 import { Ionicons } from '@expo/vector-icons';
 import { Card, H2, Screen, Soft } from '@/components/ui';
 import { CheckinCard } from '@/components/CheckinCard';
-import { memberIndex, memberTone } from '@/components/Bars';
+import { memberIndex, memberTone } from '@/components/memberTone';
 import { BabyDaysLine } from '@/components/BabyDaysLine';
 import { DueConsentGate } from '@/components/DueConsentGate';
 import { DoneCard } from '@/components/DoneCard';
