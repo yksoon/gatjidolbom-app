@@ -617,5 +617,11 @@
   "schedule": {
     "windowRange": "{{start}}~{{end}} 사이",
     "windowRangeNextDay": "{{start}}~다음 날 {{end}} 사이"
+  },
+  "updateNotice": {
+    "title": "새 버전이 나왔어요",
+    "body": "돌봄 기록과 할 일이 새로워졌어요. 스토어에서 업데이트해 주세요.",
+    "open": "업데이트하러 가기",
+    "later": "나중에"
   }
 }

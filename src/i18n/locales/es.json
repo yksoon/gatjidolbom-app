@@ -617,5 +617,11 @@
   "schedule": {
     "windowRange": "entre {{start}} y {{end}}",
     "windowRangeNextDay": "entre {{start}} y {{end}} (día siguiente)"
+  },
+  "updateNotice": {
+    "title": "Hay una nueva versión",
+    "body": "El Registro de cuidados y Pendientes se han renovado. Actualiza desde la tienda.",
+    "open": "Ir a actualizar",
+    "later": "Más tarde"
   }
 }

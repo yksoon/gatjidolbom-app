@@ -617,5 +617,11 @@
   "schedule": {
     "windowRange": "{{start}}–{{end}}",
     "windowRangeNextDay": "{{start}}–{{end}} (next day)"
+  },
+  "updateNotice": {
+    "title": "A new version is out",
+    "body": "Care log and To-do have been refreshed. Update from the store.",
+    "open": "Go to update",
+    "later": "Later"
   }
 }

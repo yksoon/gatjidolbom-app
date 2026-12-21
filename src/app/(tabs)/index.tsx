@@ -15,6 +15,8 @@ import { completeHaptic } from '@/native/haptics';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
 import { completionRate, itemsForDate, logsForItemOnDate } from '@/domain/schedule';
 import { PushPromptCard } from '@/components/PushPromptCard';
+import { UpdateNoticeCard } from '@/components/UpdateNoticeCard';
+import { useUpdateNotice } from '@/hooks/useUpdateNotice';
 import { QuickLogSheet } from '@/components/QuickLogSheet';
 import { splitToday } from '@/domain/today';
 import { formatWindow, isInWindow } from '@/domain/timeWindow';
@@ -57,6 +59,7 @@ export default function TodayScreen() {
   });
   const [expanded, setExpanded] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const updateNotice = useUpdateNotice();
   const pulse = useDonePulse();
   const [toast, setToast] = useState<string | null>(null);
   useInviteLinkNotice(space?.invite_code, setToast, t('invite.alreadyInSpace'));
@@ -84,6 +87,7 @@ export default function TodayScreen() {
 
   return (
     <Screen banner onRefresh={pullRefresh} refreshing={refreshing} overlay={<DonePulse visible={pulse.visible} pulseKey={pulse.pulseKey} label={t('today.donePulse')} />} aside={<>
+      {updateNotice.visible && <UpdateNoticeCard onOpen={updateNotice.openStore} onLater={updateNotice.dismiss} />}
       <PushPromptCard />
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 6 }}>

@@ -617,5 +617,11 @@
   "schedule": {
     "windowRange": "{{start}}〜{{end}}の間",
     "windowRangeNextDay": "{{start}}〜翌日 {{end}}の間"
+  },
+  "updateNotice": {
+    "title": "新しいバージョンが出ました",
+    "body": "ケア記録と「やること」が新しくなりました。ストアからアップデートしてください。",
+    "open": "アップデートする",
+    "later": "あとで"
   }
 }
