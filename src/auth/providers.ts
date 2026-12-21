@@ -48,6 +48,7 @@ export interface AuthEnv {
   EXPO_PUBLIC_AUTH_NAVER_ENABLED?: string;
   EXPO_PUBLIC_AUTH_GOOGLE_ENABLED?: string;
   EXPO_PUBLIC_NAVER_CLIENT_ID?: string;
+  EXPO_PUBLIC_KAKAO_REST_KEY?: string;
 }
 
 /** Expo 정적 치환을 위해 process.env.EXPO_PUBLIC_* 를 직접 참조한다. */
@@ -58,6 +59,7 @@ export function readAuthEnv(): AuthEnv {
     EXPO_PUBLIC_AUTH_NAVER_ENABLED: process.env.EXPO_PUBLIC_AUTH_NAVER_ENABLED,
     EXPO_PUBLIC_AUTH_GOOGLE_ENABLED: process.env.EXPO_PUBLIC_AUTH_GOOGLE_ENABLED,
     EXPO_PUBLIC_NAVER_CLIENT_ID: process.env.EXPO_PUBLIC_NAVER_CLIENT_ID,
+    EXPO_PUBLIC_KAKAO_REST_KEY: process.env.EXPO_PUBLIC_KAKAO_REST_KEY,
   };
 }
 
@@ -67,7 +69,7 @@ const flagOn = (v?: string) => v === 'true' || v === '1';
 export function isProviderEnabled(id: ProviderId, env: AuthEnv, os: string = Platform.OS): boolean {
   switch (id) {
     case 'apple': return os === 'ios' || flagOn(env.EXPO_PUBLIC_AUTH_APPLE_ENABLED);
-    case 'kakao': return flagOn(env.EXPO_PUBLIC_AUTH_KAKAO_ENABLED);
+    case 'kakao': return flagOn(env.EXPO_PUBLIC_AUTH_KAKAO_ENABLED) && (os !== 'web' || !!env.EXPO_PUBLIC_KAKAO_REST_KEY); // 웹은 REST 키로 직접 authorize(이메일만)
     case 'google': return flagOn(env.EXPO_PUBLIC_AUTH_GOOGLE_ENABLED);
     case 'naver': return flagOn(env.EXPO_PUBLIC_AUTH_NAVER_ENABLED) && !!env.EXPO_PUBLIC_NAVER_CLIENT_ID;
   }

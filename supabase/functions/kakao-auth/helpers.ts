@@ -33,7 +33,7 @@ export function buildKakaoMetadata(me: KakaoMe) {
     user_metadata: {
       provider: 'kakao',
       kakao_id: id,
-      full_name: me.kakao_account?.profile?.nickname ?? me.properties?.nickname ?? null,
+      // 닉네임은 수집·저장하지 않는다(카카오 콘솔: 이메일만 로그인 시 수집).
       kakao_email: verifiedKakaoEmail(me),
       // 프로필 사진은 수집하지 않는다(카카오 동의항목 '사용 안 함'): avatar_url 을 저장하지 않는다.
     },
@@ -43,4 +43,19 @@ export function buildKakaoMetadata(me: KakaoMe) {
 /** access_token_info 의 app_id 가 우리 앱(1682834)인지. 숫자·문자열 모두 허용. */
 export function isOurKakaoApp(info: { app_id?: number | string } | null | undefined, expected = KAKAO_APP_ID): boolean {
   return !!info && Number(info.app_id) === expected;
+}
+
+export const MSG_KAKAO_NOT_CONFIGURED = '카카오 로그인 키가 아직 서버에 연결되지 않았어요. 잠시 후 다시 시도해 주세요.';
+
+/** 카카오 GET 콜백 전용 엄격 검사: 앱 스킴(gatjidolbom://auth/callback) 또는 APP_REDIRECT_ORIGINS 의 /auth/callback 만 허용(사설 IP 불허). */
+export function isAllowedKakaoRedirect(redirect: string, extraOrigins: string[] = []): boolean {
+  let u: URL;
+  try {
+    u = new URL(redirect);
+  } catch {
+    return false;
+  }
+  if (u.protocol === 'gatjidolbom:') return u.host === 'auth' && u.pathname === '/callback';
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+  return u.pathname === '/auth/callback' && extraOrigins.includes(u.origin);
 }

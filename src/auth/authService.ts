@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { currentRedirectTo, parseAuthParams } from '@/lib/authFlow';
 import { mapAuthError, type AuthErrorLike } from './errors';
 import { buildNaverAuthorizeUrl, makeNonce } from './naver';
+import { buildKakaoAuthorizeUrl, isKakaoStateValid } from './kakaoWeb';
 import { readAuthEnv, type ProviderId } from './providers';
 import { getFlowType, readSupabaseEnv } from '@/lib/supabase';
 import { reportApiError, toApiError } from '@/lib/sessionCheck';
@@ -14,6 +15,7 @@ import { isValidTimeZone } from '@/domain/kst';
 import { t } from '@/i18n';
 
 const NAVER_STATE_KEY = 'gatjidolbom.naver.state.v1';
+const KAKAO_FLOW_KEY = 'gatjidolbom.kakao.web.v1';
 
 function fail(error: AuthErrorLike | null | undefined) {
   if (error) {
@@ -30,7 +32,14 @@ export async function consumeAuthUrl(client: SupabaseClient, url: string | null 
   if (p.access_token && p.refresh_token) {
     // 네이버 플로우는 state(nonce)를 echo 한다. 저장한 값과 다르면 거부(CSRF 방지).
     const saved = await AsyncStorage.getItem(NAVER_STATE_KEY);
-    if (p.state && saved && p.state !== saved) throw new Error(t('auth.badRequest'));
+    const kakaoFlow = (await AsyncStorage.getItem(KAKAO_FLOW_KEY)) === '1';
+    if (kakaoFlow) {
+      await AsyncStorage.removeItem(KAKAO_FLOW_KEY);
+      if (!isKakaoStateValid(saved, p.state)) {
+        await AsyncStorage.removeItem(NAVER_STATE_KEY);
+        throw new Error(t('auth.badRequest'));
+      }
+    } else if (p.state && saved && p.state !== saved) throw new Error(t('auth.badRequest'));
     if (p.state) await AsyncStorage.removeItem(NAVER_STATE_KEY);
     const { error } = await client.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token });
     fail(error);
@@ -51,7 +60,7 @@ async function openAuthPopup(client: SupabaseClient, url: string, redirectTo: st
   return false; // 사용자가 닫음
 }
 
-/** Apple/Google/카카오는 Supabase OAuth, 네이버는 naver-auth Edge Function 경유. 웹은 페이지 이동(true 반환 없음), 네이티브는 완료 시 true. */
+/** Apple/Google은 Supabase OAuth, 네이버·웹 카카오는 Edge Function(naver-auth/kakao-auth GET) 경유(네이티브 카카오는 platformSignIn 에서 SDK). 웹은 페이지 이동(true 반환 없음), 네이티브는 완료 시 true. */
 export async function signInWithProvider(client: SupabaseClient, provider: ProviderId): Promise<boolean> {
   const redirectTo = currentRedirectTo();
   const isWeb = Platform.OS === 'web';
@@ -67,6 +76,17 @@ export async function signInWithProvider(client: SupabaseClient, provider: Provi
       return false;
     }
     return openAuthPopup(client, url, redirectTo);
+  }
+  if (provider === 'kakao' && isWeb) {
+    // 웹 카카오는 Supabase 기본 provider(닉네임·사진 scope 포함) 대신 account_email 만 요청하는 직접 authorize + kakao-auth Edge.
+    const restKey = readAuthEnv().EXPO_PUBLIC_KAKAO_REST_KEY;
+    const supabaseUrl = readSupabaseEnv().EXPO_PUBLIC_SUPABASE_URL;
+    if (!restKey || !supabaseUrl) throw new Error(t('auth.keyMissing', { name: t('auth.provider_kakao') }));
+    const nonce = makeNonce();
+    await AsyncStorage.setItem(NAVER_STATE_KEY, nonce);
+    await AsyncStorage.setItem(KAKAO_FLOW_KEY, '1');
+    (globalThis as { location: Location }).location.assign(buildKakaoAuthorizeUrl({ restKey, supabaseUrl, redirectTo, nonce }));
+    return false;
   }
   const { data, error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: !isWeb } });
   fail(error);

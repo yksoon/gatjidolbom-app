@@ -12,7 +12,7 @@ GatjiCare (Korean name: 같이돌봄, the "App") is developed and operated by an
 
 - **Sign-in information:** When you sign in with Apple, Google, Kakao or NAVER, or with email and password, the items below are used to identify you and sign you in. Social sign-in information is provided by each provider (Apple, Kakao, NAVER, Google) with your consent.
   - Apple: Apple user identifier; email (real address or Apple "Hide My Email" relay address); name provided at first sign-in (optional)
-  - Kakao: Kakao member number; Kakao account email (required consent); nickname (required consent). Profile photos are not collected or stored.
+  - Kakao: Kakao member number; Kakao account email (required consent). Profile photos are not collected or stored.
   - NAVER: NAVER unique ID (used to generate an internal placeholder email address); email; nickname/name. Profile photos are not collected or stored.
   - Google: Google account unique ID; email; name. Profile photos are not collected or stored.
   - Email sign-in: email and password. The password is encrypted (hashed) by our authentication provider, Supabase; the Developer cannot see plain-text passwords.
