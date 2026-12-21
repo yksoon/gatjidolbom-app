@@ -338,7 +338,8 @@
     "doneTitle": "完了したケア",
     "collapse": "たたむ",
     "showMore": "以前の完了記録をもっと見る（{{hidden}}）",
-    "goodTimeNow": "今がちょうどいい時間"
+    "goodTimeNow": "今がちょうどいい時間",
+    "timePassed": "時間が過ぎました"
   },
   "flow": {
     "quickTitle": "何をしましたか？",

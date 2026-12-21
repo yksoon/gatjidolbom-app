@@ -84,7 +84,7 @@ export function Badge({ label, tone = 'sage', icon, testID, numberOfLines, squar
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const bg = tone === 'sage' ? colors.sageSoft : tone === 'coral' ? colors.coralSoft : tone === 'solid' ? colors.primary : tone === 'accent' ? colors.accent : tone === 'honey' ? colors.accentSoft : colors.sand;
-  const fg = tone === 'sage' ? colors.sageDark : tone === 'coral' ? colors.coralDark : tone === 'solid' ? colors.onPrimary : tone === 'accent' ? colors.onAccent : tone === 'honey' ? colors.accentText : colors.textSoft;
+  const fg = tone === 'sage' ? colors.sageDark : tone === 'coral' ? colors.coralDark : tone === 'solid' ? colors.onPrimary : tone === 'accent' ? colors.onAccent : tone === 'honey' ? colors.accentText : colors.text;
   return (
     <View testID={testID} style={[styles.badge, square && styles.badgeSquare, { backgroundColor: bg }]}>
       {icon ? <Ionicons name={icon} size={12} color={fg} /> : null}

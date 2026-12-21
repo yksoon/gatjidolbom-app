@@ -28,3 +28,13 @@ export function isInWindow(item: Windowed, nowHHmm: string): boolean {
   const start = item.scheduled_time;
   return e.nextDay ? nowHHmm >= start || nowHHmm < e.time : nowHHmm >= start && nowHHmm < e.time;
 }
+
+export type TimeStatus = 'upcoming' | 'now' | 'passed';
+
+/** 오늘 회차의 시간 상태. 시작 전 upcoming / 창 안(창 없으면 시작 그 1분) now / 그 외 passed. 시작 ≤ now 인 수 == now + passed (badgeCount). */
+export function timeStatus(item: Windowed, nowHHmm: string): TimeStatus {
+  const s = item.scheduled_time.slice(0, 5);
+  if (s > nowHHmm) return 'upcoming';
+  if (windowEnd(item)) return isInWindow(item, nowHHmm) ? 'now' : 'passed';
+  return s === nowHHmm ? 'now' : 'passed';
+}

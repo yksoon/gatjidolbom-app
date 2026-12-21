@@ -1,5 +1,7 @@
 import { formatRecurrence } from '@/domain/recurrence';
 import { splitToday } from '@/domain/today';
+import { timeStatus } from '@/domain/timeWindow';
+import { badgeCount } from '@/domain/badge';
 import { buildQuickLog, timeSlotOf, QUICK_LOG_OPTIONS } from '@/domain/checkin';
 import { migrateSnapshot, SCHEMA_VERSION } from '@/data/migrate';
 import { buildSeed } from '@/data/seed';
@@ -77,5 +79,28 @@ describe('저장 데이터 마이그레이션', () => {
   it('손상 데이터는 null', () => {
     expect(migrateSnapshot({ foo: 1 })).toBeNull();
     expect(migrateSnapshot(null)).toBeNull();
+  });
+});
+
+describe('splitToday 시간 지난 항목과 깃발', () => {
+  const key = '2026-12-07';
+  const items = [{ ...item('a', '07:30'), window_minutes: 45 }, item('b', '12:00'), item('c', '18:00')] as ScheduleItem[];
+  it('now 가 09:44 면 깃발은 점심으로', () => {
+    const v = splitToday(items, [], key, '09:44');
+    expect(v.nextId).toBe('b');
+    expect(v.pending.map((i) => i.id)).toEqual(['a', 'b', 'c']);
+  });
+  it('모두 지났으면 깃발 없음', () => {
+    expect(splitToday(items, [], key, '23:00').nextId).toBeNull();
+  });
+  it('nowHHmm 생략 시 기존(첫 미완료)', () => {
+    expect(splitToday(items, [], key).nextId).toBe('a');
+  });
+  it('불변식: now + passed == badgeCount', () => {
+    for (const now of ['00:00', '07:30', '08:15', '09:44', '12:00', '12:01', '18:00', '23:59']) {
+      const p = splitToday(items, [], key).pending;
+      const n = p.filter((i) => timeStatus(i, now) !== 'upcoming').length;
+      expect(n).toBe(badgeCount(items, [], key, now));
+    }
   });
 });

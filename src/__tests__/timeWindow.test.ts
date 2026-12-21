@@ -1,4 +1,4 @@
-import { formatWindow, isInWindow, windowEnd } from '@/domain/timeWindow';
+import { formatWindow, isInWindow, timeStatus, windowEnd } from '@/domain/timeWindow';
 import { i18n } from '@/i18n';
 import { retryWithoutWindow, isMissingWindowColumn } from '@/data/scheduleCompat';
 import ko from '@/i18n/locales/ko.json';
@@ -64,5 +64,29 @@ describe('retryWithoutWindow', () => {
     await retryWithoutWindow({ title: 'x' }, run2, jest.fn());
     expect(run2).toHaveBeenCalledTimes(1);
     expect(isMissingWindowColumn(null)).toBe(false);
+  });
+});
+
+describe('timeStatus', () => {
+  it('창 경계', () => {
+    const w = mk('13:00', 60);
+    expect(timeStatus(w, '12:59')).toBe('upcoming');
+    expect(timeStatus(w, '13:00')).toBe('now');
+    expect(timeStatus(w, '13:59')).toBe('now');
+    expect(timeStatus(w, '14:00')).toBe('passed');
+  });
+  it('단일 시각', () => {
+    const s = mk('20:30', null);
+    expect(timeStatus(s, '20:29')).toBe('upcoming');
+    expect(timeStatus(s, '20:30')).toBe('now');
+    expect(timeStatus(s, '20:31')).toBe('passed');
+  });
+  it('자정 넘김', () => {
+    const m = mk('23:30', 45);
+    expect(timeStatus(m, '00:10')).toBe('upcoming');
+    expect(timeStatus(m, '23:45')).toBe('now');
+  });
+  it('i18n timePassed 4종', () => {
+    for (const l of [ko, en, ja, es]) expect((l as any).today.timePassed).toBeTruthy();
   });
 });

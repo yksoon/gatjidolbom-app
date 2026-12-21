@@ -338,7 +338,8 @@
     "doneTitle": "완료한 돌봄",
     "collapse": "접기",
     "showMore": "이전 완료 기록 더보기 ({{hidden}})",
-    "goodTimeNow": "지금 하면 좋아요"
+    "goodTimeNow": "지금 하면 좋아요",
+    "timePassed": "시간 지났어요"
   },
   "flow": {
     "quickTitle": "무엇을 했나요?",

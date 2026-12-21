@@ -338,7 +338,8 @@
     "doneTitle": "Cuidados completados",
     "collapse": "Contraer",
     "showMore": "Ver más completados anteriores ({{hidden}})",
-    "goodTimeNow": "Buen momento ahora"
+    "goodTimeNow": "Buen momento ahora",
+    "timePassed": "Ya pasó la hora"
   },
   "flow": {
     "quickTitle": "¿Qué hiciste?",

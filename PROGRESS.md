@@ -1,4 +1,7 @@
 # 같이돌봄 (gatjidolbom-app) Progress Tracker
+- **완료 (2026-12-21, 오늘 탭 '시간 지났어요' 칩 + 깃발 이동, QA PASS 601, 미커밋):** timeStatus(before/now/passed) 신설. 끝 시각 지난 미완료 항목에 sand '시간 지났어요' 칩, 단일 시각은 그 1분만 '지금 하면 좋아요'. '다음 순서' 깃발은 지나지 않은 첫 미완료로 이동, 모두 지나면 숨김. now+passed 칩 수 = badgeCount(badge.ts 불변). sand Badge 글자 textSoft→text(라이트 대비 4.2→10:1).
+  - 변경: src/domain/{timeWindow,today}.ts, src/components/{CheckinCard,ui}.tsx, (tabs)/index.tsx, i18n 4개 today.timePassed, 테스트 timeWindow/ux/cardLayout. fingerprint 불변(1.1.0: iOS 61485f07 / Android 6ad8ff7c) → JS-OTA, 1.1.0 전용(1.0.6 백포트 없음). 개인정보 변동 없음.
+  - 승인 대기: 커밋·push·1.1.0 OTA(1.1.0 심사 중). 다음: 320pt·1.3x·en/es에서 칩·메모 링크 겹침 실기기 확인.
 - **빌드 완료 (2026-12-20, 1.1.0 production 로컬, 제출·push·OTA 전):** Android AAB `/archive/gatjidolbom-app/1.1.0-20261220-223109.aab` versionCode 12 런타임 6ad8ff7c / iOS IPA `/archive/gatjidolbom-app/1.1.0-production-20261220-2251.ipa` 빌드 24 런타임 61485f07. 맥북 자격증명(p12·mobileprovision·credentials.json) 스크립트가 삭제. 제출은 스크린샷 확인 후 사용자 지시 대기.
   - **제출 완료 (2026-12-20):** iOS 1.1.0 빌드 24 심사 제출(reviewSubmission 2e68314c-15b2-4d67-9cdc-fe6e8baa56c9, WAITING_FOR_REVIEW, releaseType AFTER_APPROVAL, 메타·스크린샷 5로케일 반영) / Android 1.1.0 vc12 alpha 트랙 completed(노트·리스팅·phone 스크린샷 5로케일 반영).
   - 승인 대기: 심사 승인 후 v1.1.0 annotated 태그 push, 각 플랫폼 공개 확인 후 해당 플랫폼 1.0.6 안내 OTA(release 워크트리).

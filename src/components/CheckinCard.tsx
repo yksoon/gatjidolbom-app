@@ -7,12 +7,12 @@ import { CardMetaRow } from './CardMetaRow';
 import { WithMemberSheet } from './WithMemberSheet';
 import { CATEGORY_EMOJI, CATEGORY_LABEL, type ScheduleItem, type SpaceMember } from '@/domain/types';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
-import { formatWindow } from '@/domain/timeWindow';
+import { formatWindow, type TimeStatus } from '@/domain/timeWindow';
 import { t } from '@/i18n';
 
 /** 미완료 체크인 카드. 이 카드 주변에는 광고를 두지 않는다. */
-export function CheckinCard({ item, isNext, inWindow, onCheck, members = [], currentUserId = '' }: {
-  item: ScheduleItem; isNext?: boolean; inWindow?: boolean; onCheck: (note: string, withIds?: string[]) => void;
+export function CheckinCard({ item, isNext, status, onCheck, members = [], currentUserId = '' }: {
+  item: ScheduleItem; isNext?: boolean; status?: TimeStatus; onCheck: (note: string, withIds?: string[]) => void;
   members?: SpaceMember[]; currentUserId?: string;
 }) {
   const { colors, keyboardAppearance } = useTheme();
@@ -47,9 +47,13 @@ export function CheckinCard({ item, isNext, inWindow, onCheck, members = [], cur
                 <Ionicons name={open ? 'close-circle-outline' : 'create-outline'} size={16} color={colors.textSoft} />
                 <Text style={styles.memoText}>{open ? t('today.memoClose') : t('today.memoAdd')}</Text>
               </Pressable>
-              {inWindow ? (
+              {status === 'now' ? (
                 <View style={styles.slot}>
                   <Badge tone="sage" label={t('today.goodTimeNow')} icon="time-outline" testID={`good-time-${item.id}`} />
+                </View>
+              ) : status === 'passed' ? (
+                <View style={styles.slot}>
+                  <Badge tone="sand" label={t('today.timePassed')} icon="hourglass-outline" testID={`time-passed-${item.id}`} />
                 </View>
               ) : null}
             </View>

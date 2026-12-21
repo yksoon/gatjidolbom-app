@@ -17,7 +17,7 @@ import { completionRate, itemsForDate, logsForItemOnDate } from '@/domain/schedu
 import { PushPromptCard } from '@/components/PushPromptCard';
 import { QuickLogSheet } from '@/components/QuickLogSheet';
 import { splitToday } from '@/domain/today';
-import { formatWindow, isInWindow } from '@/domain/timeWindow';
+import { formatWindow, timeStatus } from '@/domain/timeWindow';
 import { useNowHHmm } from '@/hooks/useNowHHmm';
 import { CATEGORIES, CATEGORY_LABEL } from '@/domain/types';
 import { useApp } from '@/store/useApp';
@@ -47,7 +47,7 @@ export default function TodayScreen() {
   const { ready, space, members = [], schedule = [], logs = [], currentUserId, checkIn, toggleReaction, switchUser, undoCheckin, quickLog, leaveCheckin, setCheckinWith, error, pullRefresh, refreshing } = useApp();
   const key = useToday((s) => s.todayKey);
   const nowHHmm = useNowHHmm();
-  const view = useMemo(() => splitToday(schedule, logs, key), [schedule, logs, key]);
+  const view = useMemo(() => splitToday(schedule, logs, key, nowHHmm), [schedule, logs, key, nowHHmm]);
   const rate = completionRate(schedule, logs, key);
   // 분할 모드 왼쪽 칸용: 오늘 일정의 카테고리별 완료 현황(기존 데이터만 사용)
   const todayItems = itemsForDate(schedule, key);
@@ -126,7 +126,8 @@ export default function TodayScreen() {
                 <Text style={[styles.tlTime, { width: tlTimeWidth }]} numberOfLines={2}>{formatWindow(it)}</Text>
                 <View style={styles.tlBody}>
                   <Text style={[styles.tlTitle, done && { color: colors.textSoft }]} numberOfLines={1}>{it.title}</Text>
-                  {!done && isInWindow(it, nowHHmm) ? <Text style={styles.tlNow} testID={`timeline-good-time-${it.id}`} accessibilityLabel={t('today.goodTimeNow')}>{t('today.goodTimeNow')}</Text> : null}
+                  {!done && timeStatus(it, nowHHmm) === 'now' ? <Text style={styles.tlNow} testID={`timeline-good-time-${it.id}`} accessibilityLabel={t('today.goodTimeNow')}>{t('today.goodTimeNow')}</Text> : null}
+                  {!done && timeStatus(it, nowHHmm) === 'passed' ? <Text style={styles.tlPassed} testID={`timeline-passed-${it.id}`} accessibilityLabel={t('today.timePassed')}>{t('today.timePassed')}</Text> : null}
                 </View>
               </View>
             );
@@ -148,7 +149,7 @@ export default function TodayScreen() {
         </View>
       ) : null}
       {view.pending.map((it) => (
-        <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} inWindow={isInWindow(it, nowHHmm)} members={members} currentUserId={currentUserId ?? ''} onCheck={(note, withIds) => { smooth(); void (async () => { if (await checkIn(it.id, note, withIds)) { completeHaptic(); pulse.show(); } })(); }} />
+        <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} status={timeStatus(it, nowHHmm)} members={members} currentUserId={currentUserId ?? ''} onCheck={(note, withIds) => { smooth(); void (async () => { if (await checkIn(it.id, note, withIds)) { completeHaptic(); pulse.show(); } })(); }} />
       ))}
 
       {view.doneLogs.length > 0 ? (
@@ -192,6 +193,7 @@ const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   tlBody: { flex: 1, gap: 1 },
   tlTime: { fontSize: 13, fontWeight: '700', color: colors.primary, fontVariant: ['tabular-nums'], flexShrink: 0 },
   tlNow: { fontSize: 12, fontWeight: '700', color: colors.sageDark },
+  tlPassed: { fontSize: 12, fontWeight: '600', color: colors.textSoft },
   tlTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   toast: { textAlign: 'center', color: colors.sageDark, fontSize: 13, fontWeight: '600', backgroundColor: colors.sageSoft, padding: 10, borderRadius: radius.md },
 });

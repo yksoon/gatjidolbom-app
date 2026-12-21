@@ -338,7 +338,8 @@
     "doneTitle": "Completed care",
     "collapse": "Collapse",
     "showMore": "Show earlier completed ({{hidden}})",
-    "goodTimeNow": "Good time now"
+    "goodTimeNow": "Good time now",
+    "timePassed": "Time passed"
   },
   "flow": {
     "quickTitle": "What did you do?",
