@@ -47,15 +47,6 @@ export function CheckinCard({ item, isNext, status, onCheck, members = [], curre
                 <Ionicons name={open ? 'close-circle-outline' : 'create-outline'} size={16} color={colors.textSoft} />
                 <Text style={styles.memoText}>{open ? t('today.memoClose') : t('today.memoAdd')}</Text>
               </Pressable>
-              {status === 'now' ? (
-                <View style={styles.slot}>
-                  <Badge tone="sage" label={t('today.goodTimeNow')} icon="time-outline" testID={`good-time-${item.id}`} />
-                </View>
-              ) : status === 'passed' ? (
-                <View style={styles.slot}>
-                  <Badge tone="sand" label={t('today.timePassed')} icon="hourglass-outline" testID={`time-passed-${item.id}`} />
-                </View>
-              ) : null}
             </View>
           </View>
           <View style={styles.actions}>
@@ -100,6 +91,15 @@ export function CheckinCard({ item, isNext, status, onCheck, members = [], curre
             </Animated.View>
           </View>
         </View>
+        {status === 'now' ? (
+          <View style={styles.statusLine}>
+            <Badge tone="sage" label={t('today.goodTimeNow')} icon="time-outline" testID={`good-time-${item.id}`} />
+          </View>
+        ) : status === 'passed' ? (
+          <View style={styles.statusLine}>
+            <Badge tone="sand" label={t('today.timePassed')} icon="hourglass-outline" testID={`time-passed-${item.id}`} />
+          </View>
+        ) : null}
         {open ? <TextInput testID={`note-${item.id}`} value={note} onChangeText={setNote} placeholder={t('today.memoPlaceholder')} placeholderTextColor={colors.textSoft} style={styles.input} maxLength={80} keyboardAppearance={keyboardAppearance} returnKeyType="done" onSubmitEditing={() => Keyboard.dismiss()} /> : null}
         <WithMemberSheet visible={picking} members={members} currentUserId={currentUserId} selected={withIds} onChange={setWithIds} onClose={() => setPicking(false)} />
       </View>
@@ -114,7 +114,7 @@ const makeStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontSize: 18, lineHeight: 24, fontWeight: '700', color: colors.text },
   footer: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, rowGap: 4 },
-  slot: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 'auto' },
+  statusLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   memoLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28, alignSelf: 'flex-start' },
   memoText: { fontSize: 13, color: colors.textSoft, fontWeight: '600' },
   actions: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },

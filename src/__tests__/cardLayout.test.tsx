@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { render, screen, within } from '@testing-library/react-native';
 import { CheckinCard } from '@/components/CheckinCard';
 import { ScheduleRow } from '@/components/ScheduleRow';
+import { i18n } from '@/i18n';
 import type { ScheduleItem, SpaceMember } from '@/domain/types';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
@@ -86,5 +87,60 @@ describe('카드 라벨 레이아웃', () => {
     expect(within(chip).getByText(/수유·식사/).props.numberOfLines).toBe(1);
     const time = row.children.find((c: any) => c !== chip && c.props?.numberOfLines) as any;
     expect(time.props.numberOfLines).toBe(2);
+  });
+  describe('상태 배지 별도 줄 (statusLine)', () => {
+    afterEach(() => void i18n.changeLanguage('ko'));
+    const hasAncestor = (node: any, testID: string) => {
+      for (let p = node.parent; p; p = p.parent) if (p.props?.testID === testID) return true;
+      return false;
+    };
+    const statusLineOf = (testID: string) => {
+      const badge = screen.getByTestId(testID);
+      return StyleSheet.flatten(badge.parent!.props.style);
+    };
+
+    it.each([
+      ['now', 'good-time-s1'],
+      ['passed', 'time-passed-s1'],
+    ] as const)('%s 배지: 액션 열 밖, 메모 링크 푸터 밖, 왼쪽 정렬', async (status, id) => {
+      await render(<CheckinCard item={item} onCheck={jest.fn()} members={members} currentUserId="u1" status={status} />);
+      const badge = screen.getByTestId(id);
+      expect(hasAncestor(badge, 'checkin-s1')).toBe(false);
+      expect(hasAncestor(badge, 'with-toggle-s1')).toBe(false);
+      expect(hasAncestor(badge, 'memo-toggle-s1')).toBe(false);
+      const line = statusLineOf(id);
+      expect(line.marginLeft).toBeUndefined();
+      expect(line.alignSelf).toBeUndefined();
+      expect(line.flexDirection).toBe('row');
+      expect(line.flexWrap).toBe('wrap');
+      // 함께/완료 버튼 열(actions)의 자손이 아니다
+      const actionsCol = screen.getByTestId('checkin-s1').parent!.parent!.parent!;
+      let inside = false;
+      for (let p: any = badge.parent; p; p = p.parent) if (p === actionsCol) inside = true;
+      expect(inside).toBe(false);
+    });
+
+    it('배지 없는 카드: 상태 줄이 없고 골격(메타·메모·함께·완료)은 그대로', async () => {
+      await render(<CheckinCard item={item} onCheck={jest.fn()} members={members} currentUserId="u1" />);
+      expect(screen.queryByTestId('good-time-s1')).toBeNull();
+      expect(screen.queryByTestId('time-passed-s1')).toBeNull();
+      expect(screen.getAllByTestId('card-meta-row')).toHaveLength(1);
+      expect(screen.getByTestId('memo-toggle-s1')).toBeTruthy();
+      expect(screen.getByTestId('with-toggle-s1')).toBeTruthy();
+      expect(screen.getByTestId('checkin-s1')).toBeTruthy();
+    });
+
+    it.each([
+      ['es', 'Ya pasó la hora'],
+      ['en', null],
+      ['ja', null],
+    ] as const)('%s 로케일: 라벨이 잘리지 않고(numberOfLines 미지정) 렌더', async (lng, expected) => {
+      await i18n.changeLanguage(lng);
+      await render(<CheckinCard item={item} onCheck={jest.fn()} status="passed" />);
+      const badge = screen.getByTestId('time-passed-s1');
+      const label = within(badge).getByText(i18n.t('today.timePassed'));
+      if (expected) expect(label.props.children).toBe(expected);
+      expect(label.props.numberOfLines === undefined || label.props.numberOfLines >= 2).toBe(true);
+    });
   });
 });
