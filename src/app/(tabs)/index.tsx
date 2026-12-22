@@ -10,6 +10,7 @@ import { DoneCard } from '@/components/DoneCard';
 import { CategorySummary, type CategoryCount } from '@/components/CategorySummary';
 import { useInviteLinkNotice } from '@/hooks/useInviteLinkNotice';
 import { useDonePulse } from '@/hooks/useDonePulse';
+import { useStoreReviewPrompt } from '@/hooks/useStoreReviewPrompt';
 import { DonePulse } from '@/components/DonePulse';
 import { completeHaptic } from '@/native/haptics';
 import { useLayoutMode } from '@/hooks/useLayoutMode';
@@ -58,6 +59,7 @@ export default function TodayScreen() {
   const [expanded, setExpanded] = useState(false);
   const [sheet, setSheet] = useState(false);
   const pulse = useDonePulse();
+  const review = useStoreReviewPrompt(logs, currentUserId, key, ready);
   const [toast, setToast] = useState<string | null>(null);
   useInviteLinkNotice(space?.invite_code, setToast, t('invite.alreadyInSpace'));
 
@@ -83,7 +85,7 @@ export default function TodayScreen() {
   };
 
   return (
-    <Screen banner onRefresh={pullRefresh} refreshing={refreshing} overlay={<DonePulse visible={pulse.visible} pulseKey={pulse.pulseKey} label={t('today.donePulse')} />} aside={<>
+    <Screen banner onTouchStart={review.onTouchStart} onRefresh={pullRefresh} refreshing={refreshing} overlay={<DonePulse visible={pulse.visible} pulseKey={pulse.pulseKey} label={t('today.donePulse')} />} aside={<>
       <PushPromptCard />
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 6 }}>
@@ -149,7 +151,7 @@ export default function TodayScreen() {
         </View>
       ) : null}
       {view.pending.map((it) => (
-        <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} status={timeStatus(it, nowHHmm)} members={members} currentUserId={currentUserId ?? ''} onCheck={(note, withIds) => { smooth(); void (async () => { if (await checkIn(it.id, note, withIds)) { completeHaptic(); pulse.show(); } })(); }} />
+        <CheckinCard key={it.id} item={it} isNext={it.id === view.nextId} status={timeStatus(it, nowHHmm)} members={members} currentUserId={currentUserId ?? ''} onCheck={(note, withIds) => { smooth(); void (async () => { if (await checkIn(it.id, note, withIds)) { completeHaptic(); pulse.show(); review.schedule(); } else review.noteError(); })(); }} />
       ))}
 
       {view.doneLogs.length > 0 ? (

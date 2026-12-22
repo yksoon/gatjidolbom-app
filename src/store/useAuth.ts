@@ -14,6 +14,7 @@ import { clearWidgetState } from '@/native/widgetBridge';
 import { usePush } from './usePush';
 import { useApp } from './useApp';
 import { t } from '@/i18n';
+import { clearReviewAccountData } from '@/lib/reviewPrompt';
 
 /** 웰컴(첫 소개)을 한 번 봤다는 플래그 */
 export const WELCOME_KEY = 'gatjidolbom.welcome.v1';
@@ -210,6 +211,7 @@ export const useAuth = create<AuthState>((set, get) => {
       app().stopRealtime();
       await usePush.getState().unregister(); // 계정 삭제 시 토큰·설정·로그는 auth.users cascade 로도 정리된다
       await deleteMyAccount(client);
+      await clearReviewAccountData().catch(() => undefined);
       await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
       await kakaoNativeLogout();
       toSignedOut();

@@ -21,7 +21,7 @@ export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const screenAvoidProps = { enabled: Platform.OS === 'android', behavior: 'padding' as const };
 
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
-export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing, aside, overlay }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean; aside?: React.ReactNode; overlay?: React.ReactNode }) {
+export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing, aside, overlay, onTouchStart }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean; aside?: React.ReactNode; overlay?: React.ReactNode; onTouchStart?: () => void }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -37,7 +37,7 @@ export function Screen({ children, header, scroll = true, banner = false, onRefr
   const corner = rail || split;
   const baseLeft = useSplit && inRail ? Math.max(insets.left, railWidth) : insets.left;
   return (
-    <KeyboardAvoidingView style={[styles.screen, { paddingTop: corner ? Math.max(insets.top, CORNER_PAD) : insets.top, paddingLeft: corner ? Math.max(baseLeft, CORNER_PAD) : baseLeft, paddingRight: inRail ? 0 : insets.right, paddingBottom: rail ? insets.bottom : 0 }]} {...screenAvoidProps}>
+    <KeyboardAvoidingView style={[styles.screen, { paddingTop: corner ? Math.max(insets.top, CORNER_PAD) : insets.top, paddingLeft: corner ? Math.max(baseLeft, CORNER_PAD) : baseLeft, paddingRight: inRail ? 0 : insets.right, paddingBottom: rail ? insets.bottom : 0 }]} {...screenAvoidProps} onTouchStart={onTouchStart}>
       {header}
       {useSplit ? (
         // 분할: 1:1 두 열(힌지가 거터에 떨어짐), 각 열 독립 스크롤. 배너는 두 열 아래 한 곳.
