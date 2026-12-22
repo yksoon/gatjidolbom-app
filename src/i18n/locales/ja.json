@@ -454,6 +454,8 @@
     "privacy": "プライバシーポリシー",
     "terms": "利用規約",
     "about": "{{name}}について",
+    "rateApp": "アプリを評価する",
+    "rateFailed": "ストアを開けませんでした。しばらくしてからもう一度お試しください。",
     "checking": "確認中…",
     "checkUpdate": "アップデートを確認",
     "account": "アカウント",

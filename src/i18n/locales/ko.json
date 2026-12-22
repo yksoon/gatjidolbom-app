@@ -454,6 +454,8 @@
     "privacy": "개인정보처리방침",
     "terms": "이용약관",
     "about": "{{name}} 소개",
+    "rateApp": "별점 남기기",
+    "rateFailed": "스토어를 열지 못했어요. 잠시 후 다시 시도해 주세요.",
     "checking": "확인 중…",
     "checkUpdate": "업데이트 확인",
     "account": "계정",

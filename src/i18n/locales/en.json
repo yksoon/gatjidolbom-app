@@ -454,6 +454,8 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "about": "About {{name}}",
+    "rateApp": "Rate the app",
+    "rateFailed": "Could not open the store. Please try again in a moment.",
     "checking": "Checking…",
     "checkUpdate": "Check for updates",
     "account": "Account",

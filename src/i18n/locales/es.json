@@ -454,6 +454,8 @@
     "privacy": "Política de privacidad",
     "terms": "Términos de uso",
     "about": "Acerca de {{name}}",
+    "rateApp": "Valorar la app",
+    "rateFailed": "No se pudo abrir la tienda. Inténtalo de nuevo en un momento.",
     "checking": "Comprobando…",
     "checkUpdate": "Buscar actualizaciones",
     "account": "Cuenta",

@@ -1,30 +1,43 @@
-# SPEC — 오늘 탭 CheckinCard 상태 칩 줄바꿈 겹침 수정 (2026-12-21, 1.1.0)
+# SPEC — 스토어 별점 유도 2단계 (2026-12-23)
 
 ## Goal & Release Type
-es 'Ya pasó la hora'처럼 긴 상태 칩이 메모 링크 줄에 못 들어가면 왼쪽 열 안에서 왼쪽 정렬로 다음 줄에 내려가고 카드 높이가 늘어나게 한다.
-모든 언어(ko/en/ja/es)·글자 1.3x·320pt에서 칩이 버튼 열(함께/완료 원+라벨)·메모 링크와 겹치거나 맞닿아 보이지 않게 한다. [배포 유형: JS-OTA] (1.1.0 런타임 iOS 61485f07 / Android 6ad8ff7c 전용, 1.0.6 백포트 없음)
+단계 A(main): 설정에 iOS 전용 '별점 남기기' 행. [배포 유형: JS-OTA, 사용자 승인됨] 1.1.0 런타임만, 1.0.6 백포트 없음. SQL·Edge 없음.
+단계 B(로컬 브랜치 `feature/store-review`): 돌봄 완료 누적 3일 이상이면 OS 공식 별점 팝업. [배포 유형: Native-Build, 1.1.1용] **코드 준비까지만. 빌드·제출·OTA·push·main 병합 금지.** 빌드 플랫폼은 1.1.1 때 결정.
+개인정보: A·B 모두 수집 항목 변동 없음(날짜·요청 이력은 기기 로컬에만, 서버 전송 없음). 방침 갱신 불필요. DESIGN/UIUX/DOCS 호출 없음(기존 행 스타일 재사용).
 
-## [DEV] Tasks (보조 — 테스트 보강만, UIUX 수정 뒤 순차)
-- 작업 전 `graphify query "CheckinCard footer slot"`로 위치 확인, 수정 후 `graphify update .`.
-- `__tests__/cardLayout.test.tsx` 보강: ① status passed/now 모두 슬롯 스타일에 `marginLeft:'auto'`가 없고 `flexShrink:1`·`maxWidth:'100%'`가 있음(StyleSheet.flatten) ② 칩(`time-passed-*`, `good-time-*`)과 `memo-toggle-*`가 같은 footer(flexWrap:'wrap') 부모 안, 버튼 열(`checkin-*`) 밖에 있음 ③ es/ja 로케일로 렌더해 라벨 원문이 잘리지 않음(numberOfLines 미지정 또는 ≥2).
-- 동작(timeStatus·badgeCount·다음 순서 이동) 로직은 건드리지 않는다.
+## [DEV] Tasks — 공통
+- 작업 전 graphify query/explain/path로 관련 코드를 먼저 찾고 그래프가 가리킨 파일만 열 것. 수정 후 `graphify update .`.
+- 순서: A 구현 → QA PASS → main 커밋 → OTA → push·`v1.1.0` 태그 이동(CLAUDE.md 절차) → 그 커밋에서 B 분기.
 
-## [DESIGN] Tasks (주담당: gatjidolbom-uiux)
-- 대상: `src/components/CheckinCard.tsx` styles `footer`·`slot`·`row`·`actions`(110~120행 부근). 필요 시 `src/components/ui.tsx` Badge는 읽기만(이미 maxWidth 100%·badgeText flexShrink 1).
-- 원인: `slot`의 `marginLeft:'auto'` 때문에 줄바꿈 시 칩이 오른쪽으로 밀려 버튼 열 라벨 바로 옆에 붙음. `slot`에 폭 제한이 없어 좁은 화면·1.3x에서 왼쪽 열 밖으로 넘칠 수 있음. `row`가 `alignItems:'center'`라 왼쪽 열이 커지면 버튼이 칩 줄 높이로 내려와 맞닿아 보임.
-- 수정 방향:
-  1. `slot`: `marginLeft:'auto'` 제거 → `flexShrink:1, maxWidth:'100%'`(왼쪽 정렬). 한 줄에 들어가면 메모 링크 바로 뒤(columnGap 8), 안 들어가면 다음 줄 왼쪽 시작.
-  2. Badge 라벨은 말줄임 금지, 1.3x·320pt에서 칩 자체가 넘치면 칩 안에서 2줄까지 허용(Badge `numberOfLines` 미지정 유지, 알약 모양이 2줄에서도 깨지지 않는지 확인; 깨지면 슬롯 전용 radius 12로 조정).
-  3. 버튼 열 위치: `actions`에 `alignSelf:'flex-start'`(또는 row `alignItems:'flex-start'`)로 버튼을 제목 줄 기준 상단 고정, 칩 줄은 왼쪽 열 아래로 늘어나게. 칩이 없는 카드의 기존 균형(제목·메모 ↔ 원+라벨)이 크게 달라지면 대신 `center` 유지 + 1번만 적용하고 그 이유를 보고.
-  4. 왼쪽 열 View(`flex:1, gap:6`)에 `minWidth:0` 명시(웹 flex 넘침 방지).
-- 공정성/광고 체크: 칩은 상태 안내(중립 sand/sage)만, 사람별 비교 없음. 배너는 Screen 밖 그대로, 체크인 버튼 위치 이동이 배너와 인접하지 않는지 확인. 색 하드코딩 금지(useTheme 토큰).
-- 같은 슬롯 점검: `today.goodTimeNow`(지금 하면 좋아요), `today.timePassed` 4개 언어 문구 길이(ja·es 최장) 및 메모 열림 상태(`today.memoClose`) 조합.
+## [DEV] 단계 A (main)
+- `src/config/features.ts`: `STORE_REVIEW_PLATFORMS: readonly string[] = ['ios']`. Android 정식 출시 후 `'android'`를 추가하는 스위치라고 주석. 웹은 항상 제외.
+- 신규 `src/lib/storeReviewLink.ts`: `storeReviewUrl(os): string | null`(순수), `openStoreReview(): Promise<boolean>`.
+  - iOS URL: `https://apps.apple.com/app/id6843891942?action=write-review` (ID 근거: `eas.json` ascAppId = 1.0.6 브랜치 `updateNotice.ts`). 허용 목록 밖·웹은 null. Android URL은 상수로 준비: `https://play.google.com/store/apps/details?id=com.yksoon.gatjidolbom`.
+  - `Linking.openURL`을 try/catch로 감싸 성공 true, 실패 false. `canOpenURL`은 쓰지 않는다.
+- `src/app/(tabs)/settings.tsx` '약관 및 정책' 카드의 '소개' 행 바로 아래: URL이 있을 때만 기존 `linkRow` 스타일 행(testID `link-review`, accessibilityRole `link`). 실패 시 행 아래에 `Soft` 안내(testID `review-error`), 다시 누르면 지운다.
+- i18n `settings.rateApp` / `settings.rateFailed` (ko·en·ja·es):
+  - ko "별점 남기기" / "스토어를 열지 못했어요. 잠시 후 다시 시도해 주세요."
+  - en "Rate the app" / "Could not open the store. Please try again in a moment."
+  - ja "アプリを評価する" / "ストアを開けませんでした。しばらくしてからもう一度お試しください。"
+  - es "Valorar la app" / "No se pudo abrir la tienda. Inténtalo de nuevo en un momento."
+- 테스트: iOS 노출·정확한 URL 호출, Android·웹 숨김, 열기 실패 시 안내, 4개 언어 키. `package.json`·`app.json`·네이티브 변경 금지.
 
-## [QA] Acceptance Criteria
-1. 웹 프리뷰(390·320pt 폭)·fontScale 1.3에서 ko/en/ja/es 각각 passed·now 칩이 메모 링크와 같은 줄 또는 다음 줄 왼쪽 정렬로 표시되고, 버튼 열·라벨·메모 링크와 겹치지 않으며 카드 높이가 늘어난다(es 'Ya pasó la hora' 포함).
-2. 회귀: '다음 순서' 깃발 탭 위치·칩 없는 카드의 버튼 정렬·메모 입력 열림·함께/완료 동작·badgeCount 불변, 캘린더(할 일) ScheduleRow/CardMetaRow 영향 없음. 배너 위치·광고 비침범 유지.
-3. 필수 스위트: `tsc --noEmit`, `expo lint`, `npm test`(cardLayout 보강 포함), `expo export --platform web`, `fingerprint:generate` iOS=61485f07…/Android=6ad8ff7c… 일치. SQL·Edge·app.json·패키지 변경 없음.
+## [DEV] 단계 B (feature/store-review)
+- 별도 worktree `/projects/gatjidolbom-app-review`에서 작업하고 node_modules도 따로 설치한다(main과 공유·심볼릭 링크 금지). `npx expo install expo-store-review`(SDK 58 번들 기준 ~58.0.3). `version`·epoch·`app.json`은 그대로 둔다.
+- 신규 `src/native/storeReview.native.ts` + 웹 스텁 `storeReview.ts`: `requestStoreReview(): Promise<boolean>`. 정적 import 금지. `requireOptionalNativeModule`(expo)로 모듈 존재를 먼저 확인(이름은 설치된 패키지 소스에서 확인)하고 있을 때만 지연 require → `isAvailableAsync()` → `requestReview()`. 없음·예외·미지원은 false. 스토어 URL로 대체 이동하지 않는다.
+- 신규 `src/domain/reviewPrompt.ts`(순수): `reconcileDays(days, today, hasOwnToday)` = 오늘 키만 추가/제거, 중복 제거, 최근 10개 유지. `shouldRequestReview({days, today, now, appVersion, lastRequestedAt, lastRequestedVersion, blocked})` = 오늘 포함 서로 다른 날 3일 이상 && 버전 있음 && 마지막 요청 버전과 다름 && 요청 이력 없음 또는 120일 이상 경과 && !blocked.
+- 신규 `src/lib/reviewPrompt.ts`: AsyncStorage `gatjidolbom.storeReview.v1` = `{userId, days, lastRequestedAt, lastRequestedVersion}`. 쓰기는 직렬화. 다른 계정이면 days만 초기화하고 요청 이력은 기기 기준으로 유지. 탈퇴 성공 시 userId·days 삭제. 읽기·쓰기 실패나 손상된 값이면 요청하지 않는다.
+- 날짜 집계: 오늘 탭에서 오늘 로그가 `ready`일 때 `actor_user_id === currentUserId`이고 `dateKey(checked_at) === 오늘`인 로그 유무로 `reconcileDays`. 날짜 경계는 `src/domain/kst.ts`의 `dateKey`(공간 시간대). 따라서 빠른 기록·알림 완료도 그날 앱에서 로그가 보이면 집계되고, 배우자 기록과 '함께' 참여만 한 날은 제외되며, 오늘 기록을 모두 되돌리면 오늘은 빠진다. 배포 전 과거 기록은 소급하지 않는다.
+- 요청 시점: `src/app/(tabs)/index.tsx` `CheckinCard.onCheck`의 `checkIn` 성공 분기에서만 예약한다. 마운트·로그 갱신·Realtime·빠른 기록·`quickDone`에서는 예약하지 않는다.
+  - DonePulse(1300ms+페이드)가 사라진 뒤인 완료 2000ms 후 1회 실행. 직전에 집계를 다시 맞추고 조건을 재판정한다.
+  - 대기 중 화면 터치(되돌리기·시트·다른 완료 포함), 탭 이탈, AppState 비활성, 오류, 언마운트면 취소하고 다음 완료 때 다시 판정. 터치 감지는 `Screen` 루트에 선택 prop `onTouchStart`를 추가해 스크롤·버튼 동작을 가로채지 않는다.
+  - `blocked`: 최근 60초 안에 오류(`useApp.error`, `checkIn` 실패), 광고 동의 폼 종료(`useAdConsent`), 구매·복원 종료(`useIap`)가 있었거나 진행 중. 온보딩·로그인 화면에는 호출 코드가 없다.
+  - 중복 실행을 막고, 네이티브 사용 가능 확인 후 `lastRequested*`를 **먼저 저장**한 다음 요청한다. OS가 표시 여부를 알려 주지 않으므로 '요청 1회'로 센다.
+- 플랫폼은 A의 `STORE_REVIEW_PLATFORMS`를 함께 사용(현재 iOS만). 버전은 `Application.nativeApplicationVersion`, null이면 요청 안 함.
+- 자체 별점 팝업·만족도 사전 질문·보상·유도 문구 금지. 새 i18n 없음.
+- 테스트: 2일/3일/비연속 3일/같은 날 여러 번, 119일/120일, 같은 버전/새 버전, 되돌리기, 계정 변경, 저장 실패, 모듈 없음, 터치·이탈 취소, `checkIn` 실패·알림 완료 시 미요청.
 
-## 배포·정책
-- 개인정보 수집 항목 변동 없음(방침 갱신 불필요). 원격 SQL·Edge 없음.
-- 커밋·production OTA(1.1.0 런타임만, iOS/Android)는 QA PASS 후 사용자 승인을 받아 별도 진행. 빌드 지시 없음.
+## [QA] Acceptance Criteria (단계별로 각각 실행)
+1. 필수 스위트 전부 통과: `npx tsc --noEmit`, `npx expo lint`, `npm test`, `npx expo export --platform web`.
+2. **A 완료 조건:** fingerprint iOS 61485f07 / Android 6ad8ff7c 불변, 의존성·`app.json` diff 없음, 위 A 테스트 통과, 설정의 기존 링크·버전 길게 누르기 회귀 없음. 통과 후 OTA, 실기기에서 리뷰 작성 화면이 열리는지 사용자 확인.
+3. **B 완료 조건:** 위 B 테스트 통과, 완료 햅틱·DonePulse·되돌리기 회귀 없음, 새 fingerprint가 iOS·Android 모두 기존과 다름을 기록, 버전 1.1.0 유지, 로컬 커밋만 존재하고 main·원격에 B 변경 없음. TestFlight에서는 공식 팝업이 뜨지 않으므로 실제 표시는 개발 빌드나 출시본에서 확인.

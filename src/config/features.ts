@@ -24,3 +24,8 @@ export const PAID_UPSELL_VISIBLE: boolean = DEV_TOOLS_ENABLED || (IAP_RELEASE_EN
  * 실기기에서 백그라운드 처리가 불안정하면 true 로 바꿔 OTA 로 배포한다.
  */
 export const QUICK_DONE_OPENS_APP = false;
+
+/**
+ * 설정의 '별점 남기기' 링크를 노출할 플랫폼. Android 정식 출시 후 'android' 를 추가하면 켜진다. 웹은 항상 제외.
+ */
+export const STORE_REVIEW_PLATFORMS: readonly string[] = ['ios'];

@@ -7,7 +7,7 @@ import SettingsScreen from '@/app/(tabs)/settings';
 import { useAdStatus } from '@/store/useAdStatus';
 import { buildAdDiagLines, EMPTY_AD_STATUS } from '@/utils/adStatus';
 
-jest.mock('@/config/features', () => ({ DEV_TOOLS_ENABLED: false, PAID_UPSELL_VISIBLE: false }));
+jest.mock('@/config/features', () => ({ DEV_TOOLS_ENABLED: false, PAID_UPSELL_VISIBLE: false, STORE_REVIEW_PLATFORMS: ['ios'] }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),

@@ -78,6 +78,15 @@ describe('데이터 레이어', () => {
     expect(useApp.getState().logs!.length).toBe(before + 1);
   });
   it('리액션은 상대방 로그에만, 같은 리액션 재선택 시 해제', async () => {
+    // 시드는 아직 오지 않은 일정을 오늘 로그에서 제외하므로, KST 자정 직후에도 결정적이도록 시각을 낮으로 고정한다.
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+    jest.setSystemTime(new Date(`${dateKey(new Date())}T14:00:00+09:00`));
+    try {
+      store = memStore();
+      await boot();
+    } finally {
+      jest.useRealTimers();
+    }
     const s = useApp.getState();
     const mine = s.logs!.find((l) => l.actor_user_id === s.currentUserId)!;
     const theirs = s.logs!.find((l) => l.actor_user_id !== s.currentUserId && l.reaction === null)!;

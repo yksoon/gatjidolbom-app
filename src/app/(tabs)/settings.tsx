@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Keyboard, Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Keyboard, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { AdDiagModal } from '@/components/AdDiagModal';
@@ -14,6 +14,7 @@ import { SpaceTimeZoneCard } from '@/components/SpaceTimeZoneCard';
 import { ThemeCard } from '@/components/ThemeCard';
 import { LanguageCard } from '@/components/LanguageCard';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
+import { openStoreReview, storeReviewUrl } from '@/lib/storeReviewLink';
 import { DEV_TOOLS_ENABLED, PAID_UPSELL_VISIBLE } from '@/config/features';
 import { PremiumCard } from '@/components/PremiumCard';
 import { PaywallModal } from '@/components/PaywallModal';
@@ -67,6 +68,7 @@ function EditableName({ value, onSave, testID, big }: { value: string; onSave: (
 }
 
 export default function SettingsScreen() {
+  const [reviewErr, setReviewErr] = useState(false);
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { space, members = [], updateSpaceName, updateMemberName, setPlan, addMember, resetDemo, repoKind } = useApp();
@@ -115,6 +117,7 @@ export default function SettingsScreen() {
     setOtaMsg(r === 'latest' ? t('settings.upToDate') : r === 'error' ? t('settings.updateFailed') : r === 'reloading' ? t('settings.updating') : null);
   };
   const open = (url: string) => void Linking.openURL(url);
+  const rate = async () => { setReviewErr(false); if (!(await openStoreReview())) setReviewErr(true); };
 
   return (
     <Screen banner aside={<>
@@ -179,6 +182,10 @@ export default function SettingsScreen() {
           <Pressable onPress={() => void useAdConsent.getState().openPrivacyOptions()} testID="ad-privacy-options" accessibilityRole="button" accessibilityHint={t('settings.adPrivacyDesc')} style={styles.linkRow}><Text style={styles.link}>{t('settings.adPrivacy')}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
         ) : null}
         <Pressable onPress={() => open(POLICY_URLS.home)} style={styles.linkRow}><Text style={styles.link}>{t('settings.about', { name: t('common.appName') })}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
+        {storeReviewUrl(Platform.OS) ? (
+          <Pressable onPress={() => void rate()} testID="link-review" accessibilityRole="link" style={styles.linkRow}><Text style={styles.link}>{t('settings.rateApp')}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary} /></Pressable>
+        ) : null}
+        {reviewErr ? <Soft testID="review-error">{t('settings.rateFailed')}</Soft> : null}
         <Pressable onLongPress={() => setAdDiag(true)} delayLongPress={800} accessible={false} testID="app-version-press">
           <Soft testID="app-version">{getAppVersionLabel()}</Soft>
         </Pressable>
