@@ -101,7 +101,7 @@ También puedes consultar las instrucciones de eliminación de cuenta y datos en
 - Un miembro que figure en un registro de cuidado hecho juntos puede quitar su propio nombre de ese registro con "Yo me salgo". La persona autora del registro puede editar la lista de miembros que hicieron el cuidado juntos.
 - Puedes ver, editar y eliminar planes y registros en la app. La información del bebé (nombre, fecha de nacimiento o prevista de parto) se puede editar o borrar en cualquier momento en los ajustes. Al borrarla, desaparece también la indicación de "N días desde que nos conocimos".
 - **Eliminar la cuenta:** ve a Ajustes > Eliminar cuenta en la app y confirma dos veces. Se eliminan de inmediato tu cuenta, tus propios registros de check-in y cualquier espacio familiar en el que seas el único miembro restante (incluidos sus planes y registros). La información de transacciones que la ley obliga a conservar (Artículo 3) se guarda por separado y se elimina al terminar el plazo. Si compraste la licencia de por vida, pertenece a tu cuenta de Apple; eliminar tu cuenta no la reembolsa automáticamente, y el reembolso debe solicitarse a Apple. Las personas que iniciaron sesión con Apple completan una confirmación adicional de Apple durante la eliminación. El código de un solo uso recibido se envía a Apple para revocar la vinculación del inicio con Apple y no se guarda. Los espacios familiares en los que quedan otros miembros (por ejemplo, tu pareja) se mantienen, y solo se elimina tu información de membresía.
-- Si no puedes usar la app, puedes solicitar la eliminación por correo a ksyong1990@gmail.com. Podemos pedirte la información mínima necesaria para verificar tu identidad, como el correo que usaste para registrarte. Las solicitudes se tramitan sin demora tras la verificación.
+- Si no puedes usar la app, puedes solicitar la eliminación por correo a yksoon.dev@gmail.com. Podemos pedirte la información mínima necesaria para verificar tu identidad, como el correo que usaste para registrarte. Las solicitudes se tramitan sin demora tras la verificación.
 - La información del espacio familiar la comparten sus miembros. Si todos los miembros salen y el espacio se elimina, se elimina toda la información de ese espacio.
 - Puedes desactivar las notificaciones en cualquier momento desde la pestaña Ajustes de la app o desde los ajustes del dispositivo. Desactivarlas o cerrar sesión elimina tu token push.
 - **[DOCS 5 addition] Opciones de privacidad de anuncios:** las personas usuarias del EEE, del Reino Unido y de regiones similares pueden volver a abrir su elección de consentimiento publicitario y cambiarla en las **opciones de privacidad de anuncios** de la pestaña Ajustes. La zona horaria del espacio puede cambiarla en los ajustes del espacio la persona propietaria del espacio.
@@ -121,7 +121,7 @@ También puedes consultar las instrucciones de eliminación de cuenta y datos en
 ## Artículo 9 (Responsable de privacidad y contacto)
 
 - Responsable de protección de datos personales: YKSoon
-- Correo: ksyong1990@gmail.com
+- Correo: yksoon.dev@gmail.com
 
 Para notificar incidentes de privacidad o pedir asesoramiento: Centro de Denuncias de Infracciones de Información Personal (KISA, marcar 118 sin prefijo) / https://privacy.kisa.or.kr; Comité de Mediación de Disputas sobre Información Personal (1833-6972) / https://www.kopico.go.kr; División de Investigación Cibernética de la Fiscalía Suprema (1301); Oficina de Investigación Cibernética de la Policía Nacional (182).
 

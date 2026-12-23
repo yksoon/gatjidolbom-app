@@ -111,10 +111,10 @@ You can also find the account and data deletion instructions on the account dele
 - A member listed in a record of care done together can remove their own name from that record with "I'll skip this one." The record's author can edit the list of members who did the care together.
 - You can view, edit and delete schedules and records in the App. Baby information (name, birth date or due date) can be edited or deleted at any time in settings. Deleting it also removes the "N days since we met" display.
 - **Access, correction, deletion and restriction:** you may request these under Articles 35, 36 and 37 of the Korean Personal Information Protection Act. You can do this in the App or by email to the address in Article 9.
-- **Data portability:** if you email **ksyong1990@gmail.com**, we will provide your information in **JSON format within one month**. We may ask for minimal information to verify your identity.
+- **Data portability:** if you email **yksoon.dev@gmail.com**, we will provide your information in **JSON format within one month**. We may ask for minimal information to verify your identity.
 - **Withdrawal of consent:** processing based on consent, including the expected due date, can be withdrawn in the Settings tab. On withdrawal, the information is deleted immediately.
 - **Account deletion:** go to Settings > Delete account in the App and confirm twice. Your account, your own check-in records, and any family space where you are the only remaining member (including its schedules and records) are deleted immediately. Transaction information that must be retained by law (Article 3) is stored separately and deleted when the retention period ends. If you purchased a lifetime licence, it belongs to your Apple account; deleting your account does not automatically refund it, and refunds must be requested from Apple. Users who signed in with Apple complete one more Apple confirmation during deletion; the one-time code received is sent to Apple to revoke the Sign in with Apple link and is not stored. Family spaces that still have other members (such as your partner) are kept, and only your membership information is deleted.
-- If you cannot use the App, you can request deletion by email at ksyong1990@gmail.com. We may ask for the minimum information needed to verify your identity, such as the email address used to sign up. Requests are processed without delay after verification.
+- If you cannot use the App, you can request deletion by email at yksoon.dev@gmail.com. We may ask for the minimum information needed to verify your identity, such as the email address used to sign up. Requests are processed without delay after verification.
 - Family space information is shared by its members. If all members leave and the space is deleted, all information in that space is deleted.
 - You can turn off notifications at any time in the App's Settings tab or in your device settings. Turning them off or signing out deletes your push token.
 - **Ad privacy options:** users in the EEA, the UK and similar regions can reopen the ad consent choice in the **ad privacy options** on the Settings tab. The space time zone can be changed in space settings by the space owner.
@@ -140,7 +140,7 @@ You can also find the account and data deletion instructions on the account dele
 ## Article 9 (Privacy officer and contact)
 
 - Privacy officer: YKSoon
-- Email: ksyong1990@gmail.com
+- Email: yksoon.dev@gmail.com
 
 To report privacy incidents or seek advice: Personal Information Infringement Report Center (KISA, dial 118 without an area code) / https://privacy.kisa.or.kr; Personal Information Dispute Mediation Committee (1833-6972) / https://www.kopico.go.kr; Cybercrime Investigation Division, Supreme Prosecutors' Office (1301); Cyber Investigation Bureau, National Police Agency (182).
 

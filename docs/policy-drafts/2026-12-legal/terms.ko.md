@@ -74,7 +74,7 @@
 ## 제12조 (문의처)
 
 - 개발자: YKSoon
-- 이메일: ksyong1990@gmail.com
+- 이메일: yksoon.dev@gmail.com
 
 ## 부칙
 

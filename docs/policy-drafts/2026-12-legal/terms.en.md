@@ -76,7 +76,7 @@ However, if you are a consumer, these terms do not deprive you of any protection
 ## Article 12 (Contact)
 
 - Developer: YKSoon
-- Email: ksyong1990@gmail.com
+- Email: yksoon.dev@gmail.com
 
 ## Supplementary provisions
 

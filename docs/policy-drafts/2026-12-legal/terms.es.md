@@ -76,7 +76,7 @@ No obstante, si usted es consumidor, estos términos no le privan de la protecci
 ## Artículo 12 (Contacto)
 
 - Desarrollador: YKSoon
-- Correo electrónico: ksyong1990@gmail.com
+- Correo electrónico: yksoon.dev@gmail.com
 
 ## Disposiciones finales
 

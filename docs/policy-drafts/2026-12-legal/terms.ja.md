@@ -76,7 +76,7 @@
 ## 第12条（問い合わせ先）
 
 - 開発者: YKSoon
-- メールアドレス: ksyong1990@gmail.com
+- メールアドレス: yksoon.dev@gmail.com
 
 ## 附則
 
