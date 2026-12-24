@@ -14,25 +14,28 @@
 Gatji Dolbom ("Caring Together") is a private shared space for two parents (a couple) to share childcare schedules, one-tap check-ins ("I took care of it"), and a gentle log of the care finished each day. It is not a competition or scoreboard: the care log screen lists the care finished on a given day in time order, with kind reactions only, and shows no per-person totals, percentages or rankings.
 
 **Sign in**
-Sign in with Apple, Google, Kakao, Naver and email are offered. Kakao and Naver are Korean services; they are not required to use the app (Sign in with Apple, Google and email are always available). Reviewers can use the demo email account above or Sign in with Apple. Sign in with Apple is offered alongside the other social logins (Guideline 4.8).
+Sign in with Apple, Google, Kakao, Naver and email are offered. Kakao and Naver are Korean services and are optional. Sign in with Apple is offered alongside the other social logins (Guideline 4.8).
 
 **Account deletion (5.1.1(v))**
 Settings tab > "회원 탈퇴" (Delete account) > confirm twice. The account and the user's check-in records are deleted in-app; a space left with no other member is deleted entirely. For Sign in with Apple users, the app asks for one Apple confirmation and revokes the Sign in with Apple token via Apple's REST API as part of deletion.
 
 **Children's data**
-The app does not collect any child's personal information (no names, photos, birth dates or health data). Only the two adult users sign in. The app is not directed to children and has no Kids Category listing.
+Parents may optionally enter a baby's name or nickname and birth date (or due date) so the Today tab can show how many days the family has been together. A due date is stored only after a separate explicit consent, which can be withdrawn at any time. This information is visible only to members of the private family space and is not used for advertising or analytics. No photos of children are collected. Only the adult users sign in. The app is not directed to children and has no Kids Category listing.
+
+**Home Screen widget (new in 1.1.1, iOS 17 or later)**
+Two widgets (small and medium) show the next care item. Open the app once after signing in so the widget can load the schedule, then add the widget from the Home Screen. Tapping "완료" (Done) records the care item without opening the app; tapping anywhere else opens the app. The widget uses a separate token that can only read today's completion status and mark a care item as done; it cannot sign in to the account. The token is removed from the device on sign-out.
 
 **Advertising**
 Google AdMob banner ads for the free plan only: personalized ads allowed (consent via Google UMP where required), no App Tracking Transparency prompt, no IDFA access. No ad is shown next to the check-in button, on login, onboarding or bottom sheets. There is no in-app purchase or subscription in this version.
 
 **User-generated content / reporting (1.2)**
-All content (schedules, check-ins, reactions) lives in a private family space that only invited members (the couple) can see, joined by an invite code. There is no public feed, search, profile discovery, chat with strangers or content shared with other users, so reporting/blocking tools for UGC are not applicable.
+All content lives in a private family space that only invited members can see, joined by an invite code. There is no public feed, search, profile discovery or chat with strangers, so UGC reporting/blocking tools are not applicable.
 
 **Ad consent (EEA / UK, 2026-12-16 addition for 1.0.5)**
-Users in the European Economic Area and the United Kingdom see a consent screen before ads are requested. The screen is provided by Google's User Messaging Platform (UMP) using the message configured in the AdMob console. No ad is requested before consent in those regions. Ad personalization follows the device settings and the consent choice (personalized ads are allowed from 2026-12-16), and no App Tracking Transparency prompt is shown. Users in other regions do not see the consent screen. The choice can be changed later from Settings > "광고 개인정보 옵션" (shown only in those regions). The consent information is stored on the device only. The app does not send it to its own servers.
+In the European Economic Area and the United Kingdom, a consent screen from Google's User Messaging Platform (UMP) is shown before any ad is requested. Ad personalization follows that choice and the device settings. The choice can be changed in Settings > "광고 개인정보 옵션" (shown only in those regions). Consent information is stored on the device only.
 
 **Notifications**
 Push permission is requested only after the user taps "알림 켜기" (Turn on notifications) in a card, never at launch. Notifications are schedule reminders and the partner's check-ins.
 
 **Language**
-The UI follows the device language in four languages: English, Korean, Japanese, and Spanish. Any other device language shows English. There is no in-app language picker; the language follows the iOS/Android system (or per-app) setting.
+The app is available in four languages: English, Korean, Japanese, and Spanish. By default it follows the device language (any other language shows English). The language can also be changed in the Settings tab.
