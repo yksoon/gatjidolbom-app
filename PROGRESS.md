@@ -1,4 +1,8 @@
 # 같이돌봄 (gatjidolbom-app) Progress Tracker
+- **진행 중 (2026-12-24, 1.1.1 홈 화면 위젯, 브랜치 feature/widget-1.1.1, push 전):** '다음 돌봄' 작게·중간(iOS 17+, Android Glance). 완료 버튼=앱 열지 않고 완료, 바깥=앱 열기. 별점 팝업(feature/store-review) 병합 포함, 지난 일정 60분 유지. QA: tsc·lint·test 675·web export·verify:sql·Android 컴파일 통과.
+  - 원격 완료: SQL 0015 운영 적용, 방침 4개 언어 게시(yksoon 525aa98, **시행일 2026-12-31**, 7일 전 고지 규정), iOS 빌드 25 TestFlight 내부 테스트 가능(런타임 54a53a35), IPA /archive/gatjidolbom-app/1.1.1-production-20261224-1123.ipa.
+  - Android AAB /archive/gatjidolbom-app/1.1.1-20261224-112850.aab (미제출). 서명: credentials.json 다중 타깃(app·GatjidolbomWidgetExtension), 프로필 gatjidolbom-appgroup-20261224·gatjidolbom-widget-20261224, 이전 파일은 secrets/gatjidolbom-ios-cert에 .bak-20261224.
+  - 대기: 사용자 실기기 확인·스토어 이미지(v7) 승인 → iOS 심사 제출(12-31 출시 예약 제안, 사용자 답 대기) → Android 12-31 alpha 제출 → ASC 개인정보 라벨·Play 데이터 보안 양식 대조 → main 병합·push, 승인 후 태그 v1.1.1.
 - **완료 (2026-12-23, 설정 '별점 남기기' 링크, QA PASS 617, 커밋 7b5f2a1, iOS OTA·push 완료):** iOS 전용(STORE_REVIEW_PLATFORMS), App Store 리뷰 작성 페이지 연결, 4개 언어. 리액션 테스트는 자정 직후 실패하던 것을 KST 14:00 고정으로 수정.
   - 변경: src/config/features.ts, src/lib/storeReviewLink.ts, (tabs)/settings.tsx, i18n 4개, 테스트. OTA: iOS만 61485f07 그룹 d2f73f67-3332-46e4-a14c-f1961100b4d1(Android 미배포). 태그 v1.1.0: 8754a9c → 7b5f2a1.
   - 다음: 자동 별점 팝업은 로컬 브랜치 feature/store-review(커밋 7ae1f05, worktree /projects/gatjidolbom-app-review)에 준비, 1.1.1 네이티브 빌드 때 병합. 실기기에서 링크 확인 필요.
