@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- 2x2 '다음 돌봄' -->
+    <receiver
+      android:name="com.yksoon.gatjidolbom.widget.NextCareSmallReceiver"
+      android:exported="true"
+      android:label="@string/gdb_widget_small_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/gdb_small_widget_info" />
+    </receiver>
+
+    <!-- 4x2 '다음 돌봄과 이어지는 일정' -->
+    <receiver
+      android:name="com.yksoon.gatjidolbom.widget.NextCareMediumReceiver"
+      android:exported="true"
+      android:label="@string/gdb_widget_medium_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/gdb_medium_widget_info" />
+    </receiver>
+  </application>
+</manifest>

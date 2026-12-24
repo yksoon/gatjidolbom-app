@@ -1,0 +1,9 @@
+<es-419>
+· Nuevo widget "Próximo cuidado" en inicio, en tamaños pequeño y mediano con lo que sigue
+· Toca Hecho en el widget para completar el siguiente cuidado sin abrir la app
+· Toca otra parte del widget para abrir la app
+· Añádelo desde la pantalla de inicio y selecciona Próximo cuidado
+· Tras actualizar, abre la app una vez para cargar tu agenda en el widget
+· Los cuidados que completa tu pareja pueden tardar en verse en el widget. Al abrir la app se actualizan
+· Mejoras de estabilidad y diseño
+</es-419>

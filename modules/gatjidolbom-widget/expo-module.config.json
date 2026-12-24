@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["GatjidolbomWidgetModule"] },
+  "android": { "modules": ["com.yksoon.gatjidolbom.widget.GatjidolbomWidgetModule"] }
+}

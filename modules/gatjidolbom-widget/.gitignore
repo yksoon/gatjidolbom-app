@@ -1,0 +1,4 @@
+# Android 빌드 산출물
+android/build/
+android/.gradle/
+android/.cxx/

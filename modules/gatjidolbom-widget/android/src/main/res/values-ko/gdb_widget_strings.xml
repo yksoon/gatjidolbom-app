@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gdb_widget_small_label">다음 돌봄</string>
+  <string name="gdb_widget_small_description">다음 돌봄</string>
+  <string name="gdb_widget_medium_label">다음 돌봄과 이어지는 일정</string>
+  <string name="gdb_widget_medium_description">다음 돌봄과 이어지는 일정</string>
+</resources>

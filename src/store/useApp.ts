@@ -6,7 +6,6 @@ import { addDaysKey, dateKey, setSpaceTimeZone } from '@/domain/kst';
 import { DUE_CONSENT_VERSION, mapDueConsentError } from '@/domain/dueConsent';
 import { getPlan, historyStartKey } from '@/utils/plan';
 import { reportApiError } from '@/lib/sessionCheck';
-import { saveWidgetState } from '@/native/widgetBridge';
 import { QUICK_LOG_OPTIONS, participantsOf } from '@/domain/checkin';
 import type { CheckinLog, PlanTier, Reaction, Role } from '@/domain/types';
 
@@ -107,7 +106,6 @@ export const useApp = create<AppState>((set, get) => {
     more.failed.forEach((k) => { logDays[k] = 'error'; });
     const logs = [...snap.logs, ...more.logs].sort((a, b) => a.checked_at.localeCompare(b.checked_at));
     set({ ...snap, logs, logDays, markedMonths: {}, ready: true, error: null });
-    void saveWidgetState(snap);
   };
   const ensureLogDays = async (keys: string[], opts?: { watch?: boolean }) => {
     if (opts?.watch !== false) watched = new Set(keys);

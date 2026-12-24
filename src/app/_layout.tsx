@@ -24,6 +24,7 @@ import { useAdConsent } from '@/store/useAdConsent';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
 import { useToday } from '@/store/useToday';
+import { useWidgetSync } from '@/hooks/useWidgetSync';
 import { useTheme, useThemeStore } from '@/theme';
 import { applyLanguagePref, currentLocale, i18n, syncLanguageWithDevice } from '@/i18n';
 import { useLanguageStore } from '@/i18n/languagePref';
@@ -246,6 +247,7 @@ export default function RootLayout() {
   useSessionRevalidate();
   useAdConsentGather();
   const lang = useAppLanguage();
+  useWidgetSync(lang);
   return (
     <SafeAreaProvider>
       <SimInsetsGate>

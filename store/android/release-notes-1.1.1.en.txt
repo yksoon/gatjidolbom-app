@@ -1,0 +1,9 @@
+<en-US>
+· A "Next care" widget is on your Home Screen, in small and medium sizes
+· Tap the widget's Done button to finish the next care without opening the app
+· Tap elsewhere on the widget to open the app
+· To add it: long-press Home, pick a widget, then choose Next care
+· After updating, open the app once so the widget can load your schedule
+· Care your partner finished may show on the widget late. Opening the app updates it
+· Stability and layout improvements
+</en-US>

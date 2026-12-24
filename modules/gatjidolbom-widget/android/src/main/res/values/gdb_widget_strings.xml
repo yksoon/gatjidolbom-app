@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gdb_widget_small_label">Next care</string>
+  <string name="gdb_widget_small_description">Next care</string>
+  <string name="gdb_widget_medium_label">Next care &amp; schedule</string>
+  <string name="gdb_widget_medium_description">Next care &amp; schedule</string>
+</resources>

@@ -1,43 +1,49 @@
-# SPEC — 스토어 별점 유도 2단계 (2026-12-23)
-
+# SPEC — 홈 화면 위젯 1차 (2026-12-24)
 ## Goal & Release Type
-단계 A(main): 설정에 iOS 전용 '별점 남기기' 행. [배포 유형: JS-OTA, 사용자 승인됨] 1.1.0 런타임만, 1.0.6 백포트 없음. SQL·Edge 없음.
-단계 B(로컬 브랜치 `feature/store-review`): 돌봄 완료 누적 3일 이상이면 OS 공식 별점 팝업. [배포 유형: Native-Build, 1.1.1용] **코드 준비까지만. 빌드·제출·OTA·push·main 병합 금지.** 빌드 플랫폼은 1.1.1 때 결정.
-개인정보: A·B 모두 수집 항목 변동 없음(날짜·요청 이력은 기기 로컬에만, 서버 전송 없음). 방침 갱신 불필요. DESIGN/UIUX/DOCS 호출 없음(기존 행 스타일 재사용).
-
-## [DEV] Tasks — 공통
-- 작업 전 graphify query/explain/path로 관련 코드를 먼저 찾고 그래프가 가리킨 파일만 열 것. 수정 후 `graphify update .`.
-- 순서: A 구현 → QA PASS → main 커밋 → OTA → push·`v1.1.0` 태그 이동(CLAUDE.md 절차) → 그 커밋에서 B 분기.
-
-## [DEV] 단계 A (main)
-- `src/config/features.ts`: `STORE_REVIEW_PLATFORMS: readonly string[] = ['ios']`. Android 정식 출시 후 `'android'`를 추가하는 스위치라고 주석. 웹은 항상 제외.
-- 신규 `src/lib/storeReviewLink.ts`: `storeReviewUrl(os): string | null`(순수), `openStoreReview(): Promise<boolean>`.
-  - iOS URL: `https://apps.apple.com/app/id6843891942?action=write-review` (ID 근거: `eas.json` ascAppId = 1.0.6 브랜치 `updateNotice.ts`). 허용 목록 밖·웹은 null. Android URL은 상수로 준비: `https://play.google.com/store/apps/details?id=com.yksoon.gatjidolbom`.
-  - `Linking.openURL`을 try/catch로 감싸 성공 true, 실패 false. `canOpenURL`은 쓰지 않는다.
-- `src/app/(tabs)/settings.tsx` '약관 및 정책' 카드의 '소개' 행 바로 아래: URL이 있을 때만 기존 `linkRow` 스타일 행(testID `link-review`, accessibilityRole `link`). 실패 시 행 아래에 `Soft` 안내(testID `review-error`), 다시 누르면 지운다.
-- i18n `settings.rateApp` / `settings.rateFailed` (ko·en·ja·es):
-  - ko "별점 남기기" / "스토어를 열지 못했어요. 잠시 후 다시 시도해 주세요."
-  - en "Rate the app" / "Could not open the store. Please try again in a moment."
-  - ja "アプリを評価する" / "ストアを開けませんでした。しばらくしてからもう一度お試しください。"
-  - es "Valorar la app" / "No se pudo abrir la tienda. Inténtalo de nuevo en un momento."
-- 테스트: iOS 노출·정확한 URL 호출, Android·웹 숨김, 열기 실패 시 안내, 4개 언어 키. `package.json`·`app.json`·네이티브 변경 금지.
-
-## [DEV] 단계 B (feature/store-review)
-- 별도 worktree `/projects/gatjidolbom-app-review`에서 작업하고 node_modules도 따로 설치한다(main과 공유·심볼릭 링크 금지). `npx expo install expo-store-review`(SDK 58 번들 기준 ~58.0.3). `version`·epoch·`app.json`은 그대로 둔다.
-- 신규 `src/native/storeReview.native.ts` + 웹 스텁 `storeReview.ts`: `requestStoreReview(): Promise<boolean>`. 정적 import 금지. `requireOptionalNativeModule`(expo)로 모듈 존재를 먼저 확인(이름은 설치된 패키지 소스에서 확인)하고 있을 때만 지연 require → `isAvailableAsync()` → `requestReview()`. 없음·예외·미지원은 false. 스토어 URL로 대체 이동하지 않는다.
-- 신규 `src/domain/reviewPrompt.ts`(순수): `reconcileDays(days, today, hasOwnToday)` = 오늘 키만 추가/제거, 중복 제거, 최근 10개 유지. `shouldRequestReview({days, today, now, appVersion, lastRequestedAt, lastRequestedVersion, blocked})` = 오늘 포함 서로 다른 날 3일 이상 && 버전 있음 && 마지막 요청 버전과 다름 && 요청 이력 없음 또는 120일 이상 경과 && !blocked.
-- 신규 `src/lib/reviewPrompt.ts`: AsyncStorage `gatjidolbom.storeReview.v1` = `{userId, days, lastRequestedAt, lastRequestedVersion}`. 쓰기는 직렬화. 다른 계정이면 days만 초기화하고 요청 이력은 기기 기준으로 유지. 탈퇴 성공 시 userId·days 삭제. 읽기·쓰기 실패나 손상된 값이면 요청하지 않는다.
-- 날짜 집계: 오늘 탭에서 오늘 로그가 `ready`일 때 `actor_user_id === currentUserId`이고 `dateKey(checked_at) === 오늘`인 로그 유무로 `reconcileDays`. 날짜 경계는 `src/domain/kst.ts`의 `dateKey`(공간 시간대). 따라서 빠른 기록·알림 완료도 그날 앱에서 로그가 보이면 집계되고, 배우자 기록과 '함께' 참여만 한 날은 제외되며, 오늘 기록을 모두 되돌리면 오늘은 빠진다. 배포 전 과거 기록은 소급하지 않는다.
-- 요청 시점: `src/app/(tabs)/index.tsx` `CheckinCard.onCheck`의 `checkIn` 성공 분기에서만 예약한다. 마운트·로그 갱신·Realtime·빠른 기록·`quickDone`에서는 예약하지 않는다.
-  - DonePulse(1300ms+페이드)가 사라진 뒤인 완료 2000ms 후 1회 실행. 직전에 집계를 다시 맞추고 조건을 재판정한다.
-  - 대기 중 화면 터치(되돌리기·시트·다른 완료 포함), 탭 이탈, AppState 비활성, 오류, 언마운트면 취소하고 다음 완료 때 다시 판정. 터치 감지는 `Screen` 루트에 선택 prop `onTouchStart`를 추가해 스크롤·버튼 동작을 가로채지 않는다.
-  - `blocked`: 최근 60초 안에 오류(`useApp.error`, `checkIn` 실패), 광고 동의 폼 종료(`useAdConsent`), 구매·복원 종료(`useIap`)가 있었거나 진행 중. 온보딩·로그인 화면에는 호출 코드가 없다.
-  - 중복 실행을 막고, 네이티브 사용 가능 확인 후 `lastRequested*`를 **먼저 저장**한 다음 요청한다. OS가 표시 여부를 알려 주지 않으므로 '요청 1회'로 센다.
-- 플랫폼은 A의 `STORE_REVIEW_PLATFORMS`를 함께 사용(현재 iOS만). 버전은 `Application.nativeApplicationVersion`, null이면 요청 안 함.
-- 자체 별점 팝업·만족도 사전 질문·보상·유도 문구 금지. 새 i18n 없음.
-- 테스트: 2일/3일/비연속 3일/같은 날 여러 번, 119일/120일, 같은 버전/새 버전, 되돌리기, 계정 변경, 저장 실패, 모듈 없음, 터치·이탈 취소, `checkIn` 실패·알림 완료 시 미요청.
-
-## [QA] Acceptance Criteria (단계별로 각각 실행)
-1. 필수 스위트 전부 통과: `npx tsc --noEmit`, `npx expo lint`, `npm test`, `npx expo export --platform web`.
-2. **A 완료 조건:** fingerprint iOS 61485f07 / Android 6ad8ff7c 불변, 의존성·`app.json` diff 없음, 위 A 테스트 통과, 설정의 기존 링크·버전 길게 누르기 회귀 없음. 통과 후 OTA, 실기기에서 리뷰 작성 화면이 열리는지 사용자 확인.
-3. **B 완료 조건:** 위 B 테스트 통과, 완료 햅틱·DonePulse·되돌리기 회귀 없음, 새 fingerprint가 iOS·Android 모두 기존과 다름을 기록, 버전 1.1.0 유지, 로컬 커밋만 존재하고 main·원격에 B 변경 없음. TestFlight에서는 공식 팝업이 뜨지 않으므로 실제 표시는 개발 빌드나 출시본에서 확인.
+iOS·Android에 '작게(다음 돌봄)'·'중간(다음 돌봄+이어서)' 위젯 2종. 완료 버튼 = 앱을 열지 않고 완료, 버튼 바깥 = 앱 열기. 제외: 현황 링, 큰 위젯, 잠금 화면, Android 막대형·목록형.
+**[배포 유형: Native-Build + SQL-승인필요]** 플랫폼 **둘 다**(Android NAS 로컬, iOS 맥북 로컬), 버전 **1.1.1**. Edge 배포 없음. **개인정보처리방침 갱신 필요**(위젯 인증 정보가 서버에 새로 저장됨).
+**사용자 승인 전 금지:** 원격 SQL·Edge 배포, Apple 프로필 생성·교체, EAS/맥북/NAS 릴리스 빌드, 제출, OTA, push, 정책 페이지 게시.
+- **런타임:** 플러그인·네이티브 모듈 추가로 fingerprint가 자동으로 바뀐다. epoch `1.1`은 유지. 1.1.0(iOS 61485f07 / Android 6ad8ff7c)에는 위젯 OTA 불가. 1.1.1 공개 후 N=1.1.1, N-1=1.1.0(버그 수정만, `v1.1.0` worktree에서), 1.0.6은 지원 종료. 병합 뒤 main에서 1.1.0용 OTA를 보내지 않는다.
+- **`feature/store-review` 병합: 권고(같은 1.1.1).** 어차피 `expo-store-review` 때문에 네이티브 빌드가 필요해 빌드·심사를 한 번으로 줄인다. 먼저 병합 후 테스트 통과 → 위젯 작업. 위젯 완료는 별점 팝업을 직접 띄우지 않는다(앱 안 완료에서만 예약). 병합 문제로 위젯이 막히면 분리한다.
+- **단계:** ① DEV-A(병합·SQL·JS) → ② DEV-B(네이티브) → ③ UIUX → ④ DESIGN → ⑤ QA → ⑥ 승인: 원격 SQL → Apple 프로필 → 빌드 → 실기기 → 방침 게시 → 제출. DOCS는 ①과 병렬. 같은 Swift/Kotlin 파일을 고치므로 ②~④는 순차.
+## [DEV] Tasks
+- 작업 전 `graphify query`/`explain`/`path`(`buildWidgetState`, `quickDone`, `splitToday`, `toSignedOut`)로 관련 코드를 찾고 가리킨 파일만 열기. 수정 후 `graphify update .`. Expo·apple-targets API는 SDK 58 문서와 설치본으로 확인.
+- **완료 저장 방식 비교:** (가) Supabase 세션을 위젯과 공유 → 앱·위젯이 refresh token을 각자 회전시키면 재사용 감지로 앱이 로그아웃될 수 있고 유출 시 전체 권한 → **금지**. (나) 로컬 큐에 쌓고 앱 실행 때 저장(ResetDay 방식) → 앱을 열 때까지 배우자에게 안 보이고 완료 시각도 어긋남 → 탈락. (다) 완료 때 백그라운드에서 RN 실행 → iOS 실행 보장이 없어 탈락. **(라) 권고: 완료만 할 수 있는 위젯 전용 토큰 + SQL RPC.** 앱 세션을 건드리지 않아 로그아웃 위험이 없고 기존 INSERT 트리거로 배우자 알림도 그대로 간다.
+- **SQL `supabase/migrations/0015_widget_tokens.sql`(로컬 작성만):** `widget_tokens(token_hash text PK, user_id → auth.users cascade, platform, created_at, last_used_at)`, RLS on, 클라이언트 직접 권한 없음. 토큰 원문은 저장하지 않는다. 아래 함수는 모두 security definer + `search_path` 고정 + public 권한 회수.
+  - `register_widget_token(p_hash, p_platform)`·`revoke_widget_token(p_hash)`: authenticated 전용, `auth.uid()` 본인 것만. hash는 64자리 hex 검증, 다른 사용자가 가진 hash면 거부, 사용자당 최근 5개만 유지. 재등록은 `last_used_at` 갱신.
+  - `widget_done_ids(p_token)`: anon 실행. 서버가 sha256으로 조회, 90일 미사용이면 만료. 반환 `{status, date, done_ids}`뿐(제목·이름 반환 금지). `last_used_at` 갱신은 하루 1회만.
+  - `widget_complete(p_token, p_item_id, p_date)`: anon 실행. 토큰 → 사용자 → 일정의 공간 소속 확인 → `care_spaces.time_zone` 기준 오늘 == p_date, 활성, 오늘 해당 일정(요일/날짜)인지 확인 → `pg_advisory_xact_lock(일정+날짜)` → 오늘 기록이 있으면 `already`, 없으면 INSERT(actor=토큰 사용자, `with_user_ids='{}'`, category=일정 값, time_slot=`resolveTimeSlot`과 같은 규칙) → `ok`. 그 외 `gone`(삭제·쉬는 중·소속 아님을 구분하지 않음) / `stale`(날짜 다름) / `unauthorized`. `ok`·`already`에는 완료 후 `done_ids` 전체 포함. 앱의 직접 INSERT는 이 잠금을 쓰지 않으므로 앱·위젯이 정확히 동시에 누르면 중복될 수 있다(기존 앱끼리와 같은 한계).
+- **토큰(JS `src/lib/widgetToken.ts`):** expo-crypto 난수 32바이트 hex를 만들고 해시만 등록. 로그인+공간 준비 후 발급, 7일마다 재등록. 등록 실패는 앱 동작에 영향 없이 다음 진입 때 재시도. 로그·진단에 토큰 출력 금지. 저장: iOS Keychain(access group = App Group, `AfterFirstUnlockThisDeviceOnly`), Android `noBackupFilesDir`에 Keystore 키로 암호화. AsyncStorage·UserDefaults에는 두지 않는다. Supabase URL·publishable 키는 앱이 모듈로 전달(네이티브 하드코딩 금지).
+- **스냅샷 v2(`src/domain/widgetSnapshot.ts` 순수 함수 + `src/native/widgetBridge(.native).ts`):** `{version:2, loadedAt, timeZone, lang, meName, days:[{date, items:[{id, emoji, start, end, nextDay, title}], doneIds}]}` 오늘부터 7일. `itemsForDate`·`windowEnd`·카테고리 이모지를 재사용해 앱이 미리 펼치고, 네이티브는 반복 규칙을 계산하지 않는다. iOS App Group UserDefaults / Android `noBackupFilesDir`. v1 키는 삭제.
+  - 완료 목록은 **더 최신인 쪽 전체를 사용**: 앱 스냅샷 `loadedAt` vs 위젯이 서버에서 받은 `{date, at, doneIds}`. 합집합 금지(앱에서 '미완료'로 되돌린 것이 살아남). `loadedAt`은 서버 조회·Realtime 반영 성공 시각이며 재저장 시각이 아니다.
+- **표시 규칙(JS 기준 구현 `pickWidgetNext` + 공용 테스트 벡터 JSON을 Swift·Kotlin도 똑같이 구현):** 미완료 중 ① 끝난 지 60분 이내 일정(가장 이른 것) → ② 지나지 않은 첫 일정 → ③ 가장 최근에 지난 일정. ①③은 '시간 지났어요'. 앱의 '다음 순서'(지난 일정 건너뜀)를 그대로 쓰면 17:30 일정이 17:31에 사라져 위젯에서 완료할 수 없기 때문이다. '이어서'는 왼쪽 항목을 뺀 지나지 않은 미완료 최대 3개. 'N/M'은 오늘 일정 완료/전체(빠른 기록 제외).
+- **저장 시점(`useApp.ts`, `useAuth.ts`, `_layout.tsx`):** 스토어의 schedule·logs·space·members 또는 언어가 바뀌면 500ms 디바운스로 저장 + 위젯 갱신(`refresh()`와 Realtime 모두 포함), 내용이 같으면 생략. 앱 복귀 때 위젯 완료가 `loadedAt`보다 최신이면 30초 제한과 무관하게 `resync()` 1회.
+- **삭제:** 로그아웃·세션 정리·탈퇴·공간 없음 확정 때 예약된 저장 취소 → 스냅샷·서버 완료 목록·토큰 삭제 → 위젯 갱신을 **먼저** 하고, 세션이 살아 있으면 `signOut` 전에 `revoke_widget_token`(실패해도 로그아웃 진행). 늦게 끝난 발급·저장이 되살리지 않도록 세대 번호로 막는다. `fetchMySpaceId`가 null일 때만 '공간 없음'이고, 같은 함수의 catch(네트워크 오류)도 `hasSpace:false`이므로 이때는 지우지 않는다. 위젯이 `unauthorized`를 받으면 스냅샷·토큰을 지우고 로그인 안내를 보인다.
+- **완료 버튼 흐름(양 플랫폼 같음):** 진행 중이면 무시(연속 탭) → 저장 중 표시 → RPC(타임아웃 5초, 자동 재시도 없음) → `ok`: 완료 화면 약 3초 후 다음 일정 / `already`: '이미 완료했어요' 후 다음 / `gone`·`stale`: 해당 항목을 빼고 '앱을 열어 새로고침해 주세요' / 오프라인·시간 초과·5xx: **완료로 표시하지 않고** '저장하지 못했어요' + 버튼 유지. 응답만 잃은 경우 다시 누르면 `already`로 수렴. 자동 재전송 큐는 두지 않는다(나중에 엉뚱한 시각으로 완료되는 것 방지). 저장 중 표시는 15초가 지나면 무효.
+- **iOS:** `@bacons/apple-targets`(ResetDay `^5.0.0` 참고) 추가, `targets/widget/`에 타깃 `GatjidolbomWidgetExtension`, bundle `.widget`, `deploymentTarget 17.0`, app.json `ios.entitlements` App Group. 버튼은 iOS 17+ `Button(intent:)`. iOS 16 이하는 앱은 그대로 쓰고 위젯만 제공하지 않는다(SDK 58 앱 최소 버전은 확인하지 못함, DEV 확인). Intent는 `isDiscoverable=false`, `authenticationPolicy=.requiresAuthentication`. 바깥은 `widgetURL("gatjidolbom:///")`.
+  - 타임라인: 지금 + 오늘 각 일정의 시작·끝·끝+60분 + **공간 시간대 자정**. 정책은 `min(다음 자정+1분, 45분 뒤, 0~6시는 2시간 뒤)`, 갱신 때 `widget_done_ids` 호출(5초, 실패 시 기존 값).
+- **Android:** `modules/gatjidolbom-widget`에 Expo 모듈 + Glance(ResetDay 버전 참고), receiver 2개(2x2, 4x2), `ActionCallback`에서 RPC 직접 호출(약 10초 제한 안, 완료 표시 2초), 바깥은 앱 실행. WorkManager: 30분 주기(네트워크 필요) + 다음 시각 경계·자정 1회 예약, 위젯이 없으면 취소. 정확한 알람 권한은 추가하지 않는다. minSdk 24라 `java.time` 금지. 브리지는 `requireOptionalNativeModule`, 웹·Jest는 no-op.
+- **갱신 한계(문서화):** 앱 내 변경은 즉시. 배우자 완료는 앱이 켜져 있으면 즉시, 꺼져 있으면 OS 주기(목표 30~45분, 지연 가능). 배우자가 **추가·수정한 일정**과 언어 변경은 앱을 열어야 반영. 7일 넘게 앱을 안 열면 '앱을 한 번 열어 주세요'. 위젯 완료 후 앱 아이콘 숫자는 앱을 열 때까지 남을 수 있다.
+- **빌드 준비:** `credentials.json`을 다중 타깃 형식(메인 타깃 + `GatjidolbomWidgetExtension`, 같은 배포 인증서, 프로필 2개)으로 바꾼다. 한글 앱 이름이라 메인 타깃 이름은 임시 복사본 prebuild로 확인. 위젯 프로필은 루트 `gdb-widget.mobileprovision`(기존 .gitignore와 맥북 정리 대상에 포함됨).
+  - **`/root/.persist/tools/eas-ios-mac.sh` 수정 필수(마스터 담당, ResetDay 공용):** `--exclude ios`·`android`·`dist`가 하위 폴더까지 제외해 `modules/*/ios`가 맥북에 복사되지 않는다 → `/ios`·`/android`·`/dist`로 고정. 백업 후 `rsync -n`으로 확인.
+- **사용자가 Apple에서 할 일(developer.apple.com > Identifiers):** ① App Group `group.com.yksoon.gatjidolbom` 등록 ② `com.yksoon.gatjidolbom`에 App Groups를 켜고 이 그룹 선택 ③ App ID `com.yksoon.gatjidolbom.widget` 등록 후 같은 그룹 선택. 이후 기존 프로필이 INVALID가 되므로 승인받고 ASC API로 프로필 2개를 재생성·백업(메인은 Push·Apple 로그인 포함 확인). 이미 설치된 앱에는 영향 없음.
+## [UIUX] Tasks
+- 치수(시안 164x164 / 346x164): 모서리는 시스템 값(시안 24), 여백 14, 세로 간격 6. 라벨 13/700(배경 모서리 9, 좌우 8), 이모지+시각 14/600, 제목 18/700 한 줄 말줄임, 버튼 전체 폭·높이 44(Android 48)·모서리 14·체크 18+글자 15/700을 맨 아래에. 중간: 왼쪽 144 고정, 간격 14, 세로선 1, 오른쪽 행 간격 10, 머리글 13/600, 시각 열 38·13/600, 제목 14/600. 높이 150 미만 기기는 여백 12·간격 4·버튼 40까지 허용.
+- 상태 화면(두 크기 공통, 버튼 없음): 완료 직후 = 체크 32 + '완료했어요' + '{내 호칭} · {시각}' + 제목 / 모두 완료 = 로고 32 + 문구 + '오늘 N/N' / 쉬는 날(오늘 일정 0) / 로그아웃 / 앱 열기 필요. 큰 문구 16/700, 보조 13. 오른쪽에 일정이 없으면 빈칸으로 두고 머리글만 유지.
+- 접근성: 버튼 라벨 '{제목} 완료', 나머지는 '다음 순서, 17:30, 어린이집 하원' 한 덩어리로 읽기, 이모지·체크는 숨김. 글자 확대는 잘리지 않는 단계까지 허용하고 제목·버튼 우선. 색만으로 상태를 구분하지 않는다. 제목·이름은 `privacySensitive`. 사람별 수치·비교·재촉 표현 금지, 광고 금지.
+## [DESIGN] Tasks
+- 색은 `src/theme/palettes.ts` 값을 그대로 옮기고 일치 테스트를 둔다(라이트 / 다크): card #FFFFFF/#2A231D, border #EADFCE/#4B3F33, text #3A3630/#F5ECE0, textSoft #746D61/#CDBFAE, primary #3D6B58/#93C9A8, onPrimary #FFFFFF/#14231A. '다음 순서' accentSoft #FFF0D0/#3A2D1A + accentText #855608/#F0C987, '시간 지났어요' sand #F1E8D8/#3A3128 + text. 빨강·경고색 금지.
+- 위젯은 기기 라이트/다크를 따른다(앱 내 테마 선택과 무관). iOS 색조·투명 모드에서도 버튼과 글자가 구분되게 하고, 위젯 선택 화면 미리보기는 실제 가족 정보가 아닌 샘플을 쓴다.
+- 문구(ko / en / ja / es, 같은 뜻의 앱 문구 재사용): 다음 순서 / Up next / 次の順番 / Próximo · 이어서 / Then / このあと / Después · 오늘 {d}/{t} / Today / 今日 / Hoy · 완료 / Done / 完了 / Hecho · 시간 지났어요 / Time passed / 時間が過ぎました / Ya pasó la hora · 완료했어요 / Done / 完了しました / Hecho · 이미 완료했어요 / Already done / すでに完了しています / Ya está hecho · 저장 중이에요 / Saving / 保存中です / Guardando.
+  - 모두 함께 해냈어요 / All done together / 一緒にやり遂げました / Todo hecho juntos · 오늘은 쉬어가는 날이에요 / Today is a rest day / 今日はお休みの日です / Hoy es un día de descanso · 로그인해 주세요 / Please log in / ログインしてください / Inicia sesión · 눌러서 앱 열기 / Tap to open / タップして開く / Toca para abrir · 앱을 한 번 열어 주세요 / Open the app once / アプリを一度開いてください / Abre la app una vez.
+  - 저장하지 못했어요. 다시 눌러 주세요 / Couldn't save. Tap again / 保存できませんでした。もう一度押してください / No se guardó. Toca de nuevo · 앱을 열어 새로고침해 주세요 / Open the app to refresh / アプリを開いて更新してください / Abre la app para actualizar. 위젯 이름: 다음 돌봄 / Next care / 次のケア / Próximo cuidado, 다음 돌봄과 이어지는 일정 / Next care & schedule / 次のケアと予定 / Cuidado y agenda.
+## [DOCS] Tasks
+- **개인정보처리방침 갱신 필요** 초안(4개 언어, `docs/policy-drafts/`): 항목 = 위젯 인증 토큰의 해시·플랫폼·등록/최근 사용 시각, 목적 = 위젯에서 완료 처리, 보관 = 로그아웃 또는 탈퇴 시 삭제(오프라인 로그아웃 시 서버 해시는 남을 수 있고 90일 미사용이면 효력 만료, 다음 등록 때 90일 지난 본인 행 삭제). 일정 제목·호칭은 기기 안에만 추가 저장. 광고·추적 용도 아님. ASC 라벨·Play 데이터 보안 양식의 변경 필요 여부를 대조해 보고. 게시는 승인 후 `web-docs-ops`.
+- 1.1.1 릴리스 노트 4개 언어(위젯 추가 방법, iOS 17 이상 안내, 업데이트 후 앱을 한 번 열기). 스토어 스크린샷 추가는 선택.
+## [QA] Acceptance Criteria
+- 자동: `tsc`, `expo lint`, `npm test`, web export, `verify:sql`, 양 플랫폼 introspect(ATT 없음, App Group은 iOS 두 타깃, 새 Android 권한 목록 보고), 새 fingerprint가 1.1.0과 다른지, Android 로컬 컴파일. Swift는 NAS에서 컴파일할 수 없으므로 승인받은 맥북 단계에서 처음 확인된다(미확인으로 보고).
+- 시나리오 1 완료: 앱 종료 상태 완료 → 앱·배우자 기기·알림 반영, 연속 탭·배우자와 동시 완료 시 위젯 기록 1건, 비행기 모드 → 실패 표시 → 재시도 성공, 응답 유실 → `already`, 삭제·쉬는 일정, 바깥 탭 → 오늘 탭.
+- 시나리오 2 보안·삭제: 위젯 완료를 반복하고 1시간 넘게 지난 뒤에도 앱 로그인 유지, 다른 공간 일정·만료·폐기·위조 토큰 거부, anon이 테이블 조회 불가, 로그아웃·탈퇴·공간 없음 → 가족 정보 즉시 삭제, 네트워크 오류로는 삭제되지 않음.
+- 시나리오 3 시간·표시: 자정, 한국 밖 공간 시간대와 DST, 자정을 넘는 범위, 60분 규칙, JS·Swift·Kotlin 벡터 일치, 라이트/다크, 4개 언어, 큰 글자, 작은 iPhone, VoiceOver/TalkBack.
+- 회귀: ① 알림 '완료' 액션·뱃지 ② 로그인 4종·푸시·세션 재검증 ③ 별점 팝업은 앱 안 완료에서만. 실기기 확인 전에는 심사 제출하지 않는다.
+- **사용자 결정:** ① 1.1.1에 별점 팝업 포함(권고: 포함) ② 지난 일정 60분 유지(권고: 유지) ③ 원격 SQL 0015 적용 ④ Apple 등록 후 프로필 재생성·빌드 승인.

@@ -1,0 +1,5 @@
+{
+  "_note": "위젯 색. src/theme/palettes.ts 값을 그대로 옮긴 것(widgetColors.test.ts 가 일치 검증). Swift(Theme.swift)·Kotlin(WidgetStyle.kt)은 이 값을 따른다. 빨강·경고색 금지.",
+  "light": { "card": "#FFFFFF", "border": "#EADFCE", "text": "#3A3630", "textSoft": "#746D61", "primary": "#3D6B58", "onPrimary": "#FFFFFF", "accentSoft": "#FFF0D0", "accentText": "#855608", "sand": "#F1E8D8" },
+  "dark": { "card": "#2A231D", "border": "#4B3F33", "text": "#F5ECE0", "textSoft": "#CDBFAE", "primary": "#93C9A8", "onPrimary": "#14231A", "accentSoft": "#3A2D1A", "accentText": "#F0C987", "sand": "#3A3128" }
+}

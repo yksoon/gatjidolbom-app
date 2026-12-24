@@ -10,7 +10,7 @@ import type { AuthStatus } from '@/lib/routeGuard';
 import { kakaoNativeLogout } from '@/auth/kakaoNative';
 import { judgeSessionError, setApiErrorHandler, type SessionVerdict } from '@/lib/sessionCheck';
 import { clearAppBadge } from '@/native/badge';
-import { clearWidgetState } from '@/native/widgetBridge';
+import { widgetSync } from '@/lib/widgetSync';
 import { usePush } from './usePush';
 import { useApp } from './useApp';
 import { t } from '@/i18n';
@@ -66,7 +66,7 @@ export const useAuth = create<AuthState>((set, get) => {
   const app = () => useApp.getState();
   const toSignedOut = () => {
     app().reset();
-    void clearWidgetState();
+    void widgetSync.teardown({ revoke: false });
     void clearAppBadge();
     set({ status: 'signedOut', userId: null, email: null, provider: 'unknown', hasSpace: null });
   };
@@ -76,6 +76,7 @@ export const useAuth = create<AuthState>((set, get) => {
     purging = true;
     try {
       app().stopRealtime();
+      await widgetSync.teardown({ revoke: false }); // 세션이 이미 무효라 서버 폐기는 건너뜀(토큰은 90일 미사용 만료)
       await usePush.getState().unregister();
       const client = getSupabase();
       if (client) await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
@@ -181,6 +182,7 @@ export const useAuth = create<AuthState>((set, get) => {
       set({ status: 'authed', userId: user.id, email: accountEmail(user), provider: detectAuthProvider(user), hasSpace: null });
       try {
         const sid = await fetchMySpaceId(client, user.id);
+        if (!sid) void widgetSync.teardown({ revoke: true }); // 공간 없음 확정(null)일 때만. 네트워크 오류(catch)는 지우지 않는다.
         set({ hasSpace: !!sid });
         if (sid) await app().init();
       } catch (e) {
@@ -197,6 +199,7 @@ export const useAuth = create<AuthState>((set, get) => {
     },
     signOut: async () => {
       app().stopRealtime();
+      await widgetSync.teardown({ revoke: true }); // 위젯 가족 정보·토큰 먼저 삭제, 세션이 살아 있을 때 서버 토큰 폐기(실패해도 진행)
       await usePush.getState().unregister(); // 세션이 살아 있을 때 이 기기 푸시 토큰 삭제
       const client = getSupabase();
       if (client) await client.auth.signOut().catch(() => undefined);
@@ -209,6 +212,7 @@ export const useAuth = create<AuthState>((set, get) => {
       // Apple 로그인 사용자는 먼저 Apple 연결을 해제한다(실패·취소면 여기서 중단, 계정은 그대로).
       if (needsAppleRevoke(get().provider, Platform.OS)) await revokeAppleBeforeDelete(client);
       app().stopRealtime();
+      await widgetSync.teardown({ revoke: false }); // 계정 삭제로 서버 토큰은 cascade 삭제
       await usePush.getState().unregister(); // 계정 삭제 시 토큰·설정·로그는 auth.users cascade 로도 정리된다
       await deleteMyAccount(client);
       await clearReviewAccountData().catch(() => undefined);

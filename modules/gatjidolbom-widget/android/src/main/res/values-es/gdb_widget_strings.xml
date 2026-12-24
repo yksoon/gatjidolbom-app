@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gdb_widget_small_label">Próximo cuidado</string>
+  <string name="gdb_widget_small_description">Próximo cuidado</string>
+  <string name="gdb_widget_medium_label">Cuidado y agenda</string>
+  <string name="gdb_widget_medium_description">Cuidado y agenda</string>
+</resources>

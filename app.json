@@ -2,7 +2,7 @@
   "expo": {
     "name": "같이돌봄",
     "slug": "gatjidolbom",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "gatjidolbom",
@@ -26,6 +26,11 @@
           "ko",
           "ja",
           "es"
+        ]
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.yksoon.gatjidolbom"
         ]
       }
     },
@@ -53,8 +58,18 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["en", "ko", "ja", "es"],
-            "android": ["en", "ko", "ja", "es"]
+            "ios": [
+              "en",
+              "ko",
+              "ja",
+              "es"
+            ],
+            "android": [
+              "en",
+              "ko",
+              "ja",
+              "es"
+            ]
           }
         }
       ],
@@ -145,7 +160,8 @@
           ]
         }
       ],
-      "expo-iap"
+      "expo-iap",
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": true,

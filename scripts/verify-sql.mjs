@@ -1,4 +1,4 @@
-// 마이그레이션 0001~0014 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
+// 마이그레이션 0001~0015 을 로컬 PGlite(WASM Postgres)에 적용해 문법·RLS·RPC 동작을 검증한다. (원격 DB 에는 접속하지 않음)
 // 사용: npm run verify:sql
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -34,6 +34,7 @@ await db.exec(sql('0011_checkin_with_members.sql'));
 await db.exec(sql('0012_timezone_locale.sql')); // 0012 는 멱등
 await db.exec(sql('0013_due_date_consent.sql')); // 0013 는 멱등
 await db.exec(sql('0014_schedule_time_window.sql')); // 0014 는 멱등
+await db.exec(sql('0015_widget_tokens.sql')); // 0015 는 멱등
 console.log('applied (0003~0006 twice):', files.join(', '));
 
 const A = '00000000-0000-0000-0000-00000000000a';
@@ -312,6 +313,94 @@ await fails(A, `update public.user_profiles set auth_provider='apple'`, /permiss
   const ck = (await db.query(`select conname from pg_constraint where conrelid='public.schedule_items'::regclass and contype='c' and pg_get_constraintdef(oid) like '%window_minutes%'`)).rows;
   assert.ok(ck.length >= 1, '0014 window_minutes check constraint');
   console.log('0014 schedule window checks OK');
+}
+
+// 0015: 위젯 토큰 (완료 전용, 소속·만료·폐기·중복 방지)
+{
+  const U1 = '00000000-0000-0000-0000-0000000000c1';
+  const U2 = '00000000-0000-0000-0000-0000000000c2';
+  const U3 = '00000000-0000-0000-0000-0000000000c3';
+  await db.exec(`insert into auth.users values ('${U1}','u1@x'),('${U2}','u2@x'),('${U3}','u3@x')`);
+  await as(U1, `select * from public.create_care_space_with_owner('위젯 가족', '엄마')`);
+  await as(U2, `select * from public.create_care_space_with_owner('남의 가족', '아빠')`);
+  const sp1 = (await as(U1, `select id from public.care_spaces`)).rows[0].id;
+  const sp2 = (await as(U2, `select id from public.care_spaces`)).rows[0].id;
+  const tok = 'a'.repeat(64);
+  const hash = (await db.query(`select encode(sha256(convert_to('${tok}','utf8')),'hex') h`)).rows[0].h;
+  const dow = (await db.query(`select extract(dow from (now() at time zone 'Asia/Seoul'))::int d`)).rows[0].d;
+  const today = (await db.query(`select to_char(now() at time zone 'Asia/Seoul','YYYY-MM-DD') d`)).rows[0].d;
+  const mk = async (sp, title, extra = '') => (await db.query(`insert into public.schedule_items (space_id, title, category, schedule_type, scheduled_time, recurrence_days ${extra ? ', ' + extra.split('=')[0] : ''}) values ('${sp}','${title}','nap','recurring','10:00','{0,1,2,3,4,5,6}' ${extra ? ', ' + extra.split('=')[1] : ''}) returning id`)).rows[0].id;
+  const item1 = await mk(sp1, '낮잠');
+  const itemOther = await mk(sp2, '남의 일정');
+  const itemOff = await mk(sp1, '쉬는 일정', 'is_active=false');
+  const itemNotToday = (await db.query(`insert into public.schedule_items (space_id, title, category, schedule_type, scheduled_time, recurrence_days) values ('${sp1}','다른 요일','nap','recurring','10:00','{${(dow + 1) % 7}}') returning id`)).rows[0].id;
+  // 등록: 테이블 직접 접근 불가, 형식·소유 검증
+  await fails(U1, `select * from public.widget_tokens`, /permission denied/);
+  await fails(U1, `insert into public.widget_tokens (token_hash, user_id, platform) values ('${hash}','${U1}','ios')`, /permission denied/);
+  await db.exec('set role anon');
+  await assert.rejects(() => db.query(`select * from public.widget_tokens`), /permission denied/);
+  await assert.rejects(() => db.query(`select public.register_widget_token('${hash}','ios')`), /permission denied/);
+  await assert.rejects(() => db.query(`select public._widget_user('${tok}')`), /permission denied/);
+  await db.exec('reset role');
+  await fails(U1, `select public.register_widget_token('xyz','ios')`, /올바르지 않은/);
+  await fails(U1, `select public.register_widget_token('${hash}','web')`, /플랫폼/);
+  await as(U1, `select public.register_widget_token('${hash}','ios')`);
+  await as(U1, `select public.register_widget_token('${hash}','ios')`); // 재등록 멱등
+  await fails(U2, `select public.register_widget_token('${hash}','ios')`, /이미 사용 중/);
+  assert.equal((await db.query(`select count(*)::int n from public.widget_tokens`)).rows[0].n, 1);
+  const raw = JSON.stringify((await db.query(`select * from public.widget_tokens`)).rows);
+  assert.ok(!raw.includes(tok), '토큰 원문은 저장되지 않는다');
+  // 사용자당 5개 유지
+  for (let i = 0; i < 7; i++) await as(U1, `select public.register_widget_token($1,'ios')`, [i.toString(16).repeat(64)]);
+  assert.equal((await db.query(`select count(*)::int n from public.widget_tokens where user_id = '${U1}'`)).rows[0].n, 5);
+  await as(U1, `select public.register_widget_token('${hash}','ios')`);
+  // anon: 완료 전용 RPC 호출
+  const anon = async (sqlText, params) => { await db.exec('set role anon'); try { return (await db.query(sqlText, params)).rows[0]; } finally { await db.exec('reset role'); } };
+  const done = (id, d = today, t = tok) => anon(`select public.widget_complete($1, $2, $3) r`, [t, id, d]).then((x) => x.r);
+  assert.equal((await anon(`select public.widget_done_ids($1) r`, [tok])).r.status, 'ok');
+  assert.deepEqual((await anon(`select public.widget_done_ids($1) r`, [tok])).r.done_ids, []);
+  assert.equal((await anon(`select public.widget_done_ids($1) r`, ['b'.repeat(64)])).r.status, 'unauthorized'); // 위조
+  assert.equal((await done(item1, today, 'b'.repeat(64))).status, 'unauthorized');
+  assert.equal((await done(item1, today, '')).status, 'unauthorized');
+  assert.equal((await done(itemOther)).status, 'gone'); // 다른 공간 일정
+  assert.equal((await done(itemOff)).status, 'gone'); // 쉬는 중
+  assert.equal((await done(itemNotToday)).status, 'gone'); // 오늘 해당 없음
+  assert.equal((await done('00000000-0000-0000-0000-0000000000ff')).status, 'gone');
+  assert.equal((await done(item1, '2020-01-01')).status, 'stale'); // 날짜 다름
+  assert.equal((await done(item1, 'garbage')).status, 'stale');
+  assert.equal((await db.query(`select count(*)::int n from public.checkin_logs where schedule_item_id = '${item1}'`)).rows[0].n, 0);
+  const ok1 = await done(item1);
+  assert.equal(ok1.status, 'ok');
+  assert.deepEqual(ok1.done_ids, [item1]);
+  // 연속 탭·동시 요청: 기록은 1건
+  const rs = await Promise.all([done(item1), done(item1), done(item1)]);
+  assert.ok(rs.every((r) => r.status === 'already'));
+  assert.equal((await db.query(`select count(*)::int n, min(actor_user_id::text) a, min(cardinality(with_user_ids))::int w from public.checkin_logs where schedule_item_id = '${item1}'`)).rows[0].n, 1);
+  const lg = (await db.query(`select actor_user_id a, with_user_ids w, category c, time_slot s from public.checkin_logs where schedule_item_id = '${item1}'`)).rows[0];
+  assert.deepEqual([lg.a, lg.w, lg.c], [U1, [], 'nap']);
+  assert.ok(['weekday_day','weekday_evening','night','weekend'].includes(lg.s));
+  // 위젯 토큰으로는 다른 어떤 것도 못 한다(테이블·일반 RPC)
+  await db.exec('set role anon');
+  await assert.rejects(() => db.query(`select count(*)::int n from public.checkin_logs`), /permission denied/); // anon 은 기록을 읽지 못한다
+  await assert.rejects(() => db.query(`select * from public.schedule_items`), /permission denied/);
+  await db.exec('reset role');
+  // 만료(90일 미사용), 폐기
+  await db.exec(`update public.widget_tokens set last_used_at = now() - interval '91 days' where token_hash = '${hash}'`);
+  assert.equal((await done(item1)).status, 'unauthorized');
+  await db.exec(`update public.widget_tokens set last_used_at = now() - interval '2 days' where token_hash = '${hash}'`);
+  assert.equal((await anon(`select public.widget_done_ids($1) r`, [tok])).r.status, 'ok');
+  assert.ok((await db.query(`select last_used_at > now() - interval '1 hour' f from public.widget_tokens where token_hash = '${hash}'`)).rows[0].f, '하루 지나면 last_used_at 갱신');
+  await as(U2, `select public.revoke_widget_token('${hash}')`); // 남의 것은 지워지지 않는다
+  assert.equal((await db.query(`select count(*)::int n from public.widget_tokens where token_hash = '${hash}'`)).rows[0].n, 1);
+  await as(U1, `select public.revoke_widget_token('${hash}')`);
+  assert.equal((await done(item1)).status, 'unauthorized');
+  // 공간이 없어지면(탈퇴) 토큰도 사라진다
+  await as(U1, `select public.register_widget_token('${hash}','ios')`);
+  await as(U1, `select public.delete_my_account()`);
+  assert.equal((await db.query(`select count(*)::int n from public.widget_tokens where user_id = '${U1}'`)).rows[0].n, 0);
+  await as(U2, `select public.delete_my_account()`);
+  await db.exec(`delete from auth.users where id = '${U3}'`);
+  console.log('0015 widget_tokens checks OK');
 }
 const pub = (await db.query(`select tablename from pg_publication_tables where pubname='supabase_realtime' order by 1`)).rows.map((r) => r.tablename);
 assert.deepEqual(pub, ['care_spaces', 'checkin_logs', 'schedule_items', 'space_members', 'task_weights']);

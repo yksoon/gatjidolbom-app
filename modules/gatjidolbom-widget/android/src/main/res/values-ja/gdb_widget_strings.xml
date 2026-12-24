@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gdb_widget_small_label">次のケア</string>
+  <string name="gdb_widget_small_description">次のケア</string>
+  <string name="gdb_widget_medium_label">次のケアと予定</string>
+  <string name="gdb_widget_medium_description">次のケアと予定</string>
+</resources>
