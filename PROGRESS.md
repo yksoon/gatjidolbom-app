@@ -4,7 +4,8 @@
   - Android AAB /archive/gatjidolbom-app/1.1.1-20261224-112850.aab (미제출). 서명: credentials.json 다중 타깃(app·GatjidolbomWidgetExtension), 프로필 gatjidolbom-appgroup-20261224·gatjidolbom-widget-20261224, 이전 파일은 secrets/gatjidolbom-ios-cert에 .bak-20261224.
   - **iOS 심사 제출 완료 (2026-12-24):** 사용자 TestFlight 확인 후 제출, 버전 fe293db2-e72f-456f-8c2f-2ccb3927b779, releaseType AFTER_APPROVAL(처음 12-31 예약 → 사용자 결정으로 승인 즉시 출시). 위젯 이미지 2번째, Duo는 10장 한도라 폐지된 기여도 장면(04) outer·inner 제거. 심사 메모를 현재 앱에 맞게 정정(아기 정보·맞춤형 광고·언어 설정·돌봄 기록).
   - **1차 반려 → 재제출 (2026-12-24 20:11 KST):** 사유는 연령 등급 Advertising이 "아니오"(AdMob 있음). 메타데이터만 advertising=true로 수정(등급 4+ 유지), 같은 빌드 25 재제출, WAITING_FOR_REVIEW. 광고가 있는 동안 이 값은 계속 "예"여야 한다.
-  - 대기: Android alpha 제출(12-31까지 기다릴 필요 없음, 사용자 확인 후. 노트 5로케일·phone 이미지에 위젯 추가, Play 데이터 보안 양식 대조) → main 병합·push, 승인 후 태그 v1.1.1. Duo 02 장면에 옛 '×1.6' 칩이 남아 있어 다음 버전 때 재촬영.
+  - **Android alpha 제출 완료 (2026-12-24):** 1.1.1 versionCode 13(런타임 a6e6f93c), 노트 5로케일, phone 스크린샷 6장(위젯 2번째). Android 위젯 실기기 미확인 → 테스터 확인 필요.
+  - 대기: iOS 승인 → 태그 v1.1.1(annotated)·main 병합·push. Android 위젯 실기기 확인. Duo 02 장면에 옛 '×1.6' 칩이 남아 있어 다음 버전 때 재촬영.
 - **완료 (2026-12-23, 설정 '별점 남기기' 링크, QA PASS 617, 커밋 7b5f2a1, iOS OTA·push 완료):** iOS 전용(STORE_REVIEW_PLATFORMS), App Store 리뷰 작성 페이지 연결, 4개 언어. 리액션 테스트는 자정 직후 실패하던 것을 KST 14:00 고정으로 수정.
   - 변경: src/config/features.ts, src/lib/storeReviewLink.ts, (tabs)/settings.tsx, i18n 4개, 테스트. OTA: iOS만 61485f07 그룹 d2f73f67-3332-46e4-a14c-f1961100b4d1(Android 미배포). 태그 v1.1.0: 8754a9c → 7b5f2a1.
   - 다음: 자동 별점 팝업은 로컬 브랜치 feature/store-review(커밋 7ae1f05, worktree /projects/gatjidolbom-app-review)에 준비, 1.1.1 네이티브 빌드 때 병합. 실기기에서 링크 확인 필요.
