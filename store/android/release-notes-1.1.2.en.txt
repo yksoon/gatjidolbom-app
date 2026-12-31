@@ -1,0 +1,5 @@
+<en-US>
+· Long-press the app icon to see up to 2 of today's past or upcoming care items
+· Pick one to open the app and mark it done. You can undo it for a moment
+· Notes you add when completing care now show in Care Records
+</en-US>

@@ -26,6 +26,8 @@ import { useToday } from '@/store/useToday';
 import { radius, touch, useTheme, useThemedStyles, type Theme } from '@/theme';
 import { t } from '@/i18n';
 import { KstNotice } from '@/components/KstNotice';
+import { ShortcutNotice } from '@/components/ShortcutNotice';
+import { useShortcutNotice } from '@/store/useShortcutNotice';
 
 const PREVIEW_COUNT = 2;
 
@@ -56,6 +58,7 @@ export default function TodayScreen() {
     const its = todayItems.filter((i) => i.category === category);
     return { category, total: its.length, done: its.filter((i) => logsForItemOnDate(logs, i.id, key).length > 0).length };
   });
+  const noticeId = useShortcutNotice((s) => s.notice?.id ?? null);
   const [expanded, setExpanded] = useState(false);
   const [sheet, setSheet] = useState(false);
   const pulse = useDonePulse();
@@ -85,7 +88,7 @@ export default function TodayScreen() {
   };
 
   return (
-    <Screen banner onTouchStart={review.onTouchStart} onRefresh={pullRefresh} refreshing={refreshing} overlay={<DonePulse visible={pulse.visible} pulseKey={pulse.pulseKey} label={t('today.donePulse')} />} aside={<>
+    <Screen banner scrollToTopKey={noticeId} onTouchStart={review.onTouchStart} onRefresh={pullRefresh} refreshing={refreshing} overlay={<DonePulse visible={pulse.visible} pulseKey={pulse.pulseKey} label={t('today.donePulse')} />} aside={<>
       <PushPromptCard />
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 6 }}>
@@ -137,6 +140,7 @@ export default function TodayScreen() {
         </Card>
       ) : null}
     </>}>
+      <ShortcutNotice />
       <View style={styles.sectionHead}>
         <H2>{t('today.pendingTitle')}{view.pending.length ? ` (${view.pending.length})` : ''}</H2>
         <Pressable testID="quick-log-open" accessibilityRole="button" onPress={() => setSheet(true)} style={styles.quickBtn}>

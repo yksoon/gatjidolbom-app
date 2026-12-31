@@ -1,0 +1,5 @@
+<es-419>
+· Mantén pulsado el icono de la app para ver hasta 2 cuidados de hoy, pasados o próximos
+· Elige uno para abrir la app y registrarlo como completado. Puedes deshacerlo un momento
+· Las notas que escribes al completar un cuidado ahora aparecen en Registro de cuidados
+</es-419>

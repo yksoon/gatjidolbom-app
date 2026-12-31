@@ -236,6 +236,14 @@
     "gone": "This task no longer exists",
     "failed": "Could not complete it. Please check in the app"
   },
+  "quickActions": {
+    "title": "Done · {{title}}",
+    "subtitle": "{{time}} task",
+    "undo": "Undo",
+    "undone": "Completion undone",
+    "undoFailed": "Could not undo it. Please try again from the completed card",
+    "stale": "The schedule has changed. Please check the list in the app"
+  },
   "iap": {
     "verifyFailed": "Could not verify the purchase. Please try again in a moment. If you were already charged, tap \"Restore purchase\".",
     "productUnavailable": "Product info is unavailable right now. Please try again in a moment.",

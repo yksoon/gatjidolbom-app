@@ -1,0 +1,8 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["GatjidolbomShortcutsModule"],
+    "appDelegateSubscribers": ["GatjidolbomShortcutsAppDelegate"]
+  },
+  "android": { "modules": ["com.yksoon.gatjidolbom.shortcuts.GatjidolbomShortcutsModule"] }
+}

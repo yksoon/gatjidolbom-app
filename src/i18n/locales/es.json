@@ -236,6 +236,14 @@
     "gone": "Esta tarea ya no existe",
     "failed": "No se pudo completar. Revísalo en la app"
   },
+  "quickActions": {
+    "title": "Hecho · {{title}}",
+    "subtitle": "Tarea de las {{time}}",
+    "undo": "Deshacer",
+    "undone": "Se deshizo la tarea completada",
+    "undoFailed": "No se pudo deshacer. Inténtalo de nuevo desde la tarjeta completada",
+    "stale": "La agenda ha cambiado. Revisa la lista en la app"
+  },
   "iap": {
     "verifyFailed": "No se pudo verificar la compra. Inténtalo de nuevo en un momento. Si ya se cobró, toca \"Restaurar compra\".",
     "productUnavailable": "La información del producto no está disponible ahora. Inténtalo de nuevo en un momento.",

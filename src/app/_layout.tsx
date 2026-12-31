@@ -20,12 +20,14 @@ import { logAppDiagnostics } from '@/lib/diagnostics';
 import { configureNotifications, registerScheduleActions } from '@/native/push';
 import { scheduleActionsTogether } from '@/lib/scheduleActions';
 import '@/native/notificationResponse'; // 알림 응답 리스너(모듈 최상위 1회 등록)
+import '@/native/shortcutResponse'; // 앱 아이콘 바로가기 선택 처리(모듈 최상위 1회 등록)
 import { useApp } from '@/store/useApp';
 import { useAdConsent } from '@/store/useAdConsent';
 import { useAuth } from '@/store/useAuth';
 import { usePush } from '@/store/usePush';
 import { useToday } from '@/store/useToday';
 import { useWidgetSync } from '@/hooks/useWidgetSync';
+import { useQuickActionsSync } from '@/hooks/useQuickActionsSync';
 import { useTheme, useThemeStore } from '@/theme';
 import { applyLanguagePref, currentLocale, i18n, syncLanguageWithDevice } from '@/i18n';
 import { useLanguageStore } from '@/i18n/languagePref';
@@ -261,6 +263,7 @@ export default function RootLayout() {
   useAdConsentGather();
   const lang = useAppLanguage();
   useWidgetSync(lang);
+  useQuickActionsSync(lang);
   return (
     <SafeAreaProvider>
       <SimInsetsGate>

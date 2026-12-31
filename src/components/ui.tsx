@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { refreshHaptic } from '@/native/haptics';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,12 +21,20 @@ export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const screenAvoidProps = { enabled: Platform.OS === 'android', behavior: 'padding' as const };
 
 /** 인셋은 react-native-safe-area-context 로만 처리한다 (Edge-to-Edge). */
-export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing, aside, overlay, onTouchStart }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean; aside?: React.ReactNode; overlay?: React.ReactNode; onTouchStart?: () => void }) {
+export function Screen({ children, header, scroll = true, banner = false, onRefresh, refreshing, aside, overlay, onTouchStart, scrollToTopKey }: { children: React.ReactNode; header?: React.ReactNode; scroll?: boolean; banner?: boolean; onRefresh?: () => Promise<void>; refreshing?: boolean; aside?: React.ReactNode; overlay?: React.ReactNode; onTouchStart?: () => void; scrollToTopKey?: number | null }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { split, rail, railWidth } = useLayoutMode();
   const inRail = useInRail();
+  // scrollToTopKey 가 새 값(안내 id 등)으로 바뀌면 스크롤 영역을 맨 위로 올린다(스크롤이 내려간 채 열려도 맨 위 안내가 보이게)
+  const mainRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  const leftRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  const rightRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    if (scrollToTopKey == null) return;
+    for (const r of [mainRef, leftRef, rightRef]) r.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollToTopKey]);
   const scrollProps = {
     keyboardShouldPersistTaps: 'handled' as const,
     keyboardDismissMode: Platform.OS === 'ios' ? ('interactive' as const) : ('on-drag' as const),
@@ -42,11 +50,11 @@ export function Screen({ children, header, scroll = true, banner = false, onRefr
       {useSplit ? (
         // 분할: 1:1 두 열(힌지가 거터에 떨어짐), 각 열 독립 스크롤. 배너는 두 열 아래 한 곳.
         <View style={styles.splitRow}>
-          <ScrollView testID="split-left" style={styles.splitCol} contentContainerStyle={[styles.splitContent, banner && styles.contentWithBanner]} {...scrollProps}>{aside}</ScrollView>
-          <ScrollView testID="split-right" style={styles.splitCol} contentContainerStyle={[styles.splitContent, banner && styles.contentWithBanner]} {...scrollProps}>{children}</ScrollView>
+          <ScrollView ref={leftRef} testID="split-left" style={styles.splitCol} contentContainerStyle={[styles.splitContent, banner && styles.contentWithBanner]} {...scrollProps}>{aside}</ScrollView>
+          <ScrollView ref={rightRef} testID="split-right" style={styles.splitCol} contentContainerStyle={[styles.splitContent, banner && styles.contentWithBanner]} {...scrollProps}>{children}</ScrollView>
         </View>
       ) : scroll ? (
-        <ScrollView contentContainerStyle={[styles.content, banner && styles.contentWithBanner]} {...scrollProps}>
+        <ScrollView ref={mainRef} contentContainerStyle={[styles.content, banner && styles.contentWithBanner]} {...scrollProps}>
           {aside}
           {children}
         </ScrollView>
