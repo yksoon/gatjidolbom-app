@@ -1,9 +1,9 @@
 # 같이돌봄 (gatjidolbom-app) Progress Tracker
-- **구현 완료·배포 승인 대기 (2026-12-31, 로컬 커밋만, push·OTA·빌드 안 함):**
-  - 1단계(브랜치 feature/record-memo-together 9e283aa, QA PASS 686): 돌봄기록 완료 메모 표시(RecordRow), iOS 알림 '함께 완료'(본인 외 구성원 1명일 때만), quickDone 공간 시간대 판정. fingerprint 1.1.1과 동일(54a53a35/a6e6f93c) → JS-OTA 가능.
-  - 2단계(브랜치 feature/quick-actions-1.1.2, 1단계 포함, QA PASS 723): 앱 아이콘 길게 누르기 → 오늘 지난/다가오는 일정 최대 2개 완료 + 6초 되돌리기. 로컬 모듈 modules/gatjidolbom-shortcuts, 버전 1.1.2, fingerprint iOS 29b7e82f / Android 142dfa1c → **네이티브 빌드 필요**. Kotlin 컴파일 통과, Swift 미컴파일(맥북 빌드 때 확인).
-  - 승인 대기: 1단계 OTA(전에 1.1.1 iOS 출시 여부 확인, 1.1.0 백포트 여부), 1.1.2 빌드·제출. SQL·Edge·개인정보 변경 없음.
-  - 미확인: 실기기 전부(알림 버튼, 종료 상태에서 바로가기, 로그아웃 후 항목 제거). Android 푸시는 FCM 설정이 없어 안 올 것으로 추정(별도 작업).
+- **1.1.1 OTA 완료·1.1.2 TestFlight 확인 중 (2026-12-31):**
+  - 1.1.1 OTA(9e283aa, 기록 메모 표시·iOS 알림 '함께 완료'): iOS 54a53a35 그룹 be462f32-731b-4d92-bc7f-90c15447902a / Android a6e6f93c 그룹 5da241f7-dfad-40b8-ae7d-57716fe1b432. iOS 1.1.1 READY_FOR_SALE 확인, 태그 v1.1.1=9e283aa, main ff·push 완료.
+  - 1.1.2(feature/quick-actions-1.1.2, 앱 아이콘 길게 눌러 완료, modules/gatjidolbom-shortcuts): iOS 빌드 27 런타임 9245876e TestFlight 내부 테스트 가능(IPA /archive/gatjidolbom-app-quickactions/1.1.2-production-20261231-1214.ipa). 빌드 26은 메뉴 아이콘이 물음표로 나와 SF Symbol로 교체(61b9b8f). Android vc14 런타임 142dfa1c AAB /archive/gatjidolbom-app-quickactions/1.1.2-20261231-114845.aab(미제출).
+  - 승인 대기: 1.1.0 백포트 OTA(ota/1.1.0 477a0d9, worktree gatjidolbom-app-110, QA PASS 628, 자동 모드 권한 검사가 배포 차단) → 이후 브랜치 push·v1.1.0 태그 이동. 1.1.2 심사·Play 제출.
+  - 미확인: 빌드 27 아이콘·바로가기 완료·되돌리기 실기기, 알림 '함께 완료' 실기기. SQL·Edge·개인정보 변경 없음.
 - **진행 중 (2026-12-24, 1.1.1 홈 화면 위젯, 브랜치 feature/widget-1.1.1, push 전):** '다음 돌봄' 작게·중간(iOS 17+, Android Glance). 완료 버튼=앱 열지 않고 완료, 바깥=앱 열기. 별점 팝업(feature/store-review) 병합 포함, 지난 일정 60분 유지. QA: tsc·lint·test 675·web export·verify:sql·Android 컴파일 통과.
   - 원격 완료: SQL 0015 운영 적용, 방침 4개 언어 게시(yksoon 525aa98, 시행일은 사용자 결정으로 12-31→**2026-12-24**로 변경), iOS 빌드 25 TestFlight 내부 테스트 가능(런타임 54a53a35), IPA /archive/gatjidolbom-app/1.1.1-production-20261224-1123.ipa.
   - Android AAB /archive/gatjidolbom-app/1.1.1-20261224-112850.aab (미제출). 서명: credentials.json 다중 타깃(app·GatjidolbomWidgetExtension), 프로필 gatjidolbom-appgroup-20261224·gatjidolbom-widget-20261224, 이전 파일은 secrets/gatjidolbom-ios-cert에 .bak-20261224.
