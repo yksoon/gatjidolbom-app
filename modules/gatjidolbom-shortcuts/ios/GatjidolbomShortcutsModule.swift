@@ -76,7 +76,7 @@ public class GatjidolbomShortcutsModule: Module {
                     type: it.id,
                     localizedTitle: it.title,
                     localizedSubtitle: it.subtitle,
-                    icon: UIApplicationShortcutIcon(type: .taskCompleted),
+                    icon: UIApplicationShortcutIcon(systemImageName: "checkmark.circle"),
                     userInfo: info
                 )
             }
