@@ -1,6 +1,6 @@
-# 같이돌봄 1.1.2 — 새로운 기능 (App Store What's New) [초안, 승인 대기]
+# 같이돌봄 1.1.2 — 새로운 기능 (App Store What's New) [제출 완료 2026-12-31]
 
-> 상태: 문안 초안. 실제 스토어 반영·제출은 사용자 승인 후. 글자 수는 언어별 500자 이하로 맞춤(Play 기준과 동일).
+> 상태: 2026-12-31 App Store Connect 반영·심사 제출. 글자 수는 언어별 500자 이하로 맞춤(Play 기준과 동일).
 > '함께 완료' 알림 버튼은 iOS 전용이다. Android 노트(`store/android/release-notes-1.1.2.*.txt`)에는 넣지 않았다.
 
 ## 한국어 (ko)
@@ -11,18 +11,18 @@
 
 ## English (en)
 - Long-press the app icon to see up to 2 of today's past or upcoming care items.
-- Pick one to open the app and mark it done. You can undo it for a moment.
-- Notes you add when completing care now show in Care Records.
-- On iPhone, long-press a notification to tap "Done together". It appears when one other person shares the care.
+- Pick one to open the app and mark it done. You can undo it for a few seconds.
+- Notes you add when completing care now show in the Care log.
+- On iPhone, long-press a notification to tap "Done together". It appears when you share the space with one other person.
 
 ## 日本語 (ja)
 - アプリアイコンを長押しすると、今日の過ぎた予定とこれからの予定を最大2つ表示します。
-- 予定を選ぶとアプリが開き、完了として記録されます。しばらくは取り消しもできます。
+- 予定を選ぶとアプリが開き、完了として記録されます。数秒間は取り消しもできます。
 - ケアを完了するときに書いたメモが、ケア記録に表示されるようになりました。
 - iPhoneでは通知を長押しして「一緒に完了」を選べます。一緒にケアする相手が1人のときに表示されます。
 
 ## Español (es)
 - Mantén pulsado el icono de la app para ver hasta 2 cuidados de hoy, pasados o próximos.
-- Elige uno para abrir la app y registrarlo como completado. Puedes deshacerlo un momento.
+- Elige uno para abrir la app y registrarlo como completado. Puedes deshacerlo durante unos segundos.
 - Las notas que escribes al completar un cuidado ahora aparecen en Registro de cuidados.
-- En iPhone, mantén pulsada una notificación para elegir "Hecho juntos". Aparece cuando comparte el cuidado una persona más.
+- En iPhone, mantén pulsada una notificación para elegir "Hecho juntos". Aparece cuando compartes el espacio con una sola persona más.

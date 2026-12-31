@@ -22,8 +22,11 @@ Settings tab > "회원 탈퇴" (Delete account) > confirm twice. The account and
 **Children's data**
 Parents may optionally enter a baby's name or nickname and birth date (or due date) so the Today tab can show how many days the family has been together. A due date is stored only after a separate explicit consent, which can be withdrawn at any time. This information is visible only to members of the private family space and is not used for advertising or analytics. No photos of children are collected. Only the adult users sign in. The app is not directed to children and has no Kids Category listing.
 
-**Home Screen widget (new in 1.1.1, iOS 17 or later)**
+**Home Screen widget (iOS 17 or later)**
 Two widgets (small and medium) show the next care item. Open the app once after signing in so the widget can load the schedule, then add the widget from the Home Screen. Tapping "완료" (Done) records the care item without opening the app; tapping anywhere else opens the app. The widget uses a separate token that can only read today's completion status and mark a care item as done; it cannot sign in to the account. The token is removed from the device on sign-out.
+
+**Home Screen quick actions (new in 1.1.2)**
+Long-press the app icon to see up to two of today's unfinished care items (the most recent past one and the next one). Open the app once after signing in and have at least one unfinished item scheduled for today so the items appear. Choosing one opens the app, records the item as done and shows an Undo button for 6 seconds. The items are removed on sign-out.
 
 **Advertising**
 Google AdMob banner ads for the free plan only: personalized ads allowed (consent via Google UMP where required), no App Tracking Transparency prompt, no IDFA access. No ad is shown next to the check-in button, on login, onboarding or bottom sheets. There is no in-app purchase or subscription in this version.

@@ -3,8 +3,9 @@
   - 1.1.1 OTA(9e283aa, 기록 메모 표시·iOS 알림 '함께 완료'): iOS 54a53a35 그룹 be462f32-731b-4d92-bc7f-90c15447902a / Android a6e6f93c 그룹 5da241f7-dfad-40b8-ae7d-57716fe1b432. iOS 1.1.1 READY_FOR_SALE 확인, 태그 v1.1.1=9e283aa, main ff·push 완료.
   - 1.1.2(feature/quick-actions-1.1.2, 앱 아이콘 길게 눌러 완료, modules/gatjidolbom-shortcuts): iOS 빌드 27 런타임 9245876e TestFlight 내부 테스트 가능(IPA /archive/gatjidolbom-app-quickactions/1.1.2-production-20261231-1214.ipa). 빌드 26은 메뉴 아이콘이 물음표로 나와 SF Symbol로 교체(61b9b8f). Android vc14 런타임 142dfa1c AAB /archive/gatjidolbom-app-quickactions/1.1.2-20261231-114845.aab(미제출).
   - 1.1.0 백포트 OTA 완료(ota/1.1.0 477a0d9, QA PASS 628): iOS 61485f07 그룹 6e688db3-9884-49d4-9182-3bf1239a102b / Android 6ad8ff7c 그룹 27952efa-e32f-4223-883b-373994e93f1b. 브랜치 push, 태그 v1.1.0 7b5f2a1→477a0d9 이동.
-  - 승인 대기: 1.1.2 iOS 심사 제출·Android Play 제출(사용자 빌드 27 실기기 확인 후).
-  - 미확인: 빌드 27 아이콘·바로가기 완료·되돌리기 실기기, 알림 '함께 완료' 실기기. SQL·Edge·개인정보 변경 없음.
+  - **1.1.2 제출 완료 (2026-12-31, 사용자 실기기 확인 후):** iOS 빌드 27 심사 제출(버전 7c57fd2a-404e-4ada-a804-b8b0fedf6f18, submission c9659e72-2c68-45b6-b604-5ecb56b28203, AFTER_APPROVAL). Android vc14 alpha completed(노트 5로케일). 스크린샷은 1.1.1 그대로.
+  - 다음: iOS 승인 → 태그 v1.1.2(annotated)·main ff 병합·push. 이후 OTA는 N(1.1.2)+N-1(1.1.1).
+  - 사용자가 빌드 27 실기기 확인("잘 된다"). Android 바로가기 실기기는 미확인 → 테스터 확인 필요. SQL·Edge·개인정보 변경 없음.
 - **진행 중 (2026-12-24, 1.1.1 홈 화면 위젯, 브랜치 feature/widget-1.1.1, push 전):** '다음 돌봄' 작게·중간(iOS 17+, Android Glance). 완료 버튼=앱 열지 않고 완료, 바깥=앱 열기. 별점 팝업(feature/store-review) 병합 포함, 지난 일정 60분 유지. QA: tsc·lint·test 675·web export·verify:sql·Android 컴파일 통과.
   - 원격 완료: SQL 0015 운영 적용, 방침 4개 언어 게시(yksoon 525aa98, 시행일은 사용자 결정으로 12-31→**2026-12-24**로 변경), iOS 빌드 25 TestFlight 내부 테스트 가능(런타임 54a53a35), IPA /archive/gatjidolbom-app/1.1.1-production-20261224-1123.ipa.
   - Android AAB /archive/gatjidolbom-app/1.1.1-20261224-112850.aab (미제출). 서명: credentials.json 다중 타깃(app·GatjidolbomWidgetExtension), 프로필 gatjidolbom-appgroup-20261224·gatjidolbom-widget-20261224, 이전 파일은 secrets/gatjidolbom-ios-cert에 .bak-20261224.
