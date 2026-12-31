@@ -17,14 +17,18 @@ export async function handleNotification(n: Notifications.Notification) {
   return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
 }
 
+/** 일정 알림 버튼 등록(식별자에 ':'·'-' 금지). '함께 완료'는 본인 외 구성원이 정확히 1명일 때만 붙인다. Android 는 등록하지 않아 버튼이 없다. */
+export function registerScheduleActions(together: boolean): void {
+  if (Platform.OS !== 'ios') return;
+  const options = { opensAppToForeground: QUICK_DONE_OPENS_APP, isAuthenticationRequired: true };
+  void Notifications.setNotificationCategoryAsync('schedule_done', [
+    { identifier: 'done', buttonTitle: t('push.doneAction'), options },
+    ...(together ? [{ identifier: 'done_together', buttonTitle: t('push.doneTogetherAction'), options }] : []),
+  ]).catch(() => undefined);
+}
+
 export function configureNotifications(): void {
   Notifications.setNotificationHandler({ handleNotification });
-  if (Platform.OS === 'ios') {
-    // 일정 알림의 '완료' 버튼 (식별자에 ':'·'-' 금지). Android 는 등록하지 않아 버튼이 없다.
-    void Notifications.setNotificationCategoryAsync('schedule_done', [
-      { identifier: 'done', buttonTitle: t('push.doneAction'), options: { opensAppToForeground: QUICK_DONE_OPENS_APP, isAuthenticationRequired: true } },
-    ]).catch(() => undefined);
-  }
   if (Platform.OS === 'android') {
     void Notifications.setNotificationChannelAsync('default', {
       name: t('push.channelName'),

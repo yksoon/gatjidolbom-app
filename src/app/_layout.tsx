@@ -17,7 +17,8 @@ import { resolveRoute } from '@/lib/routeGuard';
 import { useOrientationPolicy } from '@/hooks/useOrientationPolicy';
 import { useLayoutDiagnostics } from '@/hooks/useLayoutMode';
 import { logAppDiagnostics } from '@/lib/diagnostics';
-import { configureNotifications } from '@/native/push';
+import { configureNotifications, registerScheduleActions } from '@/native/push';
+import { scheduleActionsTogether } from '@/lib/scheduleActions';
 import '@/native/notificationResponse'; // 알림 응답 리스너(모듈 최상위 1회 등록)
 import { useApp } from '@/store/useApp';
 import { useAdConsent } from '@/store/useAdConsent';
@@ -154,6 +155,18 @@ function usePushSync() {
   useEffect(() => {
     configureNotifications();
   }, []);
+  // 알림 버튼: 본인 외 구성원이 정확히 1명일 때만 '함께 완료' 추가. 구성원 수·언어가 바뀌면 다시 등록한다.
+  const members = useApp((s) => s.members);
+  const [lang, setLang] = React.useState(currentLocale());
+  useEffect(() => {
+    const on = () => setLang(currentLocale());
+    i18n.on('languageChanged', on);
+    return () => i18n.off('languageChanged', on);
+  }, []);
+  const together = scheduleActionsTogether({ status, ready, hasSpace, userId, members });
+  useEffect(() => {
+    if (together !== null) registerScheduleActions(together);
+  }, [together, lang]);
   useEffect(() => {
     if (status === 'authed' && hasSpace === true && ready && repoKind === 'supabase' && userId) void usePush.getState().sync(userId);
   }, [status, hasSpace, ready, repoKind, userId]);

@@ -15,6 +15,12 @@ export function recordWho(log: Pick<CheckinLog, 'actor_user_id' | 'with_user_ids
   return members.filter((m) => ids.includes(m.user_id));
 }
 
+/** 완료 때 적은 메모. 빠른 기록·삭제된 일정은 note 가 이미 제목이라 중복 표시하지 않는다(useDayRecords.recordTitle). */
+export function recordMemo(log: Pick<CheckinLog, 'schedule_item_id' | 'note'>, title: string): string | null {
+  const note = log.note?.trim();
+  return log.schedule_item_id && note && note !== title ? note : null;
+}
+
 /**
  * 돌봄 기록 한 줄: 시간 · 카테고리 칩 · 제목 · 이름표(엄마/아빠/함께) · 리액션.
  * 사람별 수치·순위 없이 '누가 했는지'만 보여 준다. 본인이 참여한 기록엔 리액션을 남길 수 없다(DoneCard 와 동일).
@@ -28,11 +34,14 @@ export function RecordRow({ log, title, members, currentUserId, onReact }: {
   const names = who.length ? who.map((m) => m.display_name) : [t('common.family')];
   const time = formatClock(timeLabel(new Date(log.checked_at)));
   const participant = participantsOf(log).includes(currentUserId);
-  const a11y = t(names.length > 1 ? 'records.rowA11yTogether' : 'records.rowA11y', { time, title, who: names.join('·') });
+  const memo = recordMemo(log, title);
+  const a11yBase = t(names.length > 1 ? 'records.rowA11yTogether' : 'records.rowA11y', { time, title, who: names.join('·') });
+  const a11y = memo ? `${a11yBase}. ${memo}` : a11yBase;
   return (
     <View style={styles.card} testID={`record-${log.id}`} accessible accessibilityLabel={a11y}>
       <CardMetaRow time={time} category={`${CATEGORY_EMOJI[log.category]} ${CATEGORY_LABEL[log.category]}`} />
       <Text style={styles.title}>{title}</Text>
+      {memo ? <Text testID={`record-note-${log.id}`} style={styles.memo}>{memo}</Text> : null}
       <View style={styles.names} importantForAccessibility="no-hide-descendants">
         {who.length ? who.map((m) => {
           const tone = memberTone(colors, memberIndex(members, m.user_id));
@@ -69,6 +78,7 @@ export function RecordRow({ log, title, members, currentUserId, onReact }: {
 const makeStyles = ({ colors }: Theme) => StyleSheet.create({
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 12, gap: 8 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
+  memo: { fontSize: 13, color: colors.textSoft },
   names: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tag: { paddingHorizontal: 10, minHeight: 24, borderRadius: radius.pill, justifyContent: 'center', maxWidth: 160 },
   tagText: { fontSize: 12, fontWeight: '700' },

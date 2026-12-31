@@ -194,13 +194,14 @@
     "hintUndetermined": "Turn on notifications so you never miss a scheduled time or your partner's check-in.",
     "hintUnsupported": "Notifications are only available in the iOS and Android apps.",
     "doneAction": "Done",
+    "doneTogetherAction": "Done together",
     "channelName": "GatjiCare notifications",
     "enable": "Turn on",
     "openSettings": "Open Settings",
     "receiving": "This device is receiving notifications. Your settings apply only to you.",
     "scheduleTitle": "Schedule reminders",
     "scheduleDesc": "We'll remind you when it's time. Both of you receive it.",
-    "longPressHint": "Long-press a reminder to complete it right away",
+    "longPressHint": "Long-press a reminder to complete it right away, or together",
     "doneTitle": "Completion alerts",
     "doneDesc": "We'll tell you when your partner completes care. Your own completions aren't announced.",
     "badgeTitle": "App icon & Today tab number",
@@ -230,6 +231,7 @@
   },
   "quickDone": {
     "ok": "Completed '{{title}}'",
+    "okTogether": "Completed '{{title}}' together",
     "already": "This task is already done",
     "gone": "This task no longer exists",
     "failed": "Could not complete it. Please check in the app"

@@ -194,13 +194,14 @@
     "hintUndetermined": "Activa las notificaciones para no perderte un horario ni el registro de tu pareja.",
     "hintUnsupported": "Las notificaciones solo están disponibles en las apps de iOS y Android.",
     "doneAction": "Hecho",
+    "doneTogetherAction": "Hecho juntos",
     "channelName": "Notificaciones de Crianza Juntos",
     "enable": "Activar notificaciones",
     "openSettings": "Abrir Ajustes",
     "receiving": "Este dispositivo recibe notificaciones. Tus ajustes solo se aplican a ti.",
     "scheduleTitle": "Recordatorios de tareas",
     "scheduleDesc": "Te avisamos a la hora de la tarea. Lo reciben los dos.",
-    "longPressHint": "Mantén pulsado un recordatorio para completarlo al instante",
+    "longPressHint": "Mantén pulsado un recordatorio para completarlo al instante o juntos",
     "doneTitle": "Avisos de completado",
     "doneDesc": "Te avisamos cuando tu pareja completa un cuidado. Los tuyos no se avisan.",
     "badgeTitle": "Número en el icono y en la pestaña Hoy",
@@ -230,6 +231,7 @@
   },
   "quickDone": {
     "ok": "Completado '{{title}}'",
+    "okTogether": "Completado '{{title}}' juntos",
     "already": "Esta tarea ya está completada",
     "gone": "Esta tarea ya no existe",
     "failed": "No se pudo completar. Revísalo en la app"

@@ -212,3 +212,26 @@ describe('달력 점 (ensureMonthMarks)', () => {
     expect(screen.queryByTestId('month-title')).toBeNull();
   });
 });
+
+describe('돌봄 기록 메모 표시', () => {
+  const { RecordRow, recordMemo } = jest.requireActual('@/components/RecordRow') as typeof import('@/components/RecordRow');
+  const log = (over: Record<string, unknown>) => ({
+    id: 'L1', space_id: 's', schedule_item_id: 'i1', actor_user_id: 'u', with_user_ids: [], category: 'bath' as const, time_slot: 'weekday_day' as const,
+    checked_at: new Date().toISOString(), note: null, reaction: null, ...over,
+  }) as never;
+  const renderRow = (l: never, title: string) => render(<RecordRow log={l} title={title} members={[]} currentUserId="u" onReact={() => undefined} />);
+
+  it('일정을 완료하며 적은 메모는 제목 아래에 보이고 접근성 라벨에도 붙는다', async () => {
+    await renderRow(log({ note: '목욕 후 로션' }), '목욕');
+    expect(screen.getByTestId('record-note-L1')).toHaveTextContent('목욕 후 로션');
+    expect(screen.getByTestId('record-L1').props.accessibilityLabel).toContain('목욕 후 로션');
+  });
+  it('메모 없음 · 빠른 기록(일정 없음) · 삭제된 일정(note=제목)은 메모 줄을 그리지 않는다', async () => {
+    expect(recordMemo(log({ note: null }), '목욕')).toBeNull();
+    expect(recordMemo(log({ note: '  ' }), '목욕')).toBeNull();
+    expect(recordMemo(log({ schedule_item_id: null, note: '기저귀' }), '기저귀')).toBeNull();
+    expect(recordMemo(log({ note: '지운 일정' }), '지운 일정')).toBeNull();
+    await renderRow(log({ note: null }), '목욕');
+    expect(screen.queryByTestId('record-note-L1')).toBeNull();
+  });
+});

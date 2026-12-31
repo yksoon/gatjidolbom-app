@@ -4,6 +4,7 @@ import type { PushPermission } from '@/lib/pushPrefs';
 export const pushSupported = false;
 export const pushPlatform: 'ios' | 'android' | null = null;
 export function configureNotifications(): void {}
+export function registerScheduleActions(_together: boolean): void {}
 export async function getPermission(): Promise<PushPermission> { return 'unsupported'; }
 export async function requestPermission(): Promise<PushPermission> { return 'unsupported'; }
 export async function getPushToken(): Promise<string | null> { return null; }

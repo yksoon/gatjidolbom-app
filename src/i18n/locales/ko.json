@@ -194,13 +194,14 @@
     "hintUndetermined": "알림을 켜면 일정 시간과 상대방의 체크인을 놓치지 않아요.",
     "hintUnsupported": "알림은 iOS·Android 앱에서만 받을 수 있어요.",
     "doneAction": "완료",
+    "doneTogetherAction": "함께 완료",
     "channelName": "같이돌봄 알림",
     "enable": "알림 켜기",
     "openSettings": "기기 설정 열기",
     "receiving": "이 기기로 알림을 받고 있어요. 내 설정은 나에게만 적용돼요.",
     "scheduleTitle": "일정 알림",
     "scheduleDesc": "일정 시간이 되면 알려 줘요. 부부 모두 받아요.",
-    "longPressHint": "일정 알림을 길게 누르면 바로 완료할 수 있어요",
+    "longPressHint": "일정 알림을 길게 누르면 바로 완료하거나, 함께 완료할 수 있어요",
     "doneTitle": "완료 알림",
     "doneDesc": "상대방이 돌봄을 완료하면 알려 줘요. 내가 완료한 건 알리지 않아요.",
     "badgeTitle": "앱 아이콘·오늘 탭 숫자",
@@ -230,6 +231,7 @@
   },
   "quickDone": {
     "ok": "'{{title}}' 완료했어요",
+    "okTogether": "'{{title}}' 함께 완료했어요",
     "already": "이미 완료된 일정이에요",
     "gone": "지금은 없는 일정이에요",
     "failed": "완료하지 못했어요. 앱에서 확인해 주세요"
