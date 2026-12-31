@@ -2,7 +2,8 @@
 - **1.1.1 OTA 완료·1.1.2 TestFlight 확인 중 (2026-12-31):**
   - 1.1.1 OTA(9e283aa, 기록 메모 표시·iOS 알림 '함께 완료'): iOS 54a53a35 그룹 be462f32-731b-4d92-bc7f-90c15447902a / Android a6e6f93c 그룹 5da241f7-dfad-40b8-ae7d-57716fe1b432. iOS 1.1.1 READY_FOR_SALE 확인, 태그 v1.1.1=9e283aa, main ff·push 완료.
   - 1.1.2(feature/quick-actions-1.1.2, 앱 아이콘 길게 눌러 완료, modules/gatjidolbom-shortcuts): iOS 빌드 27 런타임 9245876e TestFlight 내부 테스트 가능(IPA /archive/gatjidolbom-app-quickactions/1.1.2-production-20261231-1214.ipa). 빌드 26은 메뉴 아이콘이 물음표로 나와 SF Symbol로 교체(61b9b8f). Android vc14 런타임 142dfa1c AAB /archive/gatjidolbom-app-quickactions/1.1.2-20261231-114845.aab(미제출).
-  - 승인 대기: 1.1.0 백포트 OTA(ota/1.1.0 477a0d9, worktree gatjidolbom-app-110, QA PASS 628, 자동 모드 권한 검사가 배포 차단) → 이후 브랜치 push·v1.1.0 태그 이동. 1.1.2 심사·Play 제출.
+  - 1.1.0 백포트 OTA 완료(ota/1.1.0 477a0d9, QA PASS 628): iOS 61485f07 그룹 6e688db3-9884-49d4-9182-3bf1239a102b / Android 6ad8ff7c 그룹 27952efa-e32f-4223-883b-373994e93f1b. 브랜치 push, 태그 v1.1.0 7b5f2a1→477a0d9 이동.
+  - 승인 대기: 1.1.2 iOS 심사 제출·Android Play 제출(사용자 빌드 27 실기기 확인 후).
   - 미확인: 빌드 27 아이콘·바로가기 완료·되돌리기 실기기, 알림 '함께 완료' 실기기. SQL·Edge·개인정보 변경 없음.
 - **진행 중 (2026-12-24, 1.1.1 홈 화면 위젯, 브랜치 feature/widget-1.1.1, push 전):** '다음 돌봄' 작게·중간(iOS 17+, Android Glance). 완료 버튼=앱 열지 않고 완료, 바깥=앱 열기. 별점 팝업(feature/store-review) 병합 포함, 지난 일정 60분 유지. QA: tsc·lint·test 675·web export·verify:sql·Android 컴파일 통과.
   - 원격 완료: SQL 0015 운영 적용, 방침 4개 언어 게시(yksoon 525aa98, 시행일은 사용자 결정으로 12-31→**2026-12-24**로 변경), iOS 빌드 25 TestFlight 내부 테스트 가능(런타임 54a53a35), IPA /archive/gatjidolbom-app/1.1.1-production-20261224-1123.ipa.
