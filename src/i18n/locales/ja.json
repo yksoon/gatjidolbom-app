@@ -194,13 +194,14 @@
     "hintUndetermined": "通知をオンにすると、予定の時間やパートナーのチェックインを見逃しません。",
     "hintUnsupported": "通知はiOS・Androidアプリでのみ受け取れます。",
     "doneAction": "完了",
+    "doneTogetherAction": "一緒に完了",
     "channelName": "いっしょ育児の通知",
     "enable": "通知をオンにする",
     "openSettings": "端末の設定を開く",
     "receiving": "この端末で通知を受け取っています。設定は自分だけに適用されます。",
     "scheduleTitle": "予定の通知",
     "scheduleDesc": "予定の時間になるとお知らせします。二人とも受け取ります。",
-    "longPressHint": "予定の通知を長押しするとすぐ完了できます",
+    "longPressHint": "予定の通知を長押しすると、すぐ完了または一緒に完了できます",
     "doneTitle": "完了の通知",
     "doneDesc": "パートナーがケアを完了するとお知らせします。自分が完了したものは通知しません。",
     "badgeTitle": "アプリアイコン・今日タブの数字",
@@ -230,6 +231,7 @@
   },
   "quickDone": {
     "ok": "「{{title}}」を完了しました",
+    "okTogether": "「{{title}}」を一緒に完了しました",
     "already": "すでに完了した予定です",
     "gone": "今はない予定です",
     "failed": "完了できませんでした。アプリで確認してください"
